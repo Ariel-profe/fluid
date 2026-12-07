@@ -6,19 +6,35 @@ const { copy: t } = Astro.locals;
 
 <button
   type="button"
-  aria-label={t.layout.darkTheme}
+  data-theme-toggle
+  aria-label={t.layout.toggleTheme}
   title={t.layout.toggleTheme}
-  class="hs-dark-mode group hs-dark-mode-active:hidden flex h-9 w-9 items-center justify-center rounded-lg text-neutral-600 outline-hidden ring-fluid-cyan transition duration-300 hover:bg-fluid-cyan/10 hover:text-fluid-navy dark:text-white/75 dark:hover:bg-fluid-cyan/10 dark:hover:text-fluid-cyan-soft dark:focus:outline-hidden"
-  data-hs-theme-click-value="dark"
+  class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-transparent text-fluid-muted outline-hidden ring-fluid-accent transition duration-200 hover:border-fluid-line hover:bg-fluid-ice hover:text-fluid-navy focus-visible:ring-2 dark:text-slate-300 dark:hover:border-fluid-border-dark dark:hover:bg-fluid-elevated-dark dark:hover:text-fluid-cyan-soft dark:ring-fluid-cyan-soft"
 >
-  <Icon name="moon" class="size-4 shrink-0" />
+  <Icon name="moon" class="size-4 shrink-0 dark:hidden" />
+  <Icon name="sun" class="hidden size-4.5 shrink-0 dark:block" />
 </button>
-<button
-  type="button"
-  aria-label={t.layout.lightTheme}
-  title={t.layout.toggleTheme}
-  class="hs-dark-mode group hs-dark-mode-active:flex hidden h-9 w-9 items-center justify-center rounded-lg text-neutral-600 outline-hidden ring-fluid-cyan transition duration-300 hover:bg-fluid-cyan/10 hover:text-fluid-navy dark:text-white/75 dark:hover:bg-fluid-cyan/10 dark:hover:text-fluid-cyan-soft dark:focus:outline-hidden"
-  data-hs-theme-click-value="default"
->
-  <Icon name="sun" class="size-4.5 shrink-0" />
-</button>
+
+<script>
+  const setupThemeToggle = () => {
+    document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach((btn) => {
+      if (btn.dataset.bound === 'true') return;
+      btn.dataset.bound = 'true';
+      btn.addEventListener('click', () => {
+        const root = document.documentElement;
+        const isDark = root.classList.toggle('dark');
+        try {
+          localStorage.setItem('hs_theme', isDark ? 'dark' : 'light');
+        } catch {
+          // ignore storage errors
+        }
+      });
+    });
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', setupThemeToggle);
+  } else {
+    setupThemeToggle();
+  }
+</script>

@@ -253,14 +253,14 @@
           - heading "Catálogo industrial" [level=2] [ref=e204]
           - paragraph [ref=e205]: Una cartera amplia para control, conducción e instrumentación. Explorá y encontrá el producto que necesitas.
         - generic [ref=e206]:
-          - link "Disponible Válvulas Válvulas 26 modelos" [ref=e207] [cursor=pointer]:
+          - link "Disponible Válvulas Válvulas 26 productos" [ref=e207] [cursor=pointer]:
             - /url: /productos/valvulas
             - generic [ref=e208]:
               - generic [ref=e209]: Disponible
               - img "Válvulas" [ref=e211]
             - generic [ref=e214]:
               - heading "Válvulas" [level=3] [ref=e215]
-              - paragraph [ref=e216]: 26 modelos
+              - paragraph [ref=e216]: 26 productos
           - generic [ref=e220]:
             - generic [ref=e221]:
               - generic [ref=e222]: Próximamente

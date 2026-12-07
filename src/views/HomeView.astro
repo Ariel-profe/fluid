@@ -3,6 +3,8 @@ import MainLayout from '@/layouts/MainLayout.astro';
 import FluidHero from '@components/sections/landing/FluidHero.astro';
 import CategoryGrid from '@components/sections/landing/CategoryGrid.astro';
 import PartnersMarquee from '@components/sections/landing/PartnersMarquee.astro';
+import WhyFluidSection from '@components/sections/landing/WhyFluidSection.astro';
+import ArgentinaCoverageSection from '@components/sections/landing/ArgentinaCoverageSection.astro';
 import ImageCarousel from '@components/sections/landing/ImageCarousel.astro';
 import MediaSplit from '@components/sections/landing/MediaSplit.astro';
 import FAQ from '@components/sections/misc/FAQ.astro';
@@ -31,8 +33,6 @@ const gallerySlides = [
   { src: '/action-group/8.jpg', alt: 'Clientes industriales', caption: 'Alianza con sectores productivos del país' },
   { src: '/action-group/9.jpg', alt: 'Fluid en operación', caption: 'Compromiso con la industria argentina' },
 ];
-
-const valueImages = ['/common/1.jpg', '/common/2.jpg', '/common/3.jpg'];
 ---
 
 <MainLayout>
@@ -49,9 +49,16 @@ const valueImages = ['/common/1.jpg', '/common/2.jpg', '/common/3.jpg'];
     />
   </div>
 
+  <CategoryGrid title={copy.categories.title} subTitle={copy.categories.subTitle} />
+
   <PartnersMarquee title={copy.clients.title} subTitle={copy.clients.subTitle} />
 
-  <CategoryGrid title={copy.categories.title} subTitle={copy.categories.subTitle} />
+  <WhyFluidSection
+    eyebrow={copy.whyFluid.eyebrow}
+    title={copy.whyFluid.title}
+    subTitle={copy.whyFluid.subTitle}
+    items={copy.whyFluid.items}
+  />
 
   <ImageCarousel
     title="Fluid en acción"
@@ -59,48 +66,10 @@ const valueImages = ['/common/1.jpg', '/common/2.jpg', '/common/3.jpg'];
     slides={gallerySlides}
   />
 
-  <section class="w-full py-14 lg:py-20" data-reveal-group>
-    <div class="mb-10 max-w-3xl" data-reveal-item>
-      <h2 class="text-3xl font-semibold tracking-tight text-fluid-ink sm:text-4xl dark:text-white">
-        {copy.value.title}
-      </h2>
-      <p class="mt-3 text-lg text-neutral-600 dark:text-neutral-400">{copy.value.subTitle}</p>
-    </div>
-    <div class="grid gap-4 sm:gap-6 md:grid-cols-3">
-      {copy.value.items.map((item, index) => (
-        <article
-          class="group overflow-hidden rounded-2xl border border-neutral-300/80 bg-white transition-[border-color,box-shadow,transform] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] hover:-translate-y-0.5 hover:border-fluid-cyan/40 hover:shadow-[0_14px_36px_-28px_rgba(11,42,74,0.45)] dark:border-zinc-700 dark:bg-zinc-900 dark:hover:border-fluid-cyan/35"
-          data-reveal-item
-        >
-          <div class="media-reveal aspect-[16/10]">
-            <img
-              src={valueImages[index] ?? '/common/4.jpg'}
-              alt=""
-              class="h-full w-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:scale-[1.03]"
-              loading="lazy"
-              decoding="async"
-              width="1600"
-              height="1067"
-              data-reveal-media
-            />
-          </div>
-          <div class="p-5 sm:p-6">
-            <h3 class="text-lg font-semibold text-fluid-navy dark:text-white">{item.title}</h3>
-            <p class="mt-3 text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">{item.body}</p>
-          </div>
-        </article>
-      ))}
-    </div>
-  </section>
-
-  <MediaSplit
-    compact
-    imageFit="contain"
+  <ArgentinaCoverageSection
     eyebrow="Red logística"
     title={copy.logistics.title}
     body={`${copy.logistics.subTitle} ${logistics.description}`}
-    imageSrc="/map.jpg"
-    imageAlt="Cobertura logística Fluid en Argentina"
     ctaLabel={copy.logistics.cta}
     ctaHref={localePath(locale, routes.about)}
   />
@@ -118,28 +87,33 @@ const valueImages = ['/common/1.jpg', '/common/2.jpg', '/common/3.jpg'];
 
   <FAQ title={copy.faqTitle} faqs={t.data.faqs} />
 
-  <section class="w-full py-14 lg:pb-20" data-reveal>
-    <div class="relative overflow-hidden rounded-2xl border border-neutral-300 dark:border-neutral-700">
-      <img
-        src="/common/5.jpg"
-        alt=""
-        class="absolute inset-0 h-full w-full object-cover"
-        loading="lazy"
-      />
-      <div class="absolute inset-0 bg-fluid-navy/85" />
-      <div class="relative px-5 py-10 text-center text-white sm:px-10 sm:py-12">
-        <h2 class="text-2xl font-semibold tracking-tight sm:text-3xl">{copy.heroAlt.title}</h2>
-        <p class="mx-auto mt-3 max-w-2xl text-sm text-white/75 sm:text-base">{copy.heroAlt.subTitle}</p>
-        <p class="mt-2 text-sm text-white/50">{company.legalName}</p>
-        <div class="mt-8 flex justify-center">
-          <PrimaryCTA
-            title={copy.heroAlt.btn}
-            url={localePath(locale, routes.contact)}
-            variant="cyan"
-            icon="chatBubble"
-            noArrow
-          />
-        </div>
+  <section class="w-full py-12 lg:pb-20">
+    <div
+      class="relative overflow-hidden rounded-2xl border border-fluid-line bg-white px-6 py-10 text-center shadow-2xs sm:px-10 sm:py-12 dark:border-fluid-border-dark dark:bg-fluid-surface-dark"
+    >
+      <div class="fluid-topband absolute inset-x-0 top-0" aria-hidden="true"></div>
+      <p
+        class="font-mono text-xs font-medium tracking-[0.14em] text-fluid-accent uppercase dark:text-fluid-cyan-soft"
+      >
+        Atención técnico-comercial
+      </p>
+      <h2 class="mt-2 text-2xl font-bold tracking-tight text-fluid-navy sm:text-3xl dark:text-white">
+        {copy.heroAlt.title}
+      </h2>
+      <p class="mx-auto mt-3 max-w-2xl text-sm text-fluid-muted sm:text-base dark:text-slate-300">
+        {copy.heroAlt.subTitle}
+      </p>
+      <p class="mt-2 font-mono text-xs text-fluid-muted/80 dark:text-slate-400">
+        {company.legalName}
+      </p>
+      <div class="mt-7 flex justify-center">
+        <PrimaryCTA
+          title={copy.heroAlt.btn}
+          url={localePath(locale, routes.contact)}
+          variant="navy"
+          icon="chatBubble"
+          noArrow
+        />
       </div>
     </div>
   </section>

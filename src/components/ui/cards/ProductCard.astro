@@ -6,13 +6,17 @@ interface Props {
   description?: string;
   image: string;
   href?: string;
-  /** e.g. "7 modelos" for category/family cards */
+  /** Marca fabricante externa (se oculta si es FLUID para evitar redundancia). */
+  brand?: string;
+  /** Hasta 2 datos cortos mostrados en una sola fila fija (ej. ["API 609", "2\"–24\""]). */
+  highlights?: string[];
   meta?: string;
-  /** @deprecated Text CTAs replaced by CardArrow */
-  cta?: string;
   imageFit?: 'contain' | 'cover';
   badge?: string;
   badgeTone?: 'available' | 'soon';
+  /** Modo compacto para accesorios simples (bridas, codos, tees). */
+  compact?: boolean;
+  searchText?: string;
 }
 
 const {
@@ -20,78 +24,116 @@ const {
   description,
   image,
   href,
+  brand,
+  highlights,
   meta,
   badge,
   badgeTone = 'available',
+  compact = false,
+  searchText,
 } = Astro.props;
 
 const Wrapper = href ? 'a' : 'div';
+
+// Filtramos menciones redundantes a FLUID para mostrar únicamente fabricantes externos reales
+const externalBrand = brand
+  ? brand
+      .split('·')
+      .map((part) => part.trim())
+      .filter((part) => part && !/^fluid(\s+soluciones)?$/i.test(part))
+      .join(' · ')
+  : '';
+
+const summarySpec =
+  highlights && highlights.length > 0
+    ? highlights.slice(0, 2).join(' · ')
+    : meta;
 ---
 
-{/*
-  Image sizing (square frame, normalized 800×800 assets):
-  - mobile 2-col: ~140–160px content
-  - sm/md 3-col: ~160–180px
-  - lg 4-col: ~170–190px
-  - xl 5-col: ~150–170px
-  Content mark fills 80% of the square well so every card matches.
-*/}
 <Wrapper
   href={href}
+  data-product-card
+  data-search-text={searchText}
   class:list={[
-    'group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-white transition-[border-color,box-shadow] duration-300 ease-out dark:border-zinc-700 dark:bg-zinc-900',
+    'group flex h-full min-w-0 flex-col overflow-hidden rounded-xl border border-fluid-line bg-white transition-[border-color,box-shadow,transform] duration-200 ease-out dark:border-fluid-border-dark dark:bg-fluid-surface-dark',
     href
-      ? 'hover:border-fluid-navy/25 hover:shadow-[0_10px_28px_-22px_rgba(11,42,74,0.35)] dark:hover:border-fluid-cyan/30 dark:hover:shadow-[0_10px_28px_-22px_rgba(0,0,0,0.55)]'
+      ? 'hover:-translate-y-0.5 hover:border-fluid-accent hover:shadow-[0_12px_28px_-18px_rgba(0,61,96,0.32)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fluid-accent dark:hover:border-fluid-cyan dark:hover:shadow-[0_14px_32px_-18px_rgba(0,0,0,0.65)]'
       : 'opacity-90',
   ]}
-  data-reveal-item
 >
-  <div class="relative border-b border-neutral-100 bg-white dark:border-neutral-800">
-    {badge && (
-      <span
-        class:list={[
-          'absolute top-2 right-2 z-10 rounded-full px-2 py-0.5 text-[0.65rem] font-medium sm:top-2.5 sm:right-2.5 sm:px-2.5 sm:text-xs',
-          badgeTone === 'available'
-            ? 'bg-fluid-cyan/15 text-fluid-navy dark:bg-fluid-cyan/20 dark:text-fluid-cyan-soft'
-            : 'bg-neutral-100 text-neutral-600 dark:bg-neutral-800 dark:text-neutral-400',
-        ]}
-      >
-        {badge}
-      </span>
-    )}
+  {/* Pozo blanco limpio de estudio sin etiquetas flotantes invadiendo la fotografía */}
+  <div class="relative border-b border-fluid-line/80 bg-white dark:border-fluid-border-dark">
+    {
+      badge && (
+        <span
+          class:list={[
+            'absolute top-2 right-2 z-10 rounded-md px-2 py-0.5 font-mono text-[0.65rem] font-medium uppercase',
+            badgeTone === 'available'
+              ? 'border border-fluid-line bg-fluid-ice text-fluid-navy'
+              : 'bg-neutral-100 text-neutral-600',
+          ]}
+        >
+          {badge}
+        </span>
+      )
+    }
 
-    <div class="media-reveal product-card-media mx-auto flex aspect-square w-full items-center justify-center">
+    <div
+      class:list={[
+        'mx-auto flex w-full items-center justify-center p-3',
+        compact ? 'h-32 sm:h-36' : 'h-40 sm:h-44',
+      ]}
+    >
       <img
         src={image}
         alt={name}
-        width="800"
-        height="800"
-        class="h-[80%] w-[80%] object-contain transition-transform duration-300 ease-out group-hover:scale-[1.02]"
+        width="600"
+        height="600"
+        class="max-h-full max-w-[84%] object-contain transition-transform duration-300 ease-out group-hover:scale-[1.03]"
         loading="lazy"
         decoding="async"
-        data-reveal-media
       />
     </div>
   </div>
 
-  <div class="flex flex-col gap-1.5 p-3 sm:p-3.5">
-    <div class="flex items-start justify-between gap-2.5">
-      <div class="min-w-0">
-        <h3 class="line-clamp-2 text-sm leading-snug font-semibold text-fluid-navy sm:text-[0.95rem] dark:text-white">
-          {name}
-        </h3>
-        {meta && (
-          <p class="mt-1 text-[0.65rem] font-medium tracking-wide text-neutral-500 uppercase sm:text-xs">
-            {meta}
+  {/* Cuerpo compacto con altura uniforme por fila */}
+  <div
+    class:list={[
+      'flex flex-1 flex-col justify-between',
+      compact ? 'gap-2 p-3' : 'gap-2.5 p-3.5 sm:p-4',
+    ]}
+  >
+    <div class="min-w-0">
+      {
+        !compact && externalBrand && (
+          <p class="mb-1 truncate font-mono text-[0.65rem] font-medium tracking-wider text-fluid-muted uppercase dark:text-slate-400">
+            {externalBrand}
           </p>
-        )}
-      </div>
-      {href && <CardArrow size="sm" class="mt-0.5" />}
+        )
+      }
+      <h3
+        class:list={[
+          'line-clamp-2 font-display leading-snug font-bold text-fluid-navy dark:text-white',
+          compact ? 'text-[0.95rem]' : 'min-h-[2.4rem] text-base sm:text-[1.04rem]',
+        ]}
+      >
+        {name}
+      </h3>
+
+      {
+        !compact && description && (
+          <p class="mt-1.5 line-clamp-2 text-xs leading-relaxed text-fluid-muted sm:text-[0.82rem] dark:text-slate-300">
+            {description}
+          </p>
+        )
+      }
     </div>
-    {description && (
-      <p class="line-clamp-2 text-xs leading-relaxed text-neutral-600 dark:text-neutral-400">
-        {description}
-      </p>
-    )}
+
+    <div class="mt-auto flex items-center justify-between gap-2 border-t border-fluid-line/60 pt-2.5 dark:border-fluid-border-dark/80">
+      <span class="min-w-0 truncate font-mono text-[0.68rem] font-medium text-fluid-accent sm:text-xs dark:text-fluid-cyan-soft">
+        {summarySpec || 'Ver detalle'}
+      </span>
+      {href && <CardArrow size="sm" />}
+    </div>
   </div>
 </Wrapper>

@@ -12,134 +12,223 @@ interface Props {
 
 const { locale } = Astro.props;
 const copy = getCopy(locale).contact;
+
+const quoteGuidelines = [
+  'Fluido, presión y temperatura de operación',
+  'Diámetro nominal y serie / norma de conexión',
+  'Accionamiento manual, neumático o eléctrico',
+  'Planta o localidad de destino para logística',
+];
 ---
 
 <MainLayout title={copy.title} description={copy.metaDescription} ogTitle={copy.ogTitle}>
-  <section class="w-full py-12 lg:py-16">
-    <div class="mb-10 overflow-hidden rounded-2xl border border-neutral-300 dark:border-neutral-700">
-      <div class="relative aspect-[21/8] min-h-48">
+  <section class="w-full pt-8 pb-16 lg:pt-10 lg:pb-20">
+    {/* Encabezado de contacto con banda tricolor institucional */}
+    <div
+      class="relative mb-8 grid items-center gap-6 overflow-hidden rounded-2xl border border-fluid-line bg-white p-6 shadow-[0_18px_46px_-32px_rgba(0,61,96,0.18)] sm:p-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] dark:border-fluid-border-dark dark:bg-fluid-surface-dark"
+    >
+      <div class="fluid-topband absolute inset-x-0 top-0" aria-hidden="true"></div>
+      <div>
+        <p class="font-mono text-xs font-semibold tracking-[0.14em] text-fluid-accent uppercase dark:text-fluid-cyan-soft">
+          Canales directos · Ventas e Ingeniería
+        </p>
+        <h1 class="mt-2.5 max-w-3xl text-3xl font-bold tracking-tight text-fluid-navy sm:text-5xl dark:text-white">
+          {copy.heading}
+        </h1>
+        <p class="mt-4 max-w-2xl text-base leading-relaxed text-fluid-muted sm:text-lg dark:text-slate-300">
+          {copy.subTitle}
+        </p>
+        <div class="mt-5 flex flex-wrap gap-2">
+          <span class="rounded-md border border-fluid-line bg-fluid-ice px-2.5 py-1 font-mono text-[0.68rem] font-semibold text-fluid-navy uppercase dark:border-fluid-border-dark dark:bg-fluid-elevated-dark dark:text-slate-200">
+            Gral. Pacheco, Buenos Aires
+          </span>
+          <span class="rounded-md border border-fluid-line bg-fluid-ice px-2.5 py-1 font-mono text-[0.68rem] font-semibold text-fluid-navy uppercase dark:border-fluid-border-dark dark:bg-fluid-elevated-dark dark:text-slate-200">
+            Warehouse Córdoba
+          </span>
+        </div>
+      </div>
+
+      <div class="overflow-hidden rounded-xl border border-fluid-line bg-fluid-ice dark:border-fluid-border-dark dark:bg-fluid-navy-deep">
         <img
           src="/hero6.webp"
           alt="Contacto Fluid Soluciones Dinámicas"
-          class="absolute inset-0 h-full w-full object-cover"
+          width="1400"
+          height="788"
+          class="aspect-[16/9] h-full w-full object-cover"
           loading="eager"
         />
-        <div class="absolute inset-0 bg-gradient-to-r from-fluid-navy-deep/90 to-fluid-navy/40" />
-        <div class="relative flex h-full flex-col justify-end p-6 sm:p-10">
-          <h1 class="max-w-3xl text-4xl font-semibold tracking-tight text-white sm:text-5xl">
-            {copy.heading}
-          </h1>
-          <p class="mt-4 max-w-2xl text-lg text-white/75">{copy.subTitle}</p>
-        </div>
       </div>
     </div>
 
-    {/* Canales: card entera clickeable */}
-    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    {/* Grilla de canales directos unificada y simétrica */}
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-6">
       {
-        CHANNELS.map((channel) => {
+        CHANNELS.map((channel, idx) => {
           const primary = channel.actions[0];
           if (!primary) return null;
+          const colSpan =
+            idx < 3
+              ? 'lg:col-span-2'
+              : idx === 4
+                ? 'sm:col-span-2 lg:col-span-3'
+                : 'lg:col-span-3';
           return (
             <a
               href={primary.href}
               target={primary.external ? '_blank' : undefined}
               rel={primary.external ? 'noopener noreferrer' : undefined}
-              class="group flex flex-col rounded-2xl border border-neutral-300 bg-white p-5 transition-[border-color,box-shadow,transform] duration-300 hover:-translate-y-0.5 hover:border-fluid-cyan/40 hover:shadow-md dark:border-zinc-700 dark:bg-zinc-900 dark:hover:border-fluid-cyan/35"
+              class:list={[
+                'group flex flex-col justify-between rounded-2xl border border-fluid-line bg-white p-5 transition-[border-color,box-shadow,transform] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:-translate-y-0.5 hover:border-fluid-accent hover:shadow-[0_14px_32px_-22px_rgba(0,61,96,0.28)] active:scale-[0.99] dark:border-fluid-border-dark dark:bg-fluid-surface-dark dark:hover:border-fluid-cyan',
+                colSpan,
+              ]}
             >
-              <div class="flex items-center gap-3">
-                <span class="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-fluid-steel text-fluid-navy transition-colors duration-300 group-hover:bg-fluid-cyan/15 group-hover:text-fluid-cyan dark:bg-neutral-800 dark:text-fluid-cyan-soft">
-                  <Icon name={channel.icon} class="h-5 w-5" />
-                </span>
-                <h2 class="font-semibold text-fluid-navy dark:text-white">{channel.label}</h2>
-              </div>
-              <p class="mt-4 text-sm text-neutral-600 transition-colors duration-300 group-hover:text-fluid-cyan dark:text-neutral-300 dark:group-hover:text-fluid-cyan-soft">
-                {primary.text}
-              </p>
-              {
-                channel.actions.length > 1 && (
+              <div>
+                <div class="flex items-center justify-between gap-3">
+                  <div class="flex items-center gap-3">
+                    <span class="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-fluid-steel text-fluid-accent transition-colors duration-200 group-hover:bg-fluid-navy group-hover:text-white dark:bg-fluid-elevated-dark dark:text-fluid-cyan-soft dark:group-hover:bg-fluid-cyan-soft dark:group-hover:text-fluid-navy-deep">
+                      <Icon name={channel.icon} class="h-5 w-5" />
+                    </span>
+                    <h2 class="font-display text-lg font-bold text-fluid-navy dark:text-white">
+                      {channel.label}
+                    </h2>
+                  </div>
+                  <span class="font-mono text-xs font-semibold text-fluid-muted/75 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-fluid-accent dark:text-slate-400 dark:group-hover:text-fluid-cyan-soft">
+                    {primary.external ? '↗' : `0${idx + 1}`}
+                  </span>
+                </div>
+
+                <p class="mt-4 text-sm font-medium text-fluid-ink transition-colors duration-200 group-hover:text-fluid-accent dark:text-slate-200 dark:group-hover:text-fluid-cyan-soft">
+                  {primary.text}
+                </p>
+
+                {channel.actions.length > 1 && (
                   <ul class="mt-2 space-y-1">
                     {channel.actions.slice(1).map((action) => (
-                      <li class="text-sm text-neutral-500 dark:text-neutral-400">{action.text}</li>
+                      <li class="text-xs text-fluid-muted sm:text-sm dark:text-slate-400">
+                        {action.text}
+                      </li>
                     ))}
                   </ul>
-                )
-              }
+                )}
+              </div>
             </a>
           );
         })
       }
     </div>
-    <p class="mt-4 text-sm text-neutral-500">{CONTACT.warehouseNote}</p>
 
-    {/* Formulario: bloque principal con altura natural */}
+    <div class="mt-4 rounded-xl border border-fluid-line bg-white/80 px-4 py-3 text-xs text-fluid-muted sm:text-sm dark:border-fluid-border-dark dark:bg-fluid-surface-dark/80 dark:text-slate-300">
+      <span class="mr-2 font-mono font-semibold text-fluid-accent uppercase dark:text-fluid-cyan-soft">
+        Logística:
+      </span>
+      {CONTACT.warehouseNote}
+    </div>
+
+    {/* Bloque de cotización: 100% claro en Light Mode, 100% petróleo en Dark Mode */}
     <div
-      class="mt-10 overflow-hidden rounded-3xl border border-neutral-300 bg-white dark:border-zinc-700 dark:bg-zinc-900 lg:grid lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]"
+      class="mt-10 overflow-hidden rounded-2xl border border-fluid-line bg-white dark:border-fluid-border-dark dark:bg-fluid-surface-dark lg:grid lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)]"
     >
-      <div class="relative hidden min-h-72 lg:block">
-        <img
-          src="/action-group/2.jpg"
-          alt="Atención comercial Fluid"
-          class="absolute inset-0 h-full w-full object-cover"
-          loading="lazy"
-        />
-        <div class="absolute inset-0 bg-gradient-to-t from-fluid-navy-deep/80 via-fluid-navy/20 to-transparent" />
-        <div class="absolute inset-x-0 bottom-0 p-8">
-          <p class="text-sm font-medium tracking-wide text-fluid-cyan-soft uppercase">
-            Respuesta comercial
+      <div class="flex flex-col justify-between border-b border-fluid-line bg-fluid-ice/65 p-6 sm:p-8 lg:border-r lg:border-b-0 dark:border-fluid-border-dark dark:bg-fluid-navy-deep/75">
+        <div>
+          <div class="overflow-hidden rounded-xl border border-fluid-line bg-white dark:border-fluid-border-dark">
+            <img
+              src="/action-group/2.jpg"
+              alt="Atención técnico-comercial Fluid"
+              width="1200"
+              height="800"
+              class="aspect-[16/10] w-full object-cover"
+              loading="lazy"
+            />
+          </div>
+
+          <p class="mt-6 font-mono text-xs font-semibold tracking-[0.12em] text-fluid-accent uppercase dark:text-fluid-cyan-soft">
+            Guía rápida de especificación
           </p>
-          <p class="mt-2 max-w-sm text-lg font-semibold text-white">
-            Contanos el proyecto y te armamos una propuesta a medida.
+          <h3 class="mt-1.5 text-xl font-bold text-fluid-navy dark:text-white">
+            Propuestas a medida de tu proceso
+          </h3>
+          <p class="mt-2 text-sm leading-relaxed text-fluid-muted dark:text-slate-300">
+            Para agilizar el dimensionamiento técnico y la verificación de stock, podés indicarnos:
           </p>
+
+          <ul class="mt-4 space-y-2">
+            {
+              quoteGuidelines.map((tip, idx) => (
+                <li class="flex items-start gap-2.5 text-xs font-medium text-fluid-ink sm:text-sm dark:text-slate-200">
+                  <span class="rounded bg-white px-1.5 py-0.5 font-mono text-[0.65rem] font-semibold text-fluid-accent tabular-nums dark:bg-fluid-surface-dark dark:text-fluid-cyan-soft">
+                    0{idx + 1}
+                  </span>
+                  <span>{tip}</span>
+                </li>
+              ))
+            }
+          </ul>
         </div>
+
+        <p class="mt-6 border-t border-fluid-line pt-4 font-mono text-xs text-fluid-muted dark:border-fluid-border-dark dark:text-slate-400">
+          Correo directo: <a href={`mailto:${CONTACT.email}`} class="font-semibold text-fluid-accent hover:underline dark:text-fluid-cyan-soft">{CONTACT.email}</a>
+        </p>
       </div>
 
       <div class="p-6 sm:p-8 lg:p-10">
-        <h2 class="text-2xl font-semibold text-fluid-navy dark:text-white">{copy.formTitle}</h2>
-        <p class="mt-2 text-sm text-neutral-600 dark:text-neutral-400">{copy.formSubTitle}</p>
+        <p class="font-mono text-xs font-semibold tracking-[0.12em] text-fluid-accent uppercase dark:text-fluid-cyan-soft">
+          Solicitud de cotización
+        </p>
+        <h2 class="mt-1.5 text-2xl font-bold text-fluid-navy sm:text-3xl dark:text-white">
+          {copy.formTitle}
+        </h2>
+        <p class="mt-2 text-sm text-fluid-muted dark:text-slate-300">{copy.formSubTitle}</p>
 
         <DemoForm successMessage={copy.demoMessage} class="mt-6">
           <div class="grid gap-4 sm:grid-cols-2">
             <label class="block text-sm">
-              <span class="mb-1.5 block text-neutral-700 dark:text-neutral-300">{copy.firstName}</span>
+              <span class="mb-1.5 block font-medium text-fluid-ink dark:text-slate-200">
+                {copy.firstName}
+              </span>
               <input
                 type="text"
                 name="firstName"
                 autocomplete="given-name"
-                class="w-full rounded-xl border border-neutral-300 bg-white px-3 py-2.5 text-sm text-fluid-ink outline-none focus:border-fluid-cyan focus:ring-2 focus:ring-fluid-cyan/30 dark:border-white/12 dark:bg-white/5 dark:text-neutral-100"
+                class="w-full rounded-xl border border-fluid-line bg-fluid-ice/60 px-3.5 py-2.5 text-sm text-fluid-ink outline-none transition-[border-color,background-color,box-shadow] duration-150 focus:border-fluid-accent focus:bg-white focus:ring-2 focus:ring-fluid-accent/20 dark:border-fluid-border-dark dark:bg-fluid-navy-deep dark:text-slate-100 dark:focus:border-fluid-cyan"
               />
             </label>
             <label class="block text-sm">
-              <span class="mb-1.5 block text-neutral-700 dark:text-neutral-300">{copy.lastName}</span>
+              <span class="mb-1.5 block font-medium text-fluid-ink dark:text-slate-200">
+                {copy.lastName}
+              </span>
               <input
                 type="text"
                 name="lastName"
                 autocomplete="family-name"
-                class="w-full rounded-xl border border-neutral-300 bg-white px-3 py-2.5 text-sm text-fluid-ink outline-none focus:border-fluid-cyan focus:ring-2 focus:ring-fluid-cyan/30 dark:border-white/12 dark:bg-white/5 dark:text-neutral-100"
+                class="w-full rounded-xl border border-fluid-line bg-fluid-ice/60 px-3.5 py-2.5 text-sm text-fluid-ink outline-none transition-[border-color,background-color,box-shadow] duration-150 focus:border-fluid-accent focus:bg-white focus:ring-2 focus:ring-fluid-accent/20 dark:border-fluid-border-dark dark:bg-fluid-navy-deep dark:text-slate-100 dark:focus:border-fluid-cyan"
               />
             </label>
           </div>
           <label class="mt-4 block text-sm">
-            <span class="mb-1.5 block text-neutral-700 dark:text-neutral-300">Email</span>
+            <span class="mb-1.5 block font-medium text-fluid-ink dark:text-slate-200">Email</span>
             <input
               type="email"
               name="email"
               required
               autocomplete="email"
-              class="w-full rounded-xl border border-neutral-300 bg-white px-3 py-2.5 text-sm text-fluid-ink outline-none focus:border-fluid-cyan focus:ring-2 focus:ring-fluid-cyan/30 dark:border-white/12 dark:bg-white/5 dark:text-neutral-100"
+              placeholder="ingenieria@tuempresa.com"
+              class="w-full rounded-xl border border-fluid-line bg-fluid-ice/60 px-3.5 py-2.5 text-sm text-fluid-ink outline-none transition-[border-color,background-color,box-shadow] duration-150 placeholder:text-fluid-muted/60 focus:border-fluid-accent focus:bg-white focus:ring-2 focus:ring-fluid-accent/20 dark:border-fluid-border-dark dark:bg-fluid-navy-deep dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-fluid-cyan"
             />
           </label>
           <label class="mt-4 block text-sm">
-            <span class="mb-1.5 block text-neutral-700 dark:text-neutral-300">{copy.details}</span>
+            <span class="mb-1.5 block font-medium text-fluid-ink dark:text-slate-200">
+              {copy.details}
+            </span>
             <textarea
               name="details"
-              rows="4"
-              class="w-full resize-y rounded-xl border border-neutral-300 bg-white px-3 py-2.5 text-sm text-fluid-ink outline-none focus:border-fluid-cyan focus:ring-2 focus:ring-fluid-cyan/30 dark:border-white/12 dark:bg-white/5 dark:text-neutral-100"
+              rows="5"
+              placeholder="Indicá modelos, medidas, cantidades o requerimiento de proceso…"
+              class="w-full resize-y rounded-xl border border-fluid-line bg-fluid-ice/60 px-3.5 py-2.5 text-sm text-fluid-ink outline-none transition-[border-color,background-color,box-shadow] duration-150 placeholder:text-fluid-muted/60 focus:border-fluid-accent focus:bg-white focus:ring-2 focus:ring-fluid-accent/20 dark:border-fluid-border-dark dark:bg-fluid-navy-deep dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-fluid-cyan"
             ></textarea>
           </label>
           <button
             type="submit"
-            class="mt-5 inline-flex items-center gap-2 rounded-lg bg-fluid-navy px-5 py-2.5 text-sm font-semibold text-white transition-[background-color,transform] duration-300 hover:bg-[#134a6e] active:bg-fluid-navy-deep"
+            class="mt-6 inline-flex items-center gap-2 rounded-lg bg-fluid-navy px-5 py-3 text-sm font-semibold text-white transition-[background-color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:-translate-y-0.5 hover:bg-fluid-accent active:translate-y-0 active:scale-[0.98] dark:bg-fluid-cyan-soft dark:text-fluid-navy-deep dark:hover:bg-white"
           >
             <Icon name="chatBubble" class="h-4 w-4 shrink-0" />
             {copy.send}
@@ -149,3 +238,14 @@ const copy = getCopy(locale).contact;
     </div>
   </section>
 </MainLayout>
+
+<script>
+  const params = new URLSearchParams(window.location.search);
+  const prod = params.get('producto');
+  if (prod) {
+    const area = document.querySelector<HTMLTextAreaElement>('textarea[name="details"]');
+    if (area && !area.value.trim()) {
+      area.value = `Hola, quisiera solicitar cotización / información técnica sobre: ${prod}.`;
+    }
+  }
+</script>

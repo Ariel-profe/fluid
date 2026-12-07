@@ -22,7 +22,11 @@ const products = getAllProducts().map((product) => ({
   description: product.description ?? '',
   brand: product.brand ?? '',
   href: getProductHref(product),
-  specs: (product.specs ?? []).map((s) => `${s.label} ${s.value}`).join(' '),
+  specs: [
+    ...(product.variants ?? []),
+    ...(product.highlights ?? []),
+    ...(product.specs ?? []).map((s) => `${s.label} ${s.value}`),
+  ].join(' '),
 }));
 const hint = t.layout.searchHint;
 const empty = t.layout.searchNoResults;
@@ -33,8 +37,8 @@ const placeholder = hintPlaceholder ?? t.layout.searchPlaceholder;
 
 <div
   class:list={[
-    'relative',
-    isPanel ? 'w-full' : 'w-full md:w-44 lg:w-56 xl:w-64',
+    'relative shrink-0',
+    isPanel ? 'w-full' : 'w-full min-w-0 lg:w-40 xl:w-56 2xl:w-64',
   ]}
   data-product-search
   data-search-variant={variant}
@@ -42,7 +46,7 @@ const placeholder = hintPlaceholder ?? t.layout.searchPlaceholder;
 >
   {
     isPanel && label && (
-      <label for={uid} class="mb-2 block text-sm font-medium text-fluid-navy dark:text-white">
+      <label for={uid} class="mb-2 block text-sm font-semibold text-fluid-navy dark:text-white">
         {label}
       </label>
     )
@@ -52,7 +56,7 @@ const placeholder = hintPlaceholder ?? t.layout.searchPlaceholder;
   <div class="relative">
     <span
       class:list={[
-        'pointer-events-none absolute inset-y-0 left-0 flex items-center text-neutral-500 dark:text-white/45',
+        'pointer-events-none absolute inset-y-0 left-0 flex items-center text-fluid-muted dark:text-slate-400',
         isPanel ? 'pl-4' : 'pl-3',
       ]}
     >
@@ -65,10 +69,10 @@ const placeholder = hintPlaceholder ?? t.layout.searchPlaceholder;
       enterkeyhint="search"
       placeholder={placeholder}
       class:list={[
-        'w-full text-neutral-800 outline-none ring-fluid-cyan/40 transition placeholder:text-neutral-400 focus:border-fluid-cyan focus:ring-2 dark:text-neutral-100 dark:placeholder:text-white/40',
+        'w-full text-fluid-ink outline-none transition-[border-color,background-color,box-shadow] duration-150 placeholder:text-fluid-muted/70 focus:border-fluid-accent focus:bg-white focus:ring-2 focus:ring-fluid-accent/20 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-fluid-cyan dark:focus:bg-fluid-navy-deep',
         isPanel
-          ? 'min-h-12 rounded-xl border border-neutral-300/80 bg-white py-3 pr-4 pl-12 text-base shadow-sm dark:border-white/12 dark:bg-white/5'
-          : 'rounded-lg border border-neutral-300/80 bg-white/90 py-2 pr-3 pl-9 text-sm dark:border-white/12 dark:bg-white/5',
+          ? 'min-h-12 rounded-xl border border-fluid-line bg-white py-3 pr-4 pl-12 text-base shadow-2xs dark:border-fluid-border-dark dark:bg-fluid-surface-dark'
+          : 'rounded-lg border border-fluid-line bg-fluid-ice/80 py-2 pr-3 pl-9 text-sm dark:border-fluid-border-dark dark:bg-fluid-navy-deep/80',
       ]}
       data-product-search-input
     />
@@ -76,10 +80,10 @@ const placeholder = hintPlaceholder ?? t.layout.searchPlaceholder;
 
   <div
     class:list={[
-      'absolute z-50 hidden overflow-auto border border-neutral-200 bg-white p-2 shadow-xl dark:border-white/12 dark:bg-zinc-900',
+      'absolute z-50 hidden overflow-auto border border-fluid-line bg-white p-1.5 shadow-[0_18px_44px_-20px_rgba(0,61,96,0.3)] dark:border-fluid-border-dark dark:bg-fluid-surface-dark dark:shadow-[0_20px_50px_-20px_rgba(0,0,0,0.75)]',
       isPanel
         ? 'inset-x-0 bottom-[calc(100%+0.5rem)] max-h-[min(16rem,40dvh)] rounded-xl'
-        : 'top-full mt-2 max-h-80 w-[min(24rem,calc(100vw-2rem))] rounded-xl',
+        : 'top-full right-0 mt-2 max-h-80 w-[min(24rem,calc(100vw-2rem))] origin-top-right rounded-xl',
     ]}
     data-product-search-results
     data-lenis-prevent

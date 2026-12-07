@@ -51,12 +51,8 @@ const metadata = buildPageMetadata({
   <head>
     <Meta metadata={metadata} />
     <script is:inline>
-      // Script to handle dark mode. It will check if the theme is stored in localStorage or if dark theme is preferred by system settings
-      if (
-        localStorage.getItem('hs_theme') === 'dark' ||
-        (!('hs_theme' in localStorage) &&
-          window.matchMedia('(prefers-color-scheme: dark)').matches)
-      ) {
+      // Modo Claro técnico por defecto; respeta preferencia guardada por el usuario
+      if (localStorage.getItem('hs_theme') === 'dark') {
         document.documentElement.classList.add('dark');
       } else {
         document.documentElement.classList.remove('dark');
@@ -66,7 +62,8 @@ const metadata = buildPageMetadata({
       import '@scripts/siteMotion';
     </script>
   </head>
-  <body class="flex min-h-screen flex-col bg-neutral-100 selection:bg-fluid-cyan selection:text-fluid-navy-deep dark:bg-neutral-950">
+  <body class="flex min-h-screen flex-col bg-fluid-ice text-fluid-ink selection:bg-fluid-cyan-soft selection:text-fluid-navy dark:bg-fluid-navy-deep dark:text-slate-100">
+    <div class="fluid-topband shrink-0" aria-hidden="true"></div>
     <a
       href="#main-content"
       class="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-100 focus:rounded-lg focus:bg-fluid-cyan focus:px-4 focus:py-2 focus:text-fluid-navy"

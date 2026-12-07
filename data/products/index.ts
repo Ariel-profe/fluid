@@ -7,63 +7,37 @@ import {
 } from "../../lib/routes";
 import type { Category, Product, Subcategory } from "./types";
 import { valvulas } from "./valvulas";
+import { actuadores } from "./actuadores";
+import { piping } from "./piping";
+import { instrumentacion } from "./instrumentacion";
+import { areasClasificadas } from "./areas-clasificadas";
 
-export type { Category, Subcategory, Product, ProductSpec, ProductDoc } from "./types";
+export type {
+  Category,
+  Subcategory,
+  Product,
+  ProductSpec,
+  ProductDoc,
+} from "./types";
 
-/** Categorías del catálogo. Solo `valvulas` tiene productos navegables en v1. */
+/** Las 5 categorías principales del catálogo industrial de FLUID. */
 export const categories: Category[] = [
   valvulas,
-  {
-    id: "actuadores-y-accesorios",
-    slug: "actuadores-y-accesorios",
-    name: "Actuadores y Accesorios",
-    description:
-      "Accionamientos manuales, actuadores neumáticos y eléctricos para válvulas industriales.",
-    image: "/categories/actuadores.webp",
-    subcategories: [],
-  },
-  {
-    id: "canos-bridas-y-accesorios",
-    slug: "canos-bridas-y-accesorios",
-    name: "Caños, Bridas y Accesorios",
-    description:
-      "Caños y tubos de acero, bridas y accesorios para conducción industrial.",
-    image: "/categories/brida.webp",
-    subcategories: [],
-  },
-  {
-    id: "caudal-presion-temperatura",
-    slug: "caudal-presion-temperatura",
-    name: "Caudal, Presión y Temperatura",
-    description:
-      "Instrumentos de medición de caudal, presión y temperatura.",
-    image: "/categories/manometro.webp",
-    subcategories: [],
-  },
-  {
-    id: "areas-clasificadas",
-    slug: "areas-clasificadas",
-    name: "Áreas Clasificadas",
-    description:
-      "Iluminación, gabinetes, cajas de comando, shelters y accesorios para zonas clasificadas.",
-    image: "/categories/clasificada.webp",
-    subcategories: [],
-  },
+  actuadores,
+  piping,
+  instrumentacion,
+  areasClasificadas,
 ];
 
-export const NAVIGABLE_CATEGORY_IDS = new Set(["valvulas"]);
+export const NAVIGABLE_CATEGORY_IDS = new Set(categories.map((c) => c.id));
 
 export function isCategoryNavigable(categoryId: string): boolean {
   return NAVIGABLE_CATEGORY_IDS.has(categoryId);
 }
 
-export function getCategoryBySlug(slug: string) {
+export function getCategoryBySlug(slug: string): Category | undefined {
   if (!slug) return undefined;
-  
-  // Buscamos ignorando espacios extras al inicio o al final
-  return categories.find(
-    (cat) => cat.slug.trim() === slug.trim()
-  );
+  return categories.find((cat) => cat.slug.trim() === slug.trim());
 }
 
 export function getAllProducts(): Product[] {
@@ -117,7 +91,7 @@ export function getSubcategoryName(product: Product): string {
   return subcategory?.name ?? "";
 }
 
-/** Cover image for a valve family card (common photo or first product). */
+/** Cover image for a family card (common photo or first product). */
 export function getSubcategoryCover(subcategory: Subcategory): string {
   const covers: Record<string, string> = {
     mariposa: "/common/valvula-mariposa.jpg",
@@ -138,7 +112,11 @@ export function searchProducts(query: string): Product[] {
       [
         p.name,
         p.description ?? "",
+        p.longDescription ?? "",
         p.brand ?? "",
+        ...(p.variants ?? []),
+        ...(p.highlights ?? []),
+        ...(p.features ?? []),
         ...(p.specs?.map((s) => `${s.label} ${s.value}`) ?? []),
       ].join(" "),
     );

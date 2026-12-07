@@ -20,6 +20,22 @@ function normalize(value: string): string {
     .toLowerCase();
 }
 
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function cleanExternalBrand(brand: string): string {
+  return brand
+    .split('·')
+    .map((p) => p.trim())
+    .filter((p) => p && !/^fluid(\s+soluciones)?$/i.test(p))
+    .join(' · ');
+}
+
 function getLenis(): FluidLenis | null {
   return (window as Window & { __fluidLenis?: FluidLenis | null }).__fluidLenis ?? null;
 }
@@ -28,7 +44,6 @@ function freezeScroll(run: () => void): void {
   const y = window.scrollY;
   const lenis = getLenis();
   run();
-  // Restore after DOM updates / focus side-effects (Lenis + sticky nav).
   requestAnimationFrame(() => {
     if (Math.abs(window.scrollY - y) > 0.5) {
       window.scrollTo({ top: y, left: 0, behavior: 'instant' as ScrollBehavior });
@@ -59,26 +74,33 @@ export function initProductSearch(
     const render = (items: SearchProduct[], query: string) => {
       freezeScroll(() => {
         if (query.trim().length < 2) {
-          results.innerHTML = `<p class="px-3 py-2 text-sm text-neutral-500">${hint}</p>`;
+          results.innerHTML = `<p class="px-3 py-2 text-xs font-mono text-fluid-muted dark:text-slate-400">${escapeHtml(hint)}</p>`;
           results.hidden = false;
           results.classList.remove('hidden');
           return;
         }
         if (!items.length) {
-          results.innerHTML = `<p class="px-3 py-2 text-sm text-neutral-500">${empty}</p>`;
+          results.innerHTML = `<p class="px-3 py-2 text-xs font-mono text-fluid-muted dark:text-slate-400">${escapeHtml(empty)}</p>`;
           results.hidden = false;
           results.classList.remove('hidden');
           return;
         }
         results.innerHTML = items
           .slice(0, 8)
-          .map(
-            (item) => `
-            <a href="${item.href}" class="block rounded-xl px-3 py-2 transition hover:bg-neutral-100 dark:hover:bg-neutral-800" role="option">
-              <span class="block text-sm font-medium text-fluid-navy dark:text-white">${item.name}</span>
-              <span class="block text-xs text-neutral-500">${item.description || 'Producto industrial'}</span>
-            </a>`
-          )
+          .map((item) => {
+            const extBrand = cleanExternalBrand(item.brand);
+            const brandTag = extBrand
+              ? `<span class="shrink-0 font-mono text-[0.62rem] font-semibold uppercase tracking-wider text-fluid-accent dark:text-fluid-cyan-soft">${escapeHtml(extBrand)}</span>`
+              : '';
+            return `
+            <a href="${escapeHtml(item.href)}" class="block rounded-lg px-3 py-2 transition-colors duration-150 hover:bg-fluid-ice dark:hover:bg-fluid-elevated-dark" role="option">
+              <span class="flex items-baseline justify-between gap-2">
+                <span class="truncate font-display text-sm font-bold text-fluid-navy dark:text-white">${escapeHtml(item.name)}</span>
+                ${brandTag}
+              </span>
+              <span class="mt-0.5 block line-clamp-1 text-xs text-fluid-muted dark:text-slate-300">${escapeHtml(item.description || 'Especificación técnica disponible')}</span>
+            </a>`;
+          })
           .join('');
         results.hidden = false;
         results.classList.remove('hidden');
@@ -105,7 +127,6 @@ export function initProductSearch(
       freezeScroll(() => search());
     });
     input.addEventListener('mousedown', (event) => {
-      // Keep sticky-nav focus from scrolling the document into view.
       if (document.activeElement !== input) {
         event.preventDefault();
         const y = window.scrollY;

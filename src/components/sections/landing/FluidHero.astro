@@ -1,6 +1,7 @@
 ---
 import PrimaryCTA from '@components/ui/buttons/PrimaryCTA.astro';
 import SecondaryCTA from '@components/ui/buttons/SecondaryCTA.astro';
+import { routes } from '@utils/routes';
 
 interface Props {
   title: string;
@@ -14,197 +15,807 @@ interface Props {
 }
 
 const {
-  title,
-  phrase,
   subTitle,
-  trustItems,
   primaryBtn,
   primaryBtnURL,
   secondaryBtn,
   secondaryBtnURL,
 } = Astro.props;
 
-/** Solo slider de fondo: más impacto atmosférico, sin grilla que se solape. */
-const heroSlides = [
-  { src: '/hero.webp', alt: 'Operación industrial Fluid' },
-  { src: '/hero1.webp', alt: 'Soluciones para control de fluidos' },
-  { src: '/hero6.webp', alt: 'Infraestructura y productos industriales' },
+const heroScenes = [
+  {
+    index: '01',
+    shortLabel: 'Válvulas',
+    src: '/hero.webp',
+    alt: 'Válvulas industriales y paquetes de automatización Fluid',
+    norm: 'API 609 · ASME B16.34',
+    heading: 'Válvulas y Automatización',
+    caption: 'Mariposa, esféricas, retención y paquetes automatizados.',
+    href: `${routes.products}/valvulas`,
+    ctaLabel: 'Ver válvulas',
+  },
+  {
+    index: '02',
+    shortLabel: 'Medición',
+    src: '/hero1.webp',
+    alt: 'Instrumentación industrial para caudal, presión, nivel y temperatura',
+    norm: 'ISO 5167 · EN 837 · 80 GHz',
+    heading: 'Instrumentación de Proceso',
+    caption: 'Caudal, presión, nivel y temperatura.',
+    href: `${routes.products}/caudal-presion-temperatura`,
+    ctaLabel: 'Ver instrumentación',
+  },
+  {
+    index: '03',
+    shortLabel: 'Piping & Ex',
+    mobileLabel: 'Piping',
+    src: '/hero6.webp',
+    alt: 'Cañerías, bridas forjadas y equipamiento certificado para áreas clasificadas',
+    norm: 'ASTM A53 · ASME B16.5 · IECEx',
+    heading: 'Piping y Áreas Clasificadas',
+    caption: 'Caños, bridas, accesorios y equipos antiexplosivos.',
+    href: `${routes.products}/areas-clasificadas`,
+    ctaLabel: 'Ver equipos Ex',
+  },
+  {
+    index: '04',
+    shortLabel: 'Stock',
+    src: '/action-group/4.jpg',
+    alt: 'Stock estratégico de válvulas, actuadores y accesorios en depósito Fluid',
+    norm: 'GRAL. PACHECO · CÓRDOBA',
+    heading: 'Stock Estratégico Propio',
+    caption: 'Disponibilidad para obras, mantenimiento y paradas de planta.',
+    href: routes.products,
+    ctaLabel: 'Explorar stock',
+  },
+  {
+    index: '05',
+    shortLabel: 'En planta',
+    mobileLabel: 'Planta',
+    src: '/action-group/5.jpg',
+    alt: 'Relevamiento e ingeniería de aplicación en plantas industriales de Argentina',
+    norm: 'COBERTURA NACIONAL',
+    heading: 'Ingeniería y Soporte en Campo',
+    caption: 'Relevamiento técnico junto a tu equipo, en todo el país.',
+    href: routes.services,
+    ctaLabel: 'Ver servicios',
+  },
+];
+
+const hardMetrics = [
+  { value: '+20', label: 'Años en la industria' },
+  { value: '2', label: 'Centros: Pacheco y Córdoba' },
+  { value: '+50', label: 'Clientes industriales' },
+];
+
+const representedBrands = [
+  {
+    type: 'logo' as const,
+    name: 'Bray Controls',
+    src: '/brands/bray.png',
+    href: `${routes.products}/valvulas`,
+    imgClass: 'h-4 sm:h-4.5',
+  },
+  {
+    type: 'logo' as const,
+    name: 'Weisz Instrumentación',
+    src: '/brands/weisz.png',
+    href: `${routes.products}/caudal-presion-temperatura`,
+    imgClass: 'h-4.5 sm:h-5',
+  },
+  {
+    type: 'text' as const,
+    name: 'Valvtronic',
+    tag: 'Automatización',
+    href: `${routes.products}/actuadores-y-accesorios`,
+  },
+  {
+    type: 'text' as const,
+    name: 'Warom',
+    tag: 'ATEX / IECEx',
+    href: `${routes.products}/areas-clasificadas`,
+  },
 ];
 ---
 
 <section
-  class="fluid-hero relative isolate min-h-[min(72svh,36rem)] overflow-hidden rounded-2xl border border-fluid-cyan/20 text-white shadow-[0_40px_120px_-40px_rgba(11,42,74,0.85)] sm:min-h-[min(84dvh,48rem)]"
-  data-hero-carousel
-  aria-label="FLUID — Soluciones dinámicas"
+  class="fluid-hero relative isolate pt-2 pb-6 sm:pt-3 sm:pb-10 lg:pb-12"
+  data-hero-showcase
+  aria-label="FLUID — Control de fluidos para la industria"
 >
-  <div class="absolute inset-0" aria-hidden="true">
-    {heroSlides.map((slide, index) => (
-      <img
-        src={slide.src}
-        alt=""
-        class:list={[
-          'absolute inset-0 h-full w-full object-cover object-[70%_center] transition-opacity duration-[1400ms] ease-out sm:object-center',
-          index === 0 ? 'opacity-100' : 'opacity-0',
-        ]}
-        data-hero-slide
-        loading={index === 0 ? 'eager' : 'lazy'}
-        decoding={index === 0 ? 'sync' : 'async'}
-      />
-    ))}
-    <div
-      class="absolute inset-0 bg-gradient-to-r from-fluid-navy-deep from-[8%] via-fluid-navy/82 via-[42%] to-fluid-navy/20 to-[72%] sm:to-transparent"
-    >
+  {/* Regla técnica superior tipo plano de ingeniería (sin cajas anidadas) */}
+  <div
+    class="hero-meta-bar mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-fluid-line pb-3 font-mono text-[0.68rem] tracking-[0.12em] text-fluid-muted uppercase sm:mb-7 dark:border-fluid-border-dark dark:text-slate-400"
+  >
+    <div class="flex items-center gap-2.5">
+      <span class="relative flex h-2 w-2" aria-hidden="true">
+        <span
+          class="absolute inline-flex h-full w-full animate-ping rounded-full bg-fluid-accent opacity-70 dark:bg-fluid-cyan-soft"
+        ></span>
+        <span
+          class="relative inline-flex h-2 w-2 rounded-full bg-fluid-accent dark:bg-fluid-cyan-soft"
+        ></span>
+      </span>
+      <span class="font-medium text-fluid-navy dark:text-slate-200">
+        Distribuidor oficial Valvtronic-Bray
+      </span>
     </div>
-    <div
-      class="absolute inset-0 bg-gradient-to-t from-fluid-navy-deep/70 via-transparent to-fluid-navy-deep/20"
-    >
-    </div>
-    <div
-      class="absolute inset-0 bg-[radial-gradient(ellipse_at_80%_20%,rgba(61,183,228,0.18),transparent_40%)]"
-    >
+
+    <div class="hidden items-center gap-2 tabular-nums sm:flex">
+      <span
+        class="rounded border border-fluid-line bg-white px-2 py-0.5 font-medium text-fluid-accent dark:border-fluid-border-dark dark:bg-fluid-surface-dark dark:text-fluid-cyan-soft"
+        data-hero-top-norm
+      >
+        {heroScenes[0].norm}
+      </span>
     </div>
   </div>
 
-  <div
-    class="relative flex min-h-[min(72svh,36rem)] flex-col justify-end px-5 pt-14 pb-[max(2rem,env(safe-area-inset-bottom))] sm:min-h-[min(84dvh,48rem)] sm:justify-center sm:px-10 sm:py-14 lg:px-16 lg:py-16"
-  >
-    <div class="max-w-3xl">
-      <h1 class="hero-title">
-        <span
-          class="block text-[clamp(2.75rem,11vw,6.75rem)] leading-[0.92] font-semibold tracking-[-0.04em] text-white"
+  {/* Composición asimétrica abierta: Columna editorial (5 cols) + Escenario fotográfico monumental (7 cols) */}
+  <div class="grid items-start gap-8 lg:grid-cols-12 lg:gap-10 xl:gap-12">
+    {/* Columna izquierda: Declaración principal, CTAs, métricas verificadas y marcas */}
+    <div class="flex flex-col justify-between lg:col-span-5 lg:py-1">
+      <div>
+        <h1
+          class="hero-lead-title font-display text-[clamp(2.75rem,5.6vw,4.75rem)] leading-[0.94] font-bold tracking-[-0.025em] text-fluid-navy dark:text-white"
         >
-          {title}
-        </span>
-        <span
-          class="hero-phrase mt-2.5 block text-[clamp(1.2rem,3.4vw,2.35rem)] leading-tight font-medium tracking-tight text-fluid-cyan-soft sm:mt-4"
-        >
-          {phrase}
-        </span>
-      </h1>
+          Control de fluidos
+          <span class="block text-fluid-accent dark:text-fluid-cyan-soft">
+            para la industria.
+          </span>
+        </h1>
 
-      <div
-        class="hero-rule mt-5 hidden h-px w-16 bg-gradient-to-r from-fluid-cyan to-transparent sm:mt-7 sm:block sm:w-20"
-        aria-hidden="true"
-      >
+        <p
+          class="hero-support-copy mt-5 max-w-md text-base leading-relaxed text-fluid-muted sm:text-[1.06rem] dark:text-slate-300"
+        >
+          {subTitle}
+        </p>
+
+        <div
+          class="hero-support-cta mt-6 flex flex-col gap-3 sm:mt-7 sm:flex-row sm:flex-wrap sm:items-center"
+        >
+          <PrimaryCTA title={primaryBtn} url={primaryBtnURL} variant="navy" />
+          <SecondaryCTA
+            title={secondaryBtn}
+            url={secondaryBtnURL}
+            icon="chatBubble"
+            tone="adaptive"
+          />
+        </div>
       </div>
 
-      <p
-        class="hero-sub mt-4 hidden max-w-xl text-base leading-relaxed text-white/78 sm:mt-6 sm:block sm:text-lg"
+      {/* Tablero de datos duros verificados (cero layout shift con tabular-nums) */}
+      <dl
+        class="hero-support-ledger mt-7 grid grid-cols-3 divide-x divide-fluid-line overflow-hidden rounded-xl border border-fluid-line bg-white shadow-[0_10px_28px_-22px_rgba(0,61,96,0.22)] sm:mt-8 dark:divide-fluid-border-dark dark:border-fluid-border-dark dark:bg-fluid-surface-dark dark:shadow-none"
       >
-        {subTitle}
-      </p>
+        {
+          hardMetrics.map((metric) => (
+            <div class="px-3 py-3 sm:px-3.5 sm:py-3.5">
+              <dt class="font-display text-2xl leading-none font-bold tracking-tight text-fluid-navy tabular-nums sm:text-[1.7rem] dark:text-white">
+                {metric.value}
+              </dt>
+              <dd class="mt-1.5 text-[0.73rem] leading-snug font-medium text-fluid-muted sm:text-xs dark:text-slate-300">
+                {metric.label}
+              </dd>
+            </div>
+          ))
+        }
+      </dl>
 
-      <div class="hero-cta mt-7 flex flex-col gap-3 sm:mt-9 sm:flex-row sm:items-center">
-        <PrimaryCTA title={primaryBtn} url={primaryBtnURL} variant="cyan" />
-        <span class="hidden sm:inline-flex">
-          <SecondaryCTA title={secondaryBtn} url={secondaryBtnURL} icon="chatBubble" />
-        </span>
+      {/* Marcas líderes con acceso directo a cada línea del catálogo */}
+      <div class="hero-support-brands mt-6 pt-1">
+        <p
+          class="font-mono text-[0.66rem] font-medium tracking-[0.12em] text-fluid-muted uppercase dark:text-slate-400"
+        >
+          Marcas representadas
+        </p>
+        <div class="mt-2.5 flex flex-wrap items-center gap-2">
+          {
+            representedBrands.map((brand) => (
+              <a
+                href={brand.href}
+                data-astro-prefetch
+                class="group inline-flex h-8.5 items-center gap-1.5 rounded-lg border border-fluid-line bg-white px-2.5 transition-[border-color,transform,box-shadow] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:-translate-y-0.5 hover:border-fluid-accent hover:shadow-2xs active:scale-[0.98] dark:border-fluid-border-dark dark:bg-fluid-surface-dark dark:hover:border-fluid-cyan"
+                title={`Explorar línea ${brand.name}`}
+              >
+                {brand.type === 'logo' ? (
+                  <span class="inline-flex items-center rounded bg-white px-1 py-0.5">
+                    <img
+                      src={brand.src}
+                      alt={brand.name}
+                      class:list={['w-auto object-contain', brand.imgClass]}
+                      loading="eager"
+                    />
+                  </span>
+                ) : (
+                  <>
+                    <span class="font-display text-xs font-bold tracking-wider text-fluid-navy uppercase dark:text-white">
+                      {brand.name}
+                    </span>
+                    <span class="font-mono text-[0.6rem] font-medium text-fluid-accent dark:text-fluid-cyan-soft">
+                      {brand.tag}
+                    </span>
+                  </>
+                )}
+              </a>
+            ))
+          }
+        </div>
       </div>
-
-      {
-        trustItems.length > 0 && (
-          <ul
-            class="hero-trust mt-8 hidden flex-wrap gap-2 sm:mt-10 sm:flex"
-            aria-label="Confianza"
-          >
-            {trustItems.map((item) => (
-              <li class="rounded-lg border border-white/15 bg-white/5 px-3 py-1.5 text-sm tracking-wide text-white/70">
-                {item}
-              </li>
-            ))}
-          </ul>
-        )
-      }
     </div>
 
-    <div
-      class="hero-dots absolute right-5 bottom-[max(1rem,env(safe-area-inset-bottom))] hidden items-center gap-2 sm:right-8 sm:bottom-8 sm:flex"
-      role="tablist"
-      aria-label="Imágenes del hero"
-    >
-      {
-        heroSlides.map((_, index) => (
-          <button
-            type="button"
-            class:list={[
-              'h-1.5 rounded-full transition-[width,background-color] duration-300',
-              index === 0
-                ? 'w-7 bg-fluid-cyan'
-                : 'w-1.5 bg-white/35 hover:bg-white/55',
-            ]}
-            data-hero-dot
-            data-index={index}
-            aria-label={`Ver imagen ${index + 1}`}
-            aria-selected={index === 0 ? 'true' : 'false'}
-          />
-        ))
-      }
+    {/* Columna derecha: Escenario fotográfico sin obstrucciones + Consola técnica de 5 capítulos acoplada */}
+    <div class="hero-stage-shell lg:col-span-7">
+      <div
+        class="overflow-hidden rounded-2xl border border-fluid-line bg-white shadow-[0_24px_60px_-32px_rgba(0,61,96,0.24)] dark:border-fluid-border-dark dark:bg-fluid-surface-dark dark:shadow-[0_28px_70px_-36px_rgba(0,0,0,0.75)]"
+      >
+        <div class="fluid-topband" aria-hidden="true"></div>
+
+        {/* Viewport fotográfico monumental libre de tarjetas invasivas */}
+        <div
+          class="relative aspect-[16/11] w-full overflow-hidden bg-fluid-ice sm:aspect-[16/10] lg:aspect-[16/10] dark:bg-fluid-navy-deep"
+          data-hero-viewport
+        >
+          {
+            heroScenes.map((scene, idx) => (
+              <figure
+                class:list={[
+                  'hero-scene absolute inset-0 m-0 overflow-hidden',
+                  idx === 0 ? 'z-20 is-current' : 'z-0 pointer-events-none opacity-0',
+                ]}
+                data-hero-scene
+                data-index={idx}
+                data-norm={scene.norm}
+                data-heading={scene.heading}
+                data-caption={scene.caption}
+                data-href={scene.href}
+                data-cta={scene.ctaLabel}
+                aria-hidden={idx === 0 ? 'false' : 'true'}
+              >
+                <img
+                  src={scene.src}
+                  alt={scene.alt}
+                  width="1400"
+                  height="875"
+                  class="hero-scene__img h-full w-full object-cover object-center"
+                  data-hero-img
+                  loading={idx === 0 ? 'eager' : 'lazy'}
+                  fetchpriority={idx === 0 ? 'high' : 'auto'}
+                  decoding={idx === 0 ? 'sync' : 'async'}
+                />
+                {/* Viñeta óptica mínima únicamente en los bordes para contraste de marcas de encuadre */}
+                <div
+                  class="pointer-events-none absolute inset-0 ring-1 ring-black/6 ring-inset dark:ring-white/8"
+                  aria-hidden="true"
+                />
+              </figure>
+            ))
+          }
+
+          {/* Píldora superior de telemetría compacta (no tapa el centro ni la base de la foto) */}
+          <div
+            class="pointer-events-none absolute inset-x-3 top-3 z-30 flex items-center justify-between gap-2 sm:inset-x-4 sm:top-4"
+          >
+            <div
+              class="inline-flex items-center gap-2 rounded-lg border border-white/80 bg-white/92 px-2.5 py-1 shadow-sm backdrop-blur-md dark:border-fluid-border-dark/95 dark:bg-fluid-navy-deep/90"
+            >
+              <span
+                class="shrink-0 whitespace-nowrap rounded bg-fluid-navy px-1.5 py-0.5 font-mono text-[0.66rem] font-semibold text-white tabular-nums dark:bg-fluid-cyan-soft dark:text-fluid-navy-deep"
+                data-hero-counter
+              >
+                01 / 0{heroScenes.length}
+              </span>
+              <span
+                class="hidden truncate font-mono text-[0.66rem] font-medium tracking-wider text-fluid-ink uppercase sm:inline dark:text-slate-200"
+                data-hero-badge-norm
+              >
+                {heroScenes[0].norm}
+              </span>
+            </div>
+
+            <a
+              href={heroScenes[0].href}
+              data-hero-scene-link
+              data-astro-prefetch
+              class="pointer-events-auto inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-white/85 bg-white/92 px-2.5 py-1 font-mono text-[0.65rem] font-semibold tracking-wider text-fluid-navy uppercase shadow-sm backdrop-blur-md transition-[background-color,color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:bg-fluid-navy hover:text-white active:scale-[0.97] sm:px-3 sm:text-[0.68rem] dark:border-fluid-border-dark dark:bg-fluid-navy-deep/90 dark:text-fluid-cyan-soft dark:hover:bg-fluid-cyan-soft dark:hover:text-fluid-navy-deep"
+            >
+              <span data-hero-scene-cta>{heroScenes[0].ctaLabel}</span>
+              <span aria-hidden="true">→</span>
+            </a>
+          </div>
+        </div>
+
+        {/* Consola técnica acoplada debajo de la imagen: lectura activa + controles + 5 capítulos interactivos */}
+        <div
+          class="border-t border-fluid-line bg-white dark:border-fluid-border-dark dark:bg-fluid-surface-dark"
+        >
+          {/* Fila 1: Detalle de la escena activa + Controles Prev / Pause-Play / Next */}
+          <div
+            class="flex items-center justify-between gap-4 px-4 py-3.5 sm:px-5 sm:py-4"
+          >
+            <div class="min-w-0 flex-1" data-hero-readout>
+              <div class="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
+                <h2
+                  class="font-display text-lg leading-tight font-bold text-fluid-navy sm:text-xl dark:text-white"
+                  data-hero-heading
+                >
+                  {heroScenes[0].heading}
+                </h2>
+                <span
+                  class="hidden font-mono text-[0.68rem] font-medium tracking-wider text-fluid-accent uppercase sm:inline dark:text-fluid-cyan-soft"
+                  data-hero-inline-norm
+                >
+                  {heroScenes[0].norm}
+                </span>
+              </div>
+              <p
+                class="mt-0.5 line-clamp-1 text-xs leading-relaxed text-fluid-muted sm:text-sm dark:text-slate-300"
+                data-hero-caption
+              >
+                {heroScenes[0].caption}
+              </p>
+            </div>
+
+            <div class="flex shrink-0 items-center gap-1.5" aria-label="Controles de escena">
+              <button
+                type="button"
+                data-hero-prev
+                aria-label="Escena anterior"
+                class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-fluid-line bg-fluid-ice text-fluid-navy transition-[border-color,background-color,color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:border-fluid-accent hover:bg-white hover:text-fluid-accent active:scale-[0.95] dark:border-fluid-border-dark dark:bg-fluid-elevated-dark dark:text-slate-200 dark:hover:border-fluid-cyan dark:hover:text-fluid-cyan-soft"
+              >
+                <svg class="h-3.5 w-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M10 3.5L5.5 8L10 12.5" />
+                </svg>
+              </button>
+
+              <button
+                type="button"
+                data-hero-toggle
+                aria-pressed="false"
+                aria-label="Pausar rotación automática"
+                title="Pausar o reanudar rotación"
+                class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-fluid-line bg-fluid-ice text-fluid-navy transition-[border-color,background-color,color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:border-fluid-accent hover:bg-white hover:text-fluid-accent active:scale-[0.95] dark:border-fluid-border-dark dark:bg-fluid-elevated-dark dark:text-slate-200 dark:hover:border-fluid-cyan dark:hover:text-fluid-cyan-soft"
+              >
+                <svg data-icon-pause class="h-3.5 w-3.5" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                  <rect x="4" y="3.5" width="2.5" height="9" rx="0.6" />
+                  <rect x="9.5" y="3.5" width="2.5" height="9" rx="0.6" />
+                </svg>
+                <svg data-icon-play class="hidden h-3.5 w-3.5" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                  <path d="M5 3.5L12.5 8L5 12.5V3.5Z" />
+                </svg>
+              </button>
+
+              <button
+                type="button"
+                data-hero-next
+                aria-label="Siguiente escena"
+                class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-fluid-line bg-fluid-ice text-fluid-navy transition-[border-color,background-color,color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:border-fluid-accent hover:bg-white hover:text-fluid-accent active:scale-[0.95] dark:border-fluid-border-dark dark:bg-fluid-elevated-dark dark:text-slate-200 dark:hover:border-fluid-cyan dark:hover:text-fluid-cyan-soft"
+              >
+                <svg class="h-3.5 w-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M6 3.5L10.5 8L6 12.5" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          {/* Fila 2: Selector interactivo de 5 capítulos con barra de progreso GPU (scaleX) */}
+          <div
+            class="grid grid-cols-5 divide-x divide-fluid-line border-t border-fluid-line bg-fluid-ice/65 dark:divide-fluid-border-dark dark:border-fluid-border-dark dark:bg-fluid-navy-deep/70"
+            role="tablist"
+            aria-label="Capítulos técnicos Fluid"
+          >
+            {
+              heroScenes.map((scene, idx) => (
+                <button
+                  type="button"
+                  role="tab"
+                  data-hero-tab
+                  data-index={idx}
+                  aria-selected={idx === 0 ? 'true' : 'false'}
+                  aria-label={`${scene.index} ${scene.heading}`}
+                  class:list={[
+                    'hero-chapter-tab group relative flex flex-col items-start justify-between px-2.5 py-2.5 text-left transition-colors duration-150 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-fluid-accent sm:px-3.5 sm:py-3',
+                    idx === 0
+                      ? 'bg-white text-fluid-navy dark:bg-fluid-surface-dark dark:text-white'
+                      : 'text-fluid-muted hover:bg-white/70 hover:text-fluid-navy dark:text-slate-400 dark:hover:bg-fluid-surface-dark/60 dark:hover:text-slate-200',
+                  ]}
+                >
+                  {/* Barra superior de progreso del capítulo */}
+                  <span
+                    class="absolute inset-x-0 top-0 h-[2.5px] overflow-hidden bg-transparent"
+                    aria-hidden="true"
+                  >
+                    <span
+                      data-hero-progress
+                      class="block h-full w-full origin-left scale-x-0 bg-fluid-accent dark:bg-fluid-cyan-soft"
+                    />
+                  </span>
+
+                  <span class="font-mono text-[0.64rem] font-semibold tracking-wider text-fluid-accent tabular-nums dark:text-fluid-cyan-soft">
+                    {scene.index}
+                  </span>
+                  <span class="mt-0.5 w-full truncate font-display text-[0.73rem] font-bold tracking-tight sm:hidden">
+                    {scene.mobileLabel ?? scene.shortLabel}
+                  </span>
+                  <span class="mt-0.5 hidden w-full truncate font-display text-[0.84rem] font-bold tracking-tight sm:block">
+                    {scene.shortLabel}
+                  </span>
+                </button>
+              ))
+            }
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 </section>
 
+<style>
+  .hero-scene {
+    will-change: clip-path, opacity;
+  }
+
+  .hero-scene__img {
+    will-change: transform;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero-scene,
+    .hero-scene__img {
+      will-change: auto;
+      transform: none !important;
+      clip-path: none !important;
+    }
+  }
+</style>
+
 <script>
   import { gsap } from 'gsap';
 
-  const root = document.querySelector('.fluid-hero');
-  if (root) {
+  const root = document.querySelector<HTMLElement>('[data-hero-showcase]');
+  if (root && !root.hasAttribute('data-hero-ready')) {
+    root.setAttribute('data-hero-ready', '1');
+
+    const q = gsap.utils.selector(root);
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const slides = Array.from(root.querySelectorAll<HTMLElement>('[data-hero-slide]'));
-    const dots = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-hero-dot]'));
-    let index = 0;
-    let timer: number | undefined;
 
-    const setActive = (next: number) => {
-      if (!slides.length) return;
-      slides[index]?.classList.remove('opacity-100');
-      slides[index]?.classList.add('opacity-0');
-      dots[index]?.classList.remove('w-7', 'bg-fluid-cyan');
-      dots[index]?.classList.add('w-1.5', 'bg-white/35');
-      dots[index]?.setAttribute('aria-selected', 'false');
+    const scenes = gsap.utils.toArray<HTMLElement>(q('[data-hero-scene]'));
+    const tabs = gsap.utils.toArray<HTMLButtonElement>(q('[data-hero-tab]'));
+    const progressBars = gsap.utils.toArray<HTMLElement>(q('[data-hero-progress]'));
 
-      index = next;
+    const topNormEl = root.querySelector<HTMLElement>('[data-hero-top-norm]');
+    const badgeNormEl = root.querySelector<HTMLElement>('[data-hero-badge-norm]');
+    const inlineNormEl = root.querySelector<HTMLElement>('[data-hero-inline-norm]');
+    const counterEl = root.querySelector<HTMLElement>('[data-hero-counter]');
+    const headingEl = root.querySelector<HTMLElement>('[data-hero-heading]');
+    const captionEl = root.querySelector<HTMLElement>('[data-hero-caption]');
+    const readoutEl = root.querySelector<HTMLElement>('[data-hero-readout]');
+    const sceneLinkEl = root.querySelector<HTMLAnchorElement>('[data-hero-scene-link]');
+    const sceneCtaEl = root.querySelector<HTMLElement>('[data-hero-scene-cta]');
 
-      slides[index]?.classList.remove('opacity-0');
-      slides[index]?.classList.add('opacity-100');
-      dots[index]?.classList.remove('w-1.5', 'bg-white/35');
-      dots[index]?.classList.add('w-7', 'bg-fluid-cyan');
-      dots[index]?.setAttribute('aria-selected', 'true');
+    const prevBtn = root.querySelector<HTMLButtonElement>('[data-hero-prev]');
+    const nextBtn = root.querySelector<HTMLButtonElement>('[data-hero-next]');
+    const toggleBtn = root.querySelector<HTMLButtonElement>('[data-hero-toggle]');
+    const iconPause = root.querySelector<SVGElement>('[data-icon-pause]');
+    const iconPlay = root.querySelector<SVGElement>('[data-icon-play]');
+
+    const SCENE_DURATION = 5.2; // seconds
+    let currentIndex = 0;
+    let userPaused = false;
+    let hoverPaused = false;
+    let progressTween: gsap.core.Tween | null = null;
+    let transitionTl: gsap.core.Timeline | null = null;
+    let driftTween: gsap.core.Tween | null = null;
+
+    const TAB_ACTIVE_CLASSES = [
+      'bg-white',
+      'text-fluid-navy',
+      'dark:bg-fluid-surface-dark',
+      'dark:text-white',
+    ];
+    const TAB_IDLE_CLASSES = [
+      'text-fluid-muted',
+      'hover:bg-white/70',
+      'hover:text-fluid-navy',
+      'dark:text-slate-400',
+      'dark:hover:bg-fluid-surface-dark/60',
+      'dark:hover:text-slate-200',
+    ];
+
+    const syncTabVisuals = (activeIdx: number) => {
+      tabs.forEach((tab, i) => {
+        const active = i === activeIdx;
+        tab.setAttribute('aria-selected', active ? 'true' : 'false');
+        if (active) {
+          tab.classList.remove(...TAB_IDLE_CLASSES);
+          tab.classList.add(...TAB_ACTIVE_CLASSES);
+        } else {
+          tab.classList.remove(...TAB_ACTIVE_CLASSES);
+          tab.classList.add(...TAB_IDLE_CLASSES);
+        }
+      });
     };
 
-    const startTimer = () => {
-      if (reduceMotion || slides.length < 2) return;
-      window.clearInterval(timer);
-      timer = window.setInterval(() => setActive((index + 1) % slides.length), 5500);
+    const startProgress = (activeIdx: number) => {
+      progressTween?.kill();
+      progressBars.forEach((bar, i) => {
+        gsap.set(bar, { scaleX: i < activeIdx ? 1 : 0 });
+      });
+
+      const activeBar = progressBars[activeIdx];
+      if (!activeBar) return;
+
+      if (reduceMotion) {
+        gsap.set(activeBar, { scaleX: 1 });
+        return;
+      }
+
+      progressTween = gsap.fromTo(
+        activeBar,
+        { scaleX: 0 },
+        {
+          scaleX: 1,
+          duration: SCENE_DURATION,
+          ease: 'none',
+          paused: userPaused || hoverPaused || document.hidden,
+          onComplete: () => {
+            goToScene(currentIndex + 1, 1);
+          },
+        }
+      );
     };
 
-    dots.forEach((dot) => {
-      dot.addEventListener('click', () => {
-        const next = Number(dot.dataset.index ?? 0);
-        setActive(next);
-        startTimer();
+    const syncPlaybackState = () => {
+      const shouldPause = userPaused || hoverPaused || document.hidden;
+      if (progressTween) {
+        if (shouldPause) progressTween.pause();
+        else progressTween.play();
+      }
+      if (driftTween) {
+        if (shouldPause) driftTween.pause();
+        else driftTween.play();
+      }
+    };
+
+    const updateReadout = (scene: HTMLElement, idx: number) => {
+      const norm = scene.dataset.norm ?? '';
+      const heading = scene.dataset.heading ?? '';
+      const caption = scene.dataset.caption ?? '';
+      const href = scene.dataset.href ?? '/productos';
+      const cta = scene.dataset.cta ?? 'Ver línea';
+
+      if (counterEl) counterEl.textContent = `0${idx + 1} / 0${scenes.length}`;
+      if (topNormEl) topNormEl.textContent = norm;
+      if (badgeNormEl) badgeNormEl.textContent = norm;
+      if (inlineNormEl) inlineNormEl.textContent = norm;
+      if (headingEl) headingEl.textContent = heading;
+      if (captionEl) captionEl.textContent = caption;
+      if (sceneLinkEl) sceneLinkEl.href = href;
+      if (sceneCtaEl) sceneCtaEl.textContent = cta;
+    };
+
+    const startAmbientDrift = (img: HTMLElement | null) => {
+      driftTween?.kill();
+      if (!img || reduceMotion) return;
+      driftTween = gsap.fromTo(
+        img,
+        { scale: 1.045 },
+        {
+          scale: 1,
+          duration: SCENE_DURATION + 0.6,
+          ease: 'power1.out',
+          paused: userPaused || hoverPaused || document.hidden,
+          overwrite: 'auto',
+        }
+      );
+    };
+
+    const goToScene = (rawNext: number, direction: 1 | -1 = 1) => {
+      if (!scenes.length) return;
+      const nextIdx = gsap.utils.wrap(0, scenes.length, rawNext);
+      if (nextIdx === currentIndex) {
+        startProgress(currentIndex);
+        return;
+      }
+
+      const prevScene = scenes[currentIndex];
+      const nextScene = scenes[nextIdx];
+      if (!prevScene || !nextScene) return;
+
+      // Garantizamos interrupción limpia si el usuario hace clic rápido
+      transitionTl?.kill();
+
+      scenes.forEach((s, i) => {
+        if (i !== currentIndex && i !== nextIdx) {
+          gsap.set(s, { autoAlpha: 0, zIndex: 0, clipPath: 'inset(0% 0% 0% 0%)' });
+          s.classList.remove('is-current');
+          s.classList.add('pointer-events-none');
+          s.setAttribute('aria-hidden', 'true');
+        }
+      });
+
+      nextScene.classList.remove('pointer-events-none');
+      nextScene.classList.add('is-current');
+      nextScene.setAttribute('aria-hidden', 'false');
+      prevScene.classList.remove('is-current');
+      prevScene.setAttribute('aria-hidden', 'true');
+
+      currentIndex = nextIdx;
+      syncTabVisuals(currentIndex);
+      startProgress(currentIndex);
+
+      const nextImg = nextScene.querySelector<HTMLElement>('[data-hero-img]');
+      const prevImg = prevScene.querySelector<HTMLElement>('[data-hero-img]');
+
+      if (reduceMotion) {
+        gsap.set(prevScene, { autoAlpha: 0, zIndex: 0 });
+        prevScene.classList.add('pointer-events-none');
+        gsap.set(nextScene, { autoAlpha: 1, zIndex: 20, clipPath: 'inset(0% 0% 0% 0%)' });
+        updateReadout(nextScene, currentIndex);
+        return;
+      }
+
+      // Cortina direccional con clip-path + desenfoque sutil en el readout (Emil Kowalski pattern)
+      const startClip =
+        direction >= 0 ? 'inset(0% 0% 0% 100%)' : 'inset(0% 100% 0% 0%)';
+
+      gsap.set(prevScene, { zIndex: 10, autoAlpha: 1, clipPath: 'inset(0% 0% 0% 0%)' });
+      gsap.set(nextScene, { zIndex: 20, autoAlpha: 1, clipPath: startClip });
+
+      transitionTl = gsap.timeline({
+        defaults: { ease: 'power3.inOut' },
+        onComplete: () => {
+          gsap.set(prevScene, { autoAlpha: 0, zIndex: 0 });
+          prevScene.classList.add('pointer-events-none');
+          if (prevImg) gsap.set(prevImg, { scale: 1 });
+        },
+      });
+
+      transitionTl.to(
+        nextScene,
+        {
+          clipPath: 'inset(0% 0% 0% 0%)',
+          duration: 0.72,
+        },
+        0
+      );
+
+      if (prevImg) {
+        transitionTl.to(
+          prevImg,
+          {
+            scale: 1.025,
+            duration: 0.72,
+            ease: 'power2.out',
+          },
+          0
+        );
+      }
+
+      startAmbientDrift(nextImg);
+
+      if (readoutEl) {
+        gsap.to(readoutEl, {
+          autoAlpha: 0.25,
+          filter: 'blur(1.5px)',
+          y: 3,
+          duration: 0.13,
+          ease: 'power2.out',
+          overwrite: 'auto',
+          onComplete: () => {
+            updateReadout(nextScene, currentIndex);
+            gsap.to(readoutEl, {
+              autoAlpha: 1,
+              filter: 'blur(0px)',
+              y: 0,
+              duration: 0.24,
+              ease: 'power2.out',
+              clearProps: 'filter,transform',
+            });
+          },
+        });
+      } else {
+        updateReadout(nextScene, currentIndex);
+      }
+    };
+
+    tabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const targetIdx = Number(tab.dataset.index ?? 0);
+        const dir: 1 | -1 = targetIdx >= currentIndex ? 1 : -1;
+        goToScene(targetIdx, dir);
       });
     });
 
-    if (!reduceMotion && !root.hasAttribute('data-entered')) {
-      root.setAttribute('data-entered', '');
-      const title = root.querySelector('.hero-title');
-      const rule = root.querySelector('.hero-rule');
-      const sub = root.querySelector('.hero-sub');
-      const cta = root.querySelector('.hero-cta');
-      const trust = root.querySelector('.hero-trust');
-      const dotsEl = root.querySelector('.hero-dots');
-      const targets = [title, rule, sub, cta, trust, dotsEl].filter(Boolean);
-      gsap.set(targets, { autoAlpha: 0, y: 14 });
-      gsap
-        .timeline({ defaults: { ease: 'power2.out' } })
-        .to(title, { y: 0, autoAlpha: 1, duration: 0.45 })
-        .to(rule, { y: 0, autoAlpha: 1, duration: 0.3 }, '-=0.2')
-        .to(sub, { y: 0, autoAlpha: 1, duration: 0.35 }, '-=0.18')
-        .to(cta, { y: 0, autoAlpha: 1, duration: 0.32 }, '-=0.16')
-        .to(trust, { y: 0, autoAlpha: 1, duration: 0.3 }, '-=0.14')
-        .to(dotsEl, { y: 0, autoAlpha: 1, duration: 0.28 }, '-=0.2');
+    prevBtn?.addEventListener('click', () => goToScene(currentIndex - 1, -1));
+    nextBtn?.addEventListener('click', () => goToScene(currentIndex + 1, 1));
+
+    toggleBtn?.addEventListener('click', () => {
+      userPaused = !userPaused;
+      toggleBtn.setAttribute('aria-pressed', String(userPaused));
+      toggleBtn.setAttribute(
+        'aria-label',
+        userPaused ? 'Reanudar rotación automática' : 'Pausar rotación automática'
+      );
+      iconPause?.classList.toggle('hidden', userPaused);
+      iconPlay?.classList.toggle('hidden', !userPaused);
+      syncPlaybackState();
+    });
+
+    const stageShell = root.querySelector<HTMLElement>('.hero-stage-shell');
+    stageShell?.addEventListener('mouseenter', () => {
+      hoverPaused = true;
+      syncPlaybackState();
+    });
+    stageShell?.addEventListener('mouseleave', () => {
+      hoverPaused = false;
+      syncPlaybackState();
+    });
+
+    document.addEventListener('visibilitychange', syncPlaybackState);
+
+    // Coreografía inicial tipo ola no uniforme (Lead -> Support -> Decoration, SSR-safe)
+    if (!reduceMotion) {
+      const leadTitle = root.querySelector('.hero-lead-title');
+      const stage = root.querySelector('.hero-stage-shell');
+      const supportCopy = root.querySelector('.hero-support-copy');
+      const supportCta = root.querySelector('.hero-support-cta');
+      const supportLedger = root.querySelector('.hero-support-ledger');
+      const supportBrands = root.querySelector('.hero-support-brands');
+      const decorations = [root.querySelector('.hero-meta-bar')].filter(Boolean);
+
+      const introTl = gsap.timeline({ defaults: { ease: 'power3.out' } });
+
+      if (decorations.length) {
+        introTl.from(decorations, { autoAlpha: 0, duration: 0.36 }, 0);
+      }
+      if (leadTitle) {
+        introTl.from(
+          leadTitle,
+          { autoAlpha: 0, y: 14, duration: 0.54, clearProps: 'transform' },
+          0
+        );
+      }
+      if (stage) {
+        introTl.from(
+          stage,
+          { autoAlpha: 0, y: 12, duration: 0.58, clearProps: 'transform' },
+          0.04
+        );
+      }
+      if (supportCopy) {
+        introTl.from(
+          supportCopy,
+          { autoAlpha: 0, y: 10, duration: 0.46, clearProps: 'transform' },
+          0.08
+        );
+      }
+      if (supportCta) {
+        introTl.from(
+          supportCta,
+          { autoAlpha: 0, y: 8, duration: 0.44, clearProps: 'transform' },
+          0.13
+        );
+      }
+      if (supportLedger) {
+        introTl.from(
+          supportLedger,
+          { autoAlpha: 0, y: 8, duration: 0.44, clearProps: 'transform' },
+          0.17
+        );
+      }
+      if (supportBrands) {
+        introTl.from(
+          supportBrands,
+          { autoAlpha: 0, duration: 0.38 },
+          0.2
+        );
+      }
     }
 
-    startTimer();
+    // Iniciar progreso y deriva óptica en escena 01
+    const firstImg = scenes[0]?.querySelector<HTMLElement>('[data-hero-img]') ?? null;
+    startAmbientDrift(firstImg);
+    startProgress(0);
   }
 </script>

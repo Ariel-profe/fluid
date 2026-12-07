@@ -12,8 +12,8 @@ type FluidWindow = Window & {
 };
 
 /**
- * Single motion stack: Lenis driven by GSAP ticker + calm scroll reveals.
- * Avoids the dual-RAF hitch that causes section-to-section jumps.
+ * Single motion stack: Lenis driven by GSAP ticker + restrained scroll reveals.
+ * Follows one-entrance-per-container and organic non-uniform batch staggers.
  */
 export function initSiteMotion(): void {
   const w = window as FluidWindow;
@@ -62,24 +62,24 @@ function initReveals(): void {
   ).filter(isOutermostReveal);
 
   blocks.forEach((el) => {
-    if (el.getBoundingClientRect().top < window.innerHeight * 0.9) {
+    if (el.getBoundingClientRect().top < window.innerHeight * 1.05) {
       gsap.set(el, { opacity: 1, y: 0, clearProps: 'transform' });
       return;
     }
 
     gsap.fromTo(
       el,
-      { opacity: 0, y: 18 },
+      { opacity: 0, y: 12 },
       {
         opacity: 1,
         y: 0,
-        duration: 0.55,
+        duration: 0.44,
         ease: 'power2.out',
-        force3D: true,
         overwrite: 'auto',
+        clearProps: 'transform',
         scrollTrigger: {
           trigger: el,
-          start: 'top 88%',
+          start: 'top 90%',
           once: true,
         },
       }
@@ -92,55 +92,55 @@ function initReveals(): void {
     );
     if (!items.length) return;
 
-    if (group.getBoundingClientRect().top < window.innerHeight * 0.9) {
+    if (group.getBoundingClientRect().top < window.innerHeight * 1.05) {
       gsap.set(items, { opacity: 1, y: 0, clearProps: 'transform' });
       return;
     }
 
-    gsap.set(items, { opacity: 0, y: 20 });
+    gsap.set(items, { opacity: 0, y: 14 });
     ScrollTrigger.batch(items, {
-      start: 'top 90%',
+      start: 'top 92%',
+      batchMax: 6,
       once: true,
       onEnter: (batch) => {
         gsap.to(batch, {
           opacity: 1,
           y: 0,
-          duration: 0.5,
+          duration: 0.42,
           ease: 'power2.out',
-          stagger: 0.08,
-          force3D: true,
+          stagger: { each: 0.045, ease: 'power1.out' },
           overwrite: 'auto',
+          clearProps: 'transform',
         });
       },
     });
   });
 
   document.querySelectorAll<HTMLElement>('[data-reveal-media]').forEach((media) => {
-    const trigger = media.closest('[data-reveal-item], [data-reveal], [data-reveal-group]') ?? media;
-    if (media.getBoundingClientRect().top < window.innerHeight * 0.92) {
+    const trigger =
+      media.closest('[data-reveal-item], [data-reveal], [data-reveal-group]') ?? media;
+    if (media.getBoundingClientRect().top < window.innerHeight * 1.05) {
       gsap.set(media, { opacity: 1, clearProps: 'transform' });
       return;
     }
 
-    // Opacity-only — avoid scale on large photos (GPU decode + layer thrash).
     gsap.fromTo(
       media,
       { opacity: 0 },
       {
         opacity: 1,
-        duration: 0.45,
+        duration: 0.38,
         ease: 'power2.out',
         overwrite: 'auto',
         scrollTrigger: {
           trigger,
-          start: 'top 90%',
+          start: 'top 92%',
           once: true,
         },
       }
     );
   });
 
-  // Refresh after layout settles — and once more after images decode.
   requestAnimationFrame(() => {
     ScrollTrigger.refresh();
   });

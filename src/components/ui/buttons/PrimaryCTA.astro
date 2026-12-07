@@ -2,18 +2,12 @@
 import Icon from '@components/ui/icons/Icon.astro';
 import type { IconName } from '@components/ui/icons/icons';
 
-/**
- * The call-to-action button. Renders an `<a>` when given a `url`, otherwise a
- * `<button>` (give it an `id` to wire a script to it). Any other attribute
- * (`data-astro-prefetch`, `aria-*`, …) is forwarded to the element.
- */
 interface Props {
   title?: string;
   url?: string;
-  /** Fluid brand CTAs. */
-  variant?: 'navy' | 'cyan' | 'orange' | 'blue';
+  /** Fluid brand CTAs, coherent in both pure Light and pure Dark modes. */
+  variant?: 'navy' | 'cyan' | 'glass' | 'orange' | 'blue';
   size?: 'md' | 'sm';
-  /** Leading icon (e.g. chatBubble for Ventas). */
   icon?: IconName;
   noArrow?: boolean;
   [attribute: string]: unknown;
@@ -30,12 +24,11 @@ const {
 } = Astro.props;
 
 const variants = {
-  /* Lift within the navy family — avoids navy→cyan flash */
-  navy: 'text-white bg-fluid-navy hover:bg-[#134a6e] active:bg-fluid-navy-deep',
-  cyan: 'text-fluid-navy bg-fluid-cyan hover:bg-fluid-cyan-soft',
-  orange:
-    'text-neutral-50 bg-orange-400 hover:bg-orange-500 active:bg-orange-500',
-  blue: 'text-neutral-800 bg-blue-400 hover:bg-blue-500',
+  navy: 'text-white bg-fluid-navy hover:bg-fluid-accent active:bg-fluid-navy dark:bg-fluid-cyan-soft dark:text-fluid-navy-deep dark:hover:bg-white',
+  cyan: 'text-white bg-fluid-navy hover:bg-fluid-accent active:bg-fluid-navy dark:bg-fluid-cyan dark:text-fluid-navy-deep dark:hover:bg-fluid-cyan-soft',
+  glass: 'text-fluid-navy bg-white hover:bg-fluid-steel shadow-md',
+  orange: 'text-neutral-50 bg-orange-400 hover:bg-orange-500 active:bg-orange-500',
+  blue: 'text-white bg-fluid-navy hover:bg-fluid-accent',
 };
 
 const sizes = {
@@ -44,13 +37,13 @@ const sizes = {
 };
 
 const classes = [
-  'group inline-flex items-center justify-center gap-x-2 font-bold ring-fluid-cyan transition duration-300 focus-visible:ring-3 outline-hidden',
-  'border border-transparent',
-  'hover:-translate-y-px active:translate-y-0',
+  'group inline-flex items-center justify-center gap-x-2 font-semibold ring-fluid-accent outline-hidden',
+  'transition-[transform,background-color,border-color,color,box-shadow] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]',
+  'focus-visible:ring-3 border border-transparent',
+  'hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98]',
   sizes[size],
   variants[variant],
-  'disabled:pointer-events-none disabled:opacity-50 dark:focus:outline-hidden',
-  'dark:ring-zinc-200',
+  'disabled:pointer-events-none disabled:opacity-50 dark:ring-fluid-cyan-soft',
 ].join(' ');
 
 const Element = url ? 'a' : 'button';
@@ -59,10 +52,12 @@ const Element = url ? 'a' : 'button';
 <Element class={classes} href={url} {...rest}>
   {icon ? <Icon name={icon} class="h-4 w-4 shrink-0" /> : null}
   {title}
-  {noArrow ? null : (
-    <Icon
-      name="arrowRight"
-      class="h-4 w-4 shrink-0 transition duration-300 group-hover:translate-x-1"
-    />
-  )}
+  {
+    noArrow ? null : (
+      <Icon
+        name="arrowRight"
+        class="h-4 w-4 shrink-0 transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:translate-x-1"
+      />
+    )
+  }
 </Element>

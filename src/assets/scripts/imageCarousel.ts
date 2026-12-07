@@ -6,6 +6,7 @@ export function initImageCarousel(root: HTMLElement): void {
     root.querySelectorAll<HTMLElement>('[data-carousel-slide]')
   );
   const caption = root.querySelector<HTMLElement>('[data-carousel-caption]');
+  const counter = root.querySelector<HTMLElement>('[data-carousel-counter]');
   const captionSources = Array.from(
     root.querySelectorAll<HTMLElement>('[data-carousel-caption-source]')
   );
@@ -17,7 +18,8 @@ export function initImageCarousel(root: HTMLElement): void {
   if (!slides.length) return;
 
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const intervalMs = Number(root.dataset.interval || 4500);
+  const intervalMs = Number(root.dataset.interval || 4800);
+  const totalFormatted = String(slides.length).padStart(2, '0');
   let index = 0;
   let timer: number | undefined;
 
@@ -26,10 +28,9 @@ export function initImageCarousel(root: HTMLElement): void {
     if (!img || reduced) return;
     img.style.transition = 'none';
     img.style.transform = 'scale(1)';
-    // Reflow so the next transition always starts from 1.
     void img.offsetWidth;
-    img.style.transition = 'transform 7s linear';
-    img.style.transform = 'scale(1.045)';
+    img.style.transition = 'transform 6.5s cubic-bezier(0.16, 1, 0.3, 1)';
+    img.style.transform = 'scale(1.04)';
   };
 
   const resetZoom = (slide: HTMLElement) => {
@@ -45,6 +46,7 @@ export function initImageCarousel(root: HTMLElement): void {
       const active = i === index;
       slide.classList.toggle('opacity-100', active);
       slide.classList.toggle('opacity-0', !active);
+      slide.classList.toggle('pointer-events-none', !active);
       slide.setAttribute('aria-hidden', active ? 'false' : 'true');
       if (active) startZoom(slide);
       else resetZoom(slide);
@@ -54,11 +56,15 @@ export function initImageCarousel(root: HTMLElement): void {
     if (caption && source) {
       caption.textContent = source.textContent?.trim() || '';
     }
+    if (counter) {
+      counter.textContent = `${String(index + 1).padStart(2, '0')} / ${totalFormatted}`;
+    }
 
     dots.forEach((dot, i) => {
       const active = i === index;
-      dot.classList.toggle('bg-fluid-cyan', active);
-      dot.classList.toggle('bg-white/45', !active);
+      dot.className = active
+        ? 'h-2 w-2 rounded-full transition-[background-color,transform] duration-150 scale-110 bg-fluid-accent dark:bg-fluid-cyan-soft'
+        : 'h-2 w-2 rounded-full transition-[background-color,transform] duration-150 bg-fluid-line hover:bg-fluid-accent/50 dark:bg-fluid-border-dark dark:hover:bg-fluid-cyan/60';
     });
   };
 

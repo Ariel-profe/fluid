@@ -1,8 +1,17 @@
 ---
 import MainLayout from '@/layouts/MainLayout.astro';
 import CategoryGrid from '@components/sections/landing/CategoryGrid.astro';
+import PrimaryCTA from '@components/ui/buttons/PrimaryCTA.astro';
+import SecondaryCTA from '@components/ui/buttons/SecondaryCTA.astro';
+import {
+  categories,
+  getAllProducts,
+  getCategoryHref,
+  getSubcategoryHref,
+} from '../../data/products';
 import { getCopy } from '@/copy';
-import type { MarketingLocale } from '@utils/locale';
+import { localePath, type MarketingLocale } from '@utils/locale';
+import { routes } from '@utils/routes';
 
 interface Props {
   locale: MarketingLocale;
@@ -10,6 +19,34 @@ interface Props {
 
 const { locale } = Astro.props;
 const copy = getCopy(locale).productsIndex;
+
+const allProducts = getAllProducts();
+const totalSubcategories = categories.reduce(
+  (acc, cat) => acc + cat.subcategories.length,
+  0
+);
+const totalDocs = allProducts.reduce(
+  (acc, prod) => acc + (prod.docs?.length ?? 0),
+  0
+);
+
+const catalogMetrics = [
+  { value: String(categories.length).padStart(2, '0'), label: 'Líneas principales' },
+  { value: String(totalSubcategories), label: 'Categorías' },
+  { value: String(allProducts.length), label: 'Productos y series' },
+  { value: `+${totalDocs}`, label: 'Fichas y manuales PDF' },
+];
+
+const featuredBrands = [
+  'Bray Controls',
+  'Valvtronic',
+  'Weisz',
+  'Warom Ex',
+  'Greatork',
+  'Flow-Tek',
+  'Orbinox',
+  'Ritepro',
+];
 ---
 
 <MainLayout
@@ -18,26 +55,177 @@ const copy = getCopy(locale).productsIndex;
   ogTitle={copy.ogTitle}
   kind={{ type: 'Product' }}
 >
-  <section class="w-full pt-10 sm:pt-12" data-reveal>
-    <h1 class="text-3xl font-semibold tracking-tight text-fluid-ink sm:text-4xl md:text-5xl dark:text-white">
-      {copy.heading}
-    </h1>
-    <p class="mt-4 max-w-3xl text-base text-neutral-600 sm:text-lg dark:text-neutral-400">{copy.subTitle}</p>
+  {/* Encabezado arquitectónico del catálogo industrial */}
+  <section class="w-full pt-8 pb-4 sm:pt-10">
+    <div
+      class="relative overflow-hidden rounded-2xl border border-fluid-line bg-white p-6 shadow-[0_18px_46px_-32px_rgba(0,61,96,0.18)] sm:p-8 lg:p-10 dark:border-fluid-border-dark dark:bg-fluid-surface-dark"
+    >
+      <div class="fluid-topband absolute inset-x-0 top-0" aria-hidden="true"></div>
+
+      <div class="grid gap-8 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] lg:items-end">
+        <div>
+          <p class="font-mono text-xs font-semibold tracking-[0.14em] text-fluid-accent uppercase dark:text-fluid-cyan-soft">
+            Ingeniería & Abastecimiento Industrial
+          </p>
+          <h1 class="mt-2.5 text-3xl font-bold tracking-tight text-fluid-navy sm:text-4xl md:text-5xl dark:text-white">
+            {copy.heading}
+          </h1>
+          <p class="mt-4 max-w-2xl text-base leading-relaxed text-fluid-muted sm:text-lg dark:text-slate-300">
+            {copy.subTitle}
+          </p>
+
+          <div class="mt-5 flex flex-wrap items-center gap-1.5">
+            {
+              featuredBrands.map((brand) => (
+                <span class="rounded-md border border-fluid-line bg-fluid-ice px-2.5 py-1 font-mono text-[0.68rem] font-medium tracking-wider text-fluid-navy uppercase dark:border-fluid-border-dark dark:bg-fluid-elevated-dark dark:text-slate-200">
+                  {brand}
+                </span>
+              ))
+            }
+          </div>
+        </div>
+
+        <dl class="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-2">
+          {
+            catalogMetrics.map((item) => (
+              <div class="rounded-xl border border-fluid-line bg-fluid-ice/75 px-4 py-3.5 dark:border-fluid-border-dark dark:bg-fluid-navy-deep/75">
+                <dt class="font-display text-2xl leading-none font-bold text-fluid-navy tabular-nums sm:text-3xl dark:text-white">
+                  {item.value}
+                </dt>
+                <dd class="mt-1.5 font-mono text-[0.7rem] font-medium text-fluid-muted uppercase dark:text-slate-400">
+                  {item.label}
+                </dd>
+              </div>
+            ))
+          }
+        </dl>
+      </div>
+    </div>
   </section>
 
+  {/* Las 5 líneas principales */}
   <CategoryGrid title="" subTitle="" />
 
-  <section class="w-full py-10 lg:pb-20" data-reveal>
-    <div class="rounded-3xl border border-neutral-300 bg-white p-6 sm:p-8 dark:border-zinc-700 dark:bg-zinc-900">
-      <h2 class="text-2xl font-semibold text-fluid-navy dark:text-white">{copy.stats.title}</h2>
-      <p class="mt-3 max-w-2xl text-neutral-600 dark:text-neutral-400">{copy.stats.subTitle}</p>
-      <ul class="mt-6 grid gap-3 sm:grid-cols-2 md:grid-cols-3">
-        {copy.stats.benefits.map((benefit) => (
-          <li class="rounded-xl bg-fluid-steel/70 px-4 py-3 text-sm text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300">
-            {benefit}
-          </li>
-        ))}
-      </ul>
+  {/* Directorio técnico de acceso directo a las 26 subfamilias */}
+  <section class="w-full py-6 lg:py-10" aria-labelledby="subfamilies-directory">
+    <div class="mb-6 flex flex-wrap items-end justify-between gap-3">
+      <div>
+        <p class="font-mono text-xs font-semibold tracking-[0.14em] text-fluid-accent uppercase dark:text-fluid-cyan-soft">
+          Índice rápido por especialidad
+        </p>
+        <h2
+          id="subfamilies-directory"
+          class="mt-1.5 text-2xl font-bold tracking-tight text-fluid-navy sm:text-3xl dark:text-white"
+        >
+          Acceso directo por familia técnica
+        </h2>
+      </div>
+      <p class="font-mono text-xs text-fluid-muted tabular-nums dark:text-slate-400">
+        {totalSubcategories} subfamilias verificadas
+      </p>
+    </div>
+
+    <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      {
+        categories.map((cat, idx) => (
+          <article class="flex flex-col justify-between rounded-2xl border border-fluid-line bg-white p-5 sm:p-6 dark:border-fluid-border-dark dark:bg-fluid-surface-dark">
+            <div>
+              <div class="flex items-baseline justify-between gap-2 border-b border-fluid-line pb-3 dark:border-fluid-border-dark">
+                <a
+                  href={getCategoryHref(cat)}
+                  class="group inline-flex items-baseline gap-2"
+                >
+                  <span class="font-mono text-xs font-semibold text-fluid-accent tabular-nums dark:text-fluid-cyan-soft">
+                    0{idx + 1}
+                  </span>
+                  <h3 class="font-display text-lg font-bold text-fluid-navy transition-colors group-hover:text-fluid-accent dark:text-white dark:group-hover:text-fluid-cyan-soft">
+                    {cat.name}
+                  </h3>
+                </a>
+                <span class="font-mono text-[0.68rem] text-fluid-muted tabular-nums dark:text-slate-400">
+                  {cat.subcategories.reduce((s, sub) => s + sub.products.length, 0)} mod.
+                </span>
+              </div>
+
+              <ul class="mt-4 flex flex-wrap gap-2">
+                {cat.subcategories.map((sub) => (
+                  <li>
+                    <a
+                      href={getSubcategoryHref(cat, sub)}
+                      data-astro-prefetch
+                      class="inline-flex items-center gap-1.5 rounded-lg border border-fluid-line bg-fluid-ice px-2.5 py-1.5 text-xs font-medium text-fluid-ink transition-[border-color,background-color,color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:border-fluid-accent hover:bg-white hover:text-fluid-navy active:scale-[0.98] dark:border-fluid-border-dark dark:bg-fluid-elevated-dark dark:text-slate-200 dark:hover:border-fluid-cyan dark:hover:text-white"
+                    >
+                      <span>{sub.name}</span>
+                      <span class="font-mono text-[0.66rem] text-fluid-accent tabular-nums dark:text-fluid-cyan-soft">
+                        {sub.products.length}
+                      </span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  {/* Bloque técnico de respaldo e ingeniería de aplicación */}
+  <section class="w-full py-10 lg:pb-20">
+    <div
+      class="relative overflow-hidden rounded-2xl border border-fluid-line bg-white p-6 sm:p-8 lg:p-10 dark:border-fluid-border-dark dark:bg-fluid-surface-dark"
+    >
+      <div class="fluid-topband absolute inset-x-0 top-0" aria-hidden="true"></div>
+
+      <div class="grid gap-8 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] lg:items-center">
+        <div>
+          <p class="font-mono text-xs font-semibold tracking-[0.14em] text-fluid-accent uppercase dark:text-fluid-cyan-soft">
+            Respaldo de ingeniería
+          </p>
+          <h2 class="mt-2 text-2xl font-bold tracking-tight text-fluid-navy sm:text-3xl dark:text-white">
+            {copy.stats.title}
+          </h2>
+          <p class="mt-3 max-w-2xl text-sm leading-relaxed text-fluid-muted sm:text-base dark:text-slate-300">
+            {copy.stats.subTitle}
+          </p>
+
+          <ul class="mt-5 grid gap-3 sm:grid-cols-3">
+            {
+              copy.stats.benefits.map((benefit, idx) => (
+                <li class="rounded-xl border border-fluid-line bg-fluid-ice/80 px-4 py-3 text-xs leading-relaxed font-medium text-fluid-ink sm:text-sm dark:border-fluid-border-dark dark:bg-fluid-elevated-dark dark:text-slate-200">
+                  <span class="mb-1 block font-mono text-[0.66rem] font-semibold text-fluid-accent tabular-nums dark:text-fluid-cyan-soft">
+                    0{idx + 1}
+                  </span>
+                  {benefit}
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+
+        <div class="flex flex-col gap-3 rounded-xl border border-fluid-line bg-fluid-ice p-5 sm:p-6 dark:border-fluid-border-dark dark:bg-fluid-navy-deep">
+          <p class="font-mono text-[0.7rem] font-semibold tracking-wider text-fluid-accent uppercase dark:text-fluid-cyan-soft">
+            ¿Proyecto integral o parada de planta?
+          </p>
+          <p class="text-sm leading-relaxed text-fluid-muted dark:text-slate-300">
+            Enviá tu listado de materiales o condiciones de proceso y nuestro equipo técnico-comercial te asesora en el dimensionamiento y stock disponible.
+          </p>
+          <div class="mt-2 flex flex-wrap gap-2.5">
+            <PrimaryCTA
+              title="Solicitar cotización"
+              url={localePath(locale, routes.contact)}
+              variant="navy"
+              icon="chatBubble"
+              noArrow
+            />
+            <SecondaryCTA
+              title="Ver servicios"
+              url={localePath(locale, routes.services)}
+              tone="adaptive"
+            />
+          </div>
+        </div>
+      </div>
     </div>
   </section>
 </MainLayout>

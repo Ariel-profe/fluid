@@ -5,22 +5,32 @@ import type { IconName } from '@components/ui/icons/icons';
 interface Props {
   title?: string;
   url?: string;
-  /** Leading icon (e.g. chatBubble for Ventas). */
   icon?: IconName;
+  tone?: 'adaptive' | 'glass';
 }
 
-const { title, url, icon } = Astro.props;
+const { title, url, icon, tone = 'adaptive' } = Astro.props;
+
+const toneClasses =
+  tone === 'glass'
+    ? 'border-white/30 bg-white/12 text-white hover:bg-white/22'
+    : 'border-fluid-line bg-white text-fluid-navy hover:border-fluid-accent hover:text-fluid-accent dark:border-fluid-border-dark dark:bg-fluid-surface-dark dark:text-slate-100 dark:hover:border-fluid-cyan dark:hover:text-fluid-cyan-soft';
 ---
 
 <a
-  class="group inline-flex items-center justify-center gap-x-2 rounded-lg border border-white/25 bg-white/10 px-5 py-3 text-center text-sm font-medium text-white shadow-xs outline-hidden ring-fluid-cyan transition duration-300 hover:bg-white/20 focus-visible:ring-3 dark:border-white/20 dark:bg-white/10 dark:text-neutral-100 dark:hover:bg-white/15"
+  class:list={[
+    'group inline-flex items-center justify-center gap-x-2 rounded-lg border px-5 py-3 text-center text-sm font-semibold shadow-2xs ring-fluid-accent outline-hidden transition-[transform,background-color,border-color,color,box-shadow] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] focus-visible:ring-3 dark:ring-fluid-cyan-soft',
+    toneClasses,
+  ]}
   href={url}
 >
-  {icon ? (
-    <Icon
-      name={icon}
-      class="h-4 w-4 shrink-0 text-fluid-cyan-soft transition duration-300 group-hover:text-fluid-cyan"
-    />
-  ) : null}
+  {
+    icon ? (
+      <Icon
+        name={icon}
+        class="h-4 w-4 shrink-0 text-fluid-accent transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:scale-105 dark:text-fluid-cyan-soft"
+      />
+    ) : null
+  }
   {title}
 </a>

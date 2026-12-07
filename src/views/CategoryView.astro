@@ -1,8 +1,11 @@
 ---
 import MainLayout from '@/layouts/MainLayout.astro';
 import ProductCard from '@components/ui/cards/ProductCard.astro';
+import Icon from '@components/ui/icons/Icon.astro';
 import {
-  getSubcategoryCover,
+  categories,
+  getCategoryHref,
+  getProductHref,
   getSubcategoryHref,
   type Category,
 } from '../../data/products';
@@ -17,6 +20,11 @@ interface Props {
 
 const { locale, category } = Astro.props;
 const t = getCopy(locale);
+
+const totalProducts = category.subcategories.reduce(
+  (sum, sub) => sum + sub.products.length,
+  0
+);
 ---
 
 <MainLayout
@@ -25,40 +33,259 @@ const t = getCopy(locale);
   ogTitle={`${category.name} | Fluid`}
   kind={{ type: 'Product' }}
 >
-  <section class="w-full py-10 sm:py-12" data-reveal>
-    <a href={routes.products} class="text-sm font-medium text-fluid-cyan hover:underline dark:text-fluid-cyan-soft">
-      ← {t.products.backToProducts}
-    </a>
-    <h1 class="mt-4 text-3xl font-semibold tracking-tight text-fluid-ink sm:text-4xl md:text-5xl dark:text-white">
-      {category.name}
-    </h1>
-    {category.description && (
-      <p class="mt-4 max-w-3xl text-base text-neutral-600 sm:text-lg dark:text-neutral-400">
-        {category.description}
-      </p>
-    )}
-  </section>
+  <div data-category-hub>
+    {/* Encabezado del Hub de Categoría + Navegación rápida entre las 5 categorías */}
+    <section class="w-full pt-8 pb-6 sm:pt-10">
+      <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-2 text-xs sm:text-sm">
+        <a
+          href={routes.products}
+          class="font-medium text-fluid-accent hover:underline dark:text-fluid-cyan-soft"
+        >
+          {t.nav.labels.products}
+        </a>
+        <span class="text-fluid-muted dark:text-slate-500">/</span>
+        <span class="font-medium text-fluid-ink dark:text-slate-200">{category.name}</span>
+      </nav>
 
-  <section class="w-full pb-16 sm:pb-20">
-    <div class="mb-8 max-w-2xl" data-reveal>
-      <h2 class="text-2xl font-semibold text-fluid-navy dark:text-white">Familias</h2>
-      <p class="mt-2 text-neutral-600 dark:text-neutral-400">
-        Elegí una tipología para ver los modelos disponibles.
-      </p>
-    </div>
+      {/* Selector rápido entre las 5 categorías principales */}
+      <div class="mt-4 flex gap-2 overflow-x-auto pb-1.5" aria-label="Categorías del catálogo">
+        {
+          categories.map((cat) => {
+            const active = cat.id === category.id;
+            return (
+              <a
+                href={getCategoryHref(cat)}
+                aria-current={active ? 'page' : undefined}
+                class:list={[
+                  'shrink-0 rounded-lg border px-3 py-1.5 text-xs font-semibold transition sm:text-sm',
+                  active
+                    ? 'border-fluid-navy bg-fluid-navy text-white dark:border-fluid-cyan-soft dark:bg-fluid-cyan-soft dark:text-fluid-navy-deep'
+                    : 'border-fluid-line bg-white text-fluid-muted hover:border-fluid-accent hover:text-fluid-navy dark:border-fluid-border-dark dark:bg-fluid-surface-dark dark:text-slate-300 dark:hover:border-fluid-cyan',
+                ]}
+              >
+                {cat.name}
+              </a>
+            );
+          })
+        }
+      </div>
 
-    <div
-      class="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5"
-      data-reveal-group
-    >
-      {category.subcategories.map((sub) => (
-        <ProductCard
-          name={sub.name}
-          image={getSubcategoryCover(sub) || '/categories/valvulas.webp'}
-          href={getSubcategoryHref(category, sub)}
-          meta={`${sub.products.length} modelo${sub.products.length === 1 ? '' : 's'}`}
-        />
-      ))}
-    </div>
-  </section>
+      <div class="relative mt-6 overflow-hidden rounded-2xl border border-fluid-line bg-white p-5 sm:p-7 dark:border-fluid-border-dark dark:bg-fluid-surface-dark">
+        <div class="fluid-topband absolute inset-x-0 top-0" aria-hidden="true"></div>
+        <div class="flex flex-wrap items-baseline justify-between gap-3">
+          <div class="flex flex-wrap items-baseline gap-3">
+            <h1 class="text-3xl font-bold tracking-tight text-fluid-navy sm:text-4xl md:text-[2.65rem] dark:text-white">
+              {category.name}
+            </h1>
+            {
+              category.brands && category.brands.length > 0 && (
+                <span class="rounded border border-fluid-accent px-2.5 py-0.5 font-mono text-xs font-medium tracking-wider text-fluid-accent uppercase dark:border-fluid-cyan-soft dark:text-fluid-cyan-soft">
+                  {category.brands.join(' · ')}
+                </span>
+              )
+            }
+          </div>
+          <span class="font-mono text-xs text-fluid-muted dark:text-slate-400">
+            {totalProducts} modelos en {category.subcategories.length} familias
+          </span>
+        </div>
+
+        {
+          category.description && (
+            <p class="mt-3 max-w-3xl text-sm leading-relaxed text-fluid-muted sm:text-base dark:text-slate-300">
+              {category.description}
+            </p>
+          )
+        }
+
+        {/* Barra interactiva de chips por subcategoría + filtro instantáneo */}
+        <div class="mt-6 flex flex-col gap-3 border-t border-fluid-line pt-5 lg:flex-row lg:items-center lg:justify-between dark:border-fluid-border-dark">
+          <div
+            class="flex flex-wrap gap-2"
+            role="group"
+            aria-label="Filtrar por familia"
+          >
+            <button
+              type="button"
+              data-hub-chip="all"
+              aria-pressed="true"
+              class="hub-chip rounded-full border border-fluid-accent bg-fluid-accent px-3.5 py-1.5 text-xs font-semibold text-white transition-[border-color,background-color,color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.98] sm:text-[0.82rem] dark:border-fluid-cyan-soft dark:bg-fluid-cyan-soft dark:text-fluid-navy-deep"
+            >
+              Todas ({totalProducts})
+            </button>
+            {
+              category.subcategories.map((sub) => (
+                <button
+                  type="button"
+                  data-hub-chip={sub.slug}
+                  aria-pressed="false"
+                  class="hub-chip rounded-full border border-fluid-line bg-fluid-ice px-3.5 py-1.5 text-xs font-medium text-fluid-ink transition-[border-color,background-color,color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:border-fluid-accent active:scale-[0.98] sm:text-[0.82rem] dark:border-fluid-border-dark dark:bg-fluid-elevated-dark dark:text-slate-200 dark:hover:border-fluid-cyan"
+                >
+                  {sub.name} ({sub.products.length})
+                </button>
+              ))
+            }
+          </div>
+
+          <div class="relative w-full lg:w-72">
+            <span class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-fluid-muted dark:text-slate-400">
+              <Icon name="search" class="h-4 w-4" />
+            </span>
+            <input
+              type="search"
+              data-hub-search
+              placeholder={t.products.filterPlaceholder}
+              aria-label={t.products.filterPlaceholder}
+              class="w-full rounded-lg border border-fluid-line bg-fluid-ice py-2 pr-3 pl-9 text-sm text-fluid-ink outline-none transition placeholder:text-fluid-muted/75 focus:border-fluid-accent focus:bg-white focus:ring-2 focus:ring-fluid-accent/25 dark:border-fluid-border-dark dark:bg-fluid-navy-deep dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-fluid-cyan"
+            />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    {/* Grupos de productos por subfamilia (estilo panel técnico de modelo.html) */}
+    <section class="w-full space-y-10 pb-16 sm:pb-20">
+      {
+        category.subcategories.map((sub) => (
+          <div
+            data-hub-group={sub.slug}
+            class="scroll-mt-24 rounded-2xl border border-fluid-line bg-white p-5 sm:p-6 dark:border-fluid-border-dark dark:bg-fluid-surface-dark"
+          >
+            <div class="mb-5 flex flex-wrap items-baseline justify-between gap-2 border-b border-fluid-line pb-3 dark:border-fluid-border-dark">
+              <div>
+                <h2 class="font-mono text-xs font-semibold tracking-[0.1em] text-fluid-accent uppercase sm:text-sm dark:text-fluid-cyan-soft">
+                  {sub.name}
+                </h2>
+                {sub.description && (
+                  <p class="mt-1 text-xs text-fluid-muted sm:text-sm dark:text-slate-300">
+                    {sub.description}
+                  </p>
+                )}
+              </div>
+              <a
+                href={getSubcategoryHref(category, sub)}
+                class="font-mono text-xs text-fluid-muted hover:text-fluid-accent hover:underline dark:text-slate-400 dark:hover:text-fluid-cyan-soft"
+              >
+                {sub.products.length} {sub.products.length === 1 ? 'modelo' : 'modelos'} →
+              </a>
+            </div>
+
+            <div
+              class:list={[
+                'grid gap-3.5 sm:gap-4',
+                sub.compact
+                  ? 'grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6'
+                  : 'grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4',
+              ]}
+            >
+              {sub.products.map((product) => {
+                const searchable = [
+                  product.name,
+                  product.brand ?? '',
+                  product.description ?? '',
+                  ...(product.variants ?? []),
+                  ...(product.highlights ?? []),
+                  ...(product.specs ?? []).map((s) => `${s.label} ${s.value}`),
+                ]
+                  .join(' ')
+                  .toLowerCase()
+                  .normalize('NFD')
+                  .replace(/[\u0300-\u036f]/g, '');
+
+                return (
+                  <div data-hub-item data-search={searchable} class="h-full">
+                    <ProductCard
+                      name={product.name}
+                      description={product.description}
+                      image={product.image}
+                      href={getProductHref(product)}
+                      brand={product.brand}
+                      highlights={product.highlights}
+                      compact={sub.compact || product.compact}
+                    />
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        ))
+      }
+
+      <div
+        data-hub-empty
+        hidden
+        class="rounded-2xl border border-dashed border-fluid-line bg-white px-6 py-12 text-center dark:border-fluid-border-dark dark:bg-fluid-surface-dark"
+      >
+        <p class="font-display text-lg font-semibold text-fluid-navy dark:text-white">
+          No encontramos modelos con ese filtro en {category.name}.
+        </p>
+        <p class="mt-1 text-sm text-fluid-muted dark:text-slate-400">
+          Probá con otro término o restablecé el filtro para ver todas las familias.
+        </p>
+      </div>
+    </section>
+  </div>
 </MainLayout>
+
+<script>
+  const hub = document.querySelector<HTMLElement>('[data-category-hub]');
+  if (hub) {
+    const chips = Array.from(hub.querySelectorAll<HTMLButtonElement>('[data-hub-chip]'));
+    const groups = Array.from(hub.querySelectorAll<HTMLElement>('[data-hub-group]'));
+    const searchInput = hub.querySelector<HTMLInputElement>('[data-hub-search]');
+    const emptyBox = hub.querySelector<HTMLElement>('[data-hub-empty]');
+
+    let activeChip = 'all';
+
+    const normalize = (s: string) =>
+      s
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .trim();
+
+    const applyFilters = () => {
+      const q = normalize(searchInput?.value ?? '');
+      let visibleTotal = 0;
+
+      groups.forEach((group) => {
+        const slug = group.dataset.hubGroup ?? '';
+        const matchesFamily = activeChip === 'all' || activeChip === slug;
+        const items = Array.from(group.querySelectorAll<HTMLElement>('[data-hub-item]'));
+        let groupVisible = 0;
+
+        items.forEach((item) => {
+          const hay = item.dataset.search ?? '';
+          const show = matchesFamily && (!q || hay.includes(q));
+          item.hidden = !show;
+          if (show) groupVisible++;
+        });
+
+        group.hidden = groupVisible === 0;
+        visibleTotal += groupVisible;
+      });
+
+      if (emptyBox) emptyBox.hidden = visibleTotal > 0;
+    };
+
+    const setChipStyles = (selected: string) => {
+      chips.forEach((chip) => {
+        const on = chip.dataset.hubChip === selected;
+        chip.setAttribute('aria-pressed', on ? 'true' : 'false');
+        chip.className = on
+          ? 'hub-chip rounded-full border border-fluid-accent bg-fluid-accent px-3.5 py-1.5 text-xs font-semibold text-white transition-[border-color,background-color,color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.98] sm:text-[0.82rem] dark:border-fluid-cyan-soft dark:bg-fluid-cyan-soft dark:text-fluid-navy-deep'
+          : 'hub-chip rounded-full border border-fluid-line bg-fluid-ice px-3.5 py-1.5 text-xs font-medium text-fluid-ink transition-[border-color,background-color,color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:border-fluid-accent active:scale-[0.98] sm:text-[0.82rem] dark:border-fluid-border-dark dark:bg-fluid-elevated-dark dark:text-slate-200 dark:hover:border-fluid-cyan';
+      });
+    };
+
+    chips.forEach((chip) => {
+      chip.addEventListener('click', () => {
+        activeChip = chip.dataset.hubChip ?? 'all';
+        setChipStyles(activeChip);
+        applyFilters();
+      });
+    });
+
+    searchInput?.addEventListener('input', applyFilters);
+  }
+</script>

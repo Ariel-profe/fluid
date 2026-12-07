@@ -1,14 +1,14 @@
 ---
-import Icon from '@components/ui/icons/Icon.astro';
 import type { IconName } from '@components/ui/icons/icons';
 
 interface Props {
   url: string;
   name: string;
+  /** Reservado por compatibilidad; en desktop priorizamos tipografía limpia sin iconos decorativos. */
   icon?: IconName;
 }
 
-const { url, name, icon } = Astro.props;
+const { url, name } = Astro.props;
 
 const pathname = Astro.url.pathname.replace(/\/$/, '') || '/';
 const target = url.replace(/\/$/, '') || '/';
@@ -24,23 +24,11 @@ const isActive =
   data-nav-link
   aria-current={isActive ? 'page' : undefined}
   class:list={[
-    'nav-link group relative inline-flex items-center gap-2.5 px-3.5 py-2.5 text-sm font-medium tracking-wide outline-hidden transition-colors duration-300 focus-visible:ring-2 focus-visible:ring-fluid-navy/40 dark:focus-visible:ring-fluid-cyan/60 md:px-4 md:py-3',
+    'nav-link relative inline-flex min-h-10 items-center justify-center rounded-lg px-2.5 py-2 text-[0.9rem] xl:px-3.5 xl:text-[0.92rem] whitespace-nowrap outline-hidden transition-[color,background-color] duration-200 focus-visible:ring-2 focus-visible:ring-fluid-accent dark:focus-visible:ring-fluid-cyan-soft',
     isActive
-      ? 'text-fluid-navy dark:text-fluid-cyan-soft'
-      : 'text-neutral-600 hover:text-fluid-navy dark:text-white/70 dark:hover:text-fluid-cyan-soft',
+      ? 'bg-fluid-ice/90 font-semibold text-fluid-navy dark:bg-fluid-elevated-dark/80 dark:text-white'
+      : 'font-medium text-fluid-muted hover:bg-fluid-ice/80 hover:text-fluid-navy dark:text-slate-300 dark:hover:bg-fluid-elevated-dark/65 dark:hover:text-white',
   ]}
 >
-  {
-    icon && (
-      <Icon
-        name={icon}
-        class={`h-4 w-4 shrink-0 transition-colors duration-300 ${
-          isActive
-            ? 'text-fluid-navy dark:text-fluid-cyan-soft'
-            : 'text-neutral-400 group-hover:text-fluid-navy dark:text-white/40 dark:group-hover:text-fluid-cyan-soft'
-        }`}
-      />
-    )
-  }
   {name}
 </a>

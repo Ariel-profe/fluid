@@ -8,6 +8,15 @@ const DIST = resolve(fileURLToPath(new URL('../dist/', import.meta.url)));
 const ROUTES = [
   '/',
   '/productos/',
+  '/productos/valvulas/',
+  '/productos/actuadores-y-accesorios/',
+  '/productos/canos-bridas-y-accesorios/',
+  '/productos/caudal-presion-temperatura/',
+  '/productos/areas-clasificadas/',
+  '/productos/valvulas/mariposa/',
+  '/productos/valvulas/mariposa/triple-excentricidad/',
+  '/productos/actuadores-y-accesorios/neumaticos/serie-98/',
+  '/productos/areas-clasificadas/iluminacion/artefacto-led-serie-bay51-q/',
   '/servicios/',
   '/clientes/',
   '/nosotros/',
@@ -16,11 +25,22 @@ const ROUTES = [
 ];
 
 const EXPECTATIONS = {
-  '/': ['<html lang="es"', 'Fluid'],
-  '/contacto/': ['data-demo-form', 'data-demo-status'],
-  '/clientes/': ['Clientes y partners'],
-  '/nosotros/': ['Evolución y crecimiento'],
+  '/': ['<html lang="es"', 'Control de fluidos', 'Por qué elegir FLUID', 'data-hero-showcase'],
+  '/productos/': ['Catálogo industrial', 'Acceso directo por familia técnica'],
+  '/productos/valvulas/': ['Válvulas Industriales', 'data-category-hub'],
+  '/productos/valvulas/mariposa/': ['Mariposa', 'modelos disponibles'],
+  '/productos/actuadores-y-accesorios/': ['Actuadores y Accesorios', 'Serie 98'],
+  '/productos/canos-bridas-y-accesorios/': ['Caños, Bridas y Accesorios', 'Slip-On'],
+  '/productos/caudal-presion-temperatura/': ['Caudal, Presión y Temperatura', 'Coriolis'],
+  '/productos/areas-clasificadas/': ['Áreas Clasificadas', 'Warom'],
+  '/servicios/': ['Servicios industriales', 'Cómo trabajamos'],
+  '/contacto/': ['data-demo-form', 'data-demo-status', 'Guía rápida de especificación'],
+  '/clientes/': ['Clientes y partners', 'Compañías en nómina'],
+  '/nosotros/': ['Evolución y crecimiento', 'Organigrama operativo'],
+  '/404': ['Código HTTP 404', 'Acceso directo a líneas de provisión'],
 };
+
+const FORBIDDEN = ['text-blue-500', 'dark:bg-zinc-900', 'Ficha técnica a cargar'];
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -95,8 +115,11 @@ async function run() {
       const missing = (EXPECTATIONS[route] ?? []).filter(
         needle => !html.includes(needle)
       );
-      if (missing.length) {
-        console.error(`FAIL ${route} → missing ${missing.join(', ')}`);
+      const banned = FORBIDDEN.filter(needle => html.includes(needle));
+      if (missing.length || banned.length) {
+        console.error(
+          `FAIL ${route} → missing [${missing.join(', ')}] banned [${banned.join(', ')}]`
+        );
         failed = true;
       } else {
         console.log(`OK   ${route} → ${res.status}`);

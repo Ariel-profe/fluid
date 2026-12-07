@@ -32,10 +32,10 @@ const pathname = Astro.url.pathname.replace(/\/$/, '') || '/';
 
 <header class="fluid-navbar sticky inset-x-0 top-0 z-50 pt-[max(0.75rem,env(safe-area-inset-top))] sm:pt-[max(1rem,env(safe-area-inset-top))]" data-navbar>
   <nav
-    class="fluid-navbar__shell relative z-[70] mx-auto w-full max-w-(--breakpoint-2xl) rounded-2xl border border-neutral-300/70 bg-neutral-100/90 px-3 py-2.5 shadow-[0_12px_40px_-28px_rgba(15,23,42,0.28)] backdrop-blur-xl sm:px-4 md:grid md:grid-cols-[minmax(0,1.1fr)_auto_minmax(0,1.1fr)] md:items-center md:gap-4 md:px-5 md:py-2 lg:gap-6 lg:px-6 dark:border-white/10 dark:bg-zinc-900/90 dark:shadow-[0_16px_48px_-28px_rgba(0,0,0,0.55)]"
+    class="fluid-navbar__shell relative z-[70] mx-auto w-full max-w-(--breakpoint-2xl) rounded-2xl border border-fluid-line/90 bg-white/92 px-3 py-2.5 shadow-[0_12px_36px_-26px_rgba(0,61,96,0.22)] backdrop-blur-xl sm:px-4 lg:grid lg:grid-cols-[auto_minmax(0,1fr)_auto] lg:items-center lg:gap-4 lg:px-5 xl:gap-6 xl:px-6 lg:py-2 dark:border-fluid-border-dark dark:bg-fluid-surface-dark/92 dark:shadow-[0_16px_48px_-28px_rgba(0,0,0,0.65)]"
     aria-label="Global"
   >
-    <div class="flex items-center justify-between gap-3 md:justify-self-start">
+    <div class="flex items-center justify-between gap-3 lg:justify-self-start">
       <a
         class="group flex shrink-0 items-center gap-2.5 rounded-xl ring-fluid-cyan outline-hidden focus-visible:ring-2"
         href={localePath(locale)}
@@ -55,31 +55,30 @@ const pathname = Astro.url.pathname.replace(/\/$/, '') || '/';
           >
             {t.nav.brand}
           </span>
-          <span class="mt-0.5 hidden text-[0.65rem] tracking-wide text-fluid-navy sm:inline dark:text-fluid-cyan-soft">
+          <span class="mt-0.5 hidden text-[0.65rem] tracking-wide text-fluid-navy sm:inline lg:hidden xl:inline dark:text-fluid-cyan-soft">
             Soluciones dinámicas
           </span>
         </span>
       </a>
 
-      <div class="flex items-center gap-2 md:hidden">
+      <div class="flex items-center gap-2 lg:hidden">
         <ThemeIcon />
         <NavbarToggle />
       </div>
     </div>
 
-    <div class="hidden items-center justify-center gap-2 md:flex lg:gap-3 xl:gap-4">
+    <div class="hidden min-w-0 items-center justify-center gap-0.5 lg:flex xl:gap-1.5">
       {
         navLinks.map((link) => (
           <NavLink
             url={localePath(locale, link.path)}
             name={t.nav.labels[link.id]}
-            icon={navIcons[link.id]}
           />
         ))
       }
     </div>
 
-    <div class="hidden items-center justify-end gap-2.5 md:flex lg:gap-3">
+    <div class="hidden shrink-0 items-center justify-end gap-2 lg:flex xl:gap-3">
       <ProductSearch variant="nav" />
       <ThemeIcon />
       <PrimaryCTA
@@ -95,12 +94,12 @@ const pathname = Astro.url.pathname.replace(/\/$/, '') || '/';
 
   <div
     id="fluid-mobile-menu"
-    class="pointer-events-none fixed inset-0 z-[60] md:hidden"
+    class="pointer-events-none fixed inset-0 z-[60] lg:hidden"
     data-mobile-menu
     aria-hidden="true"
   >
     <div
-      class="absolute inset-0 flex h-[100dvh] max-h-[100dvh] min-h-0 flex-col bg-neutral-100 supports-[height:100svh]:h-[100svh] supports-[height:100svh]:max-h-[100svh] dark:bg-zinc-900"
+      class="absolute inset-0 flex h-[100dvh] max-h-[100dvh] min-h-0 flex-col bg-fluid-ice supports-[height:100svh]:h-[100svh] supports-[height:100svh]:max-h-[100svh] dark:bg-fluid-navy-deep"
       data-mobile-panel
       role="dialog"
       aria-modal="true"
@@ -190,32 +189,33 @@ const pathname = Astro.url.pathname.replace(/\/$/, '') || '/';
 
 <style>
   .fluid-navbar.is-scrolled .fluid-navbar__shell {
-    border-color: color-mix(in oklab, var(--color-fluid-cyan) 22%, transparent);
-    background-color: color-mix(in oklab, var(--color-neutral-100) 94%, transparent);
-    box-shadow: 0 14px 44px -24px rgba(15, 23, 42, 0.35);
+    border-color: var(--color-fluid-line);
+    background-color: rgba(255, 255, 255, 0.96);
+    box-shadow: 0 14px 36px -24px rgba(0, 61, 96, 0.24);
   }
 
   :global(.dark) .fluid-navbar.is-scrolled .fluid-navbar__shell {
-    border-color: color-mix(in oklab, var(--color-fluid-cyan) 24%, transparent);
-    background-color: color-mix(in oklab, var(--color-neutral-900) 94%, transparent);
-    box-shadow: 0 18px 50px -24px rgba(0, 0, 0, 0.65);
+    border-color: var(--color-fluid-border-dark);
+    background-color: rgba(17, 19, 23, 0.96);
+    box-shadow: 0 18px 46px -24px rgba(0, 0, 0, 0.72);
   }
 
   :global(.nav-link)::after {
     content: '';
     position: absolute;
-    left: 0.85rem;
-    right: 0.85rem;
-    bottom: 0.35rem;
+    left: 0.75rem;
+    right: 0.75rem;
+    bottom: 0.28rem;
     height: 2px;
+    border-radius: 999px;
     transform: scaleX(0);
-    transform-origin: left;
-    background: linear-gradient(90deg, var(--color-fluid-navy), transparent);
-    transition: transform 0.28s cubic-bezier(0.23, 1, 0.32, 1);
+    transform-origin: center;
+    background-color: var(--color-fluid-accent);
+    transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   :global(.dark .nav-link)::after {
-    background: linear-gradient(90deg, var(--color-fluid-cyan), transparent);
+    background-color: var(--color-fluid-cyan-soft);
   }
 
   :global(.nav-link:hover)::after,
@@ -323,7 +323,7 @@ const pathname = Astro.url.pathname.replace(/\/$/, '') || '/';
       if (event.key === 'Escape' && isOpen()) closeMenu();
     });
     window.addEventListener('resize', () => {
-      if (window.matchMedia('(min-width: 768px)').matches && isOpen()) closeMenu();
+      if (window.matchMedia('(min-width: 1024px)').matches && isOpen()) closeMenu();
     });
   }
 </script>
@@ -331,10 +331,9 @@ const pathname = Astro.url.pathname.replace(/\/$/, '') || '/';
 <script is:inline>
   const HSThemeAppearance = {
     init() {
-      const defaultTheme = 'default';
-      let theme = localStorage.getItem('hs_theme') || defaultTheme;
-      if (document.querySelector('html').classList.contains('dark')) return;
-      this.setAppearance(theme);
+      const saved = localStorage.getItem('hs_theme');
+      if (!saved) return;
+      this.setAppearance(saved, false, false);
     },
     _resetStylesOnLoad() {
       const $resetStyles = document.createElement('style');

@@ -12,47 +12,66 @@ interface Props {
 }
 
 const { title, subTitle } = Astro.props;
+
+const totalModels = categories.reduce(
+  (acc, c) => acc + c.subcategories.reduce((s, sub) => s + sub.products.length, 0),
+  0
+);
+const totalSubfamilies = categories.reduce(
+  (acc, c) => acc + c.subcategories.length,
+  0
+);
 ---
 
-<section class="w-full py-14 lg:py-20">
-  {(title || subTitle) && (
-    <div class="mb-10 max-w-3xl" data-reveal>
-      {title && (
-        <h2 class="text-3xl font-semibold tracking-tight text-fluid-ink sm:text-4xl dark:text-white">
-          {title}
-        </h2>
-      )}
-      {subTitle && (
-        <p class="mt-3 text-lg text-neutral-600 dark:text-neutral-400">{subTitle}</p>
-      )}
-    </div>
-  )}
+<section class="w-full py-10 lg:py-14">
+  {
+    (title || subTitle) && (
+      <div class="mb-8 flex flex-col gap-3 sm:mb-10 sm:flex-row sm:items-end sm:justify-between">
+        <div class="max-w-3xl">
+          <p class="font-mono text-xs font-semibold tracking-[0.14em] text-fluid-accent uppercase dark:text-fluid-cyan-soft">
+            Líneas de provisión
+          </p>
+          {title && (
+            <h2 class="mt-2 text-3xl font-bold tracking-tight text-fluid-navy sm:text-4xl dark:text-white">
+              {title}
+            </h2>
+          )}
+          {subTitle && (
+            <p class="mt-2.5 text-base text-fluid-muted sm:text-lg dark:text-slate-300">
+              {subTitle}
+            </p>
+          )}
+        </div>
+        <p class="shrink-0 font-mono text-xs font-medium text-fluid-muted tabular-nums dark:text-slate-400">
+          {categories.length} líneas · {totalSubfamilies} categorías · {totalModels} productos
+        </p>
+      </div>
+    )
+  }
 
-  <div
-    class="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5"
-    data-reveal-group
-  >
-    {categories.map((category) => {
-      const navigable = isCategoryNavigable(category.id);
-      const modelCount = category.subcategories.reduce(
-        (sum, sub) => sum + sub.products.length,
-        0
-      );
-      return (
-        <ProductCard
-          name={category.name}
-          image={category.image ?? '/categories/valvulas.webp'}
-          imageFit="contain"
-          href={navigable ? getCategoryHref(category) : undefined}
-          badge={navigable ? 'Disponible' : 'Próximamente'}
-          badgeTone={navigable ? 'available' : 'soon'}
-          meta={
-            navigable
-              ? `${modelCount} modelo${modelCount === 1 ? '' : 's'}`
-              : undefined
-          }
-        />
-      );
-    })}
+  <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
+    {
+      categories.map((category, idx) => {
+        const navigable = isCategoryNavigable(category.id);
+        const modelCount = category.subcategories.reduce(
+          (sum, sub) => sum + sub.products.length,
+          0
+        );
+        return (
+          <ProductCard
+            name={category.name}
+            description={category.description}
+            image={category.image ?? '/categories/valvulas.webp'}
+            href={navigable ? getCategoryHref(category) : undefined}
+            badge={`0${idx + 1}`}
+            badgeTone="available"
+            highlights={[
+              `${modelCount} productos`,
+              `${category.subcategories.length} categorías`,
+            ]}
+          />
+        );
+      })
+    }
   </div>
 </section>

@@ -146,11 +146,15 @@ export const es = {
     tabs: 'Pestañas',
     comingSoon: 'Próximamente',
     viewCatalog: 'Ver catálogo',
-    specs: 'Especificaciones',
-    docs: 'Documentación',
+    specs: 'Especificaciones generales',
+    features: 'Características destacadas',
+    variants: 'Variantes y configuraciones',
+    docs: 'Documentación descargable',
     requestQuote: 'Solicitar cotización',
     backToCategory: 'Volver a la categoría',
     backToProducts: 'Volver a productos',
+    allFamilies: 'Todas las familias',
+    filterPlaceholder: 'Filtrar por modelo, serie o norma…',
   },
 
   notFound: {
@@ -166,17 +170,55 @@ export const es = {
     banner: '',
     hero: {
       title: 'FLUID',
-      phrase: 'Soluciones dinámicas',
+      phrase: 'Control de fluidos para la industria',
       subTitle:
-        'Somos tu socio estratégico en la provisión de productos para control y conducción de fluidos.',
-      primaryBtn: 'Ver productos',
-      secondaryBtn: 'Ventas',
+        'Válvulas, actuadores, piping e instrumentación con stock propio y cobertura en todo el país.',
+      primaryBtn: 'Explorar catálogo',
+      secondaryBtn: 'Solicitar cotización',
       imageAlt: 'Soluciones Fluid para control y conducción de fluidos',
       trustItems: [
-        'Más de 20 años',
-        'Origen Córdoba',
+        'Distribuidor oficial Bray',
+        'Stock en Pacheco y Córdoba',
         'Cobertura nacional',
-        'Stock estratégico',
+        '+20 años de experiencia',
+      ],
+    },
+    whyFluid: {
+      eyebrow: 'Soluciones Dinámicas',
+      title: 'Por qué elegir FLUID',
+      subTitle:
+        'Aportamos valor a la cadena productiva con procesos de abastecimiento ágiles, respaldo de ingeniería y marcas líderes.',
+      items: [
+        {
+          icon: 'verified',
+          title: 'Distribuidor oficial Valvtronic-Bray',
+          body: 'Representación oficial en Argentina para válvulas manuales, automatizadas, actuadores y accesorios de control.',
+        },
+        {
+          icon: 'tools',
+          title: 'Asesoramiento técnico en planta',
+          body: 'Relevamos la instalación junto a tu equipo, diagnosticamos el requerimiento y especificamos la solución adecuada.',
+        },
+        {
+          icon: 'warehouse',
+          title: 'Amplio stock propio',
+          body: 'Disponibilidad estratégica en nuestros centros de General Pacheco (Buenos Aires) y Córdoba para entregas rápidas.',
+        },
+        {
+          icon: 'layers',
+          title: 'Todo en un solo proveedor',
+          body: 'Válvulas, actuadores, instrumentación, caños, bridas, accesorios y equipos Ex para integrar la línea completa.',
+        },
+        {
+          icon: 'award',
+          title: 'Marcas líderes comprobadas',
+          body: 'Trabajamos junto a fabricantes referentes del mercado nacional e internacional como Bray, Weisz y Warom.',
+        },
+        {
+          icon: 'map',
+          title: 'Presencia en todo el país',
+          body: 'Atención técnico-comercial y despacho coordinado hacia los principales polos industriales, mineros y agroindustriales.',
+        },
       ],
     },
     clients: {
@@ -337,9 +379,9 @@ export const es = {
     metaDescription:
       'Catálogo Fluid: válvulas, actuadores, caños, bridas, instrumentación y áreas clasificadas.',
     ogTitle: 'Productos | Fluid',
-    heading: 'Productos industriales',
+    heading: 'Catálogo industrial',
     subTitle:
-      'Cartera orientada a control y conducción de fluidos. Hoy podés explorar en detalle la categoría Válvulas.',
+      'Explorá nuestras 5 líneas principales de control, conducción, instrumentación y áreas clasificadas con fichas técnicas y documentación.',
     customerStories: '',
     testimonials: { title: '', quotes: [] },
     stats: {
