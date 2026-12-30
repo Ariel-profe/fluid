@@ -66,8 +66,10 @@ Alias: `@/` → `src/`, `@data/` → `src/data_files/` (**no** `data/`), `@compa
 - Rutas con `lib/routes.ts` (`routes`, `categoryPath`, `subcategoryPath`, `productPath`)
   y `localePath(locale, …)`. Sin paths escritos a mano.
 - Estilos con utilidades Tailwind y tokens `fluid-*`. Un solo tema: no hay modo oscuro ni `dark:`.
+- En los textos visibles del catálogo: **categorías** (primer nivel), **familias** (segundo nivel) y
+  **modelos** (productos). No llamar "línea" ni "subfamilia" a esos niveles.
 - CTAs: `PrimaryCTA` / `SecondaryCTA`. Iconos: nombres tipados de `ui/icons/icons.ts`.
-- Sin números sueltos: toda cantidad lleva su palabra ("8 productos", "Foto 1 de 8"), con singular y plural
+- Sin números sueltos: toda cantidad lleva su palabra ("8 modelos", "Foto 1 de 8"), con singular y plural
   (`productCount`).
 - Textos: sin palabras sueltas ni cortes con "…". `text-wrap` ya viene en `global.css` (no repetirlo) y
   `lib/typography.ts` (middleware) une normas, medidas y códigos ("API 609", "GPM-700"). Las tarjetas muestran una

@@ -23,7 +23,7 @@ const { label } = Astro.props;
         image={category.image ?? '/categories/valvulas.webp'}
         href={getCategoryHref(category)}
         highlights={[
-          `${category.subcategories.reduce((sum, sub) => sum + sub.products.length, 0)} productos`,
+          `${category.subcategories.reduce((sum, sub) => sum + sub.products.length, 0)} modelos`,
         ]}
       />
     ))}

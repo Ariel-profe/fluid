@@ -173,7 +173,7 @@ export const es = {
     fact: 'Dato técnico',
     about: 'Sobre este producto',
     brands: 'Marcas:',
-    otherLines: 'Otras líneas del catálogo',
+    otherLines: 'Otras categorías del catálogo',
     related: 'Otros modelos de esta familia',
     viewAll: 'Ver todos',
     advice: {
@@ -198,7 +198,7 @@ export const es = {
       'Podés volver al inicio o explorar el catálogo de productos industriales.',
     goHome: 'Ir al inicio',
     catalog: 'Explorar catálogo',
-    linesLabel: 'Líneas del catálogo',
+    linesLabel: 'Categorías del catálogo',
     goBack: 'Volver',
   },
 
@@ -242,7 +242,7 @@ export const es = {
       featuredNote:
         'Mariposa, esféricas, cuchilla, retención, esclusas y automatizadas.',
       title: 'Catálogo industrial',
-      subTitle: 'Elegí una línea y buscá el producto por categoría.',
+      subTitle: 'Elegí una categoría y buscá el producto por familia.',
     },
     value: {
       title: 'Un aliado estratégico para la industria',
@@ -484,16 +484,16 @@ export const es = {
     ogTitle: 'Productos | Fluid',
     heading: 'Catálogo industrial',
     subTitle:
-      'Explorá nuestras 5 líneas principales de control, conducción, instrumentación y áreas clasificadas con fichas técnicas y documentación.',
-    lines: 'Líneas del catálogo',
+      'Explorá nuestras 5 categorías principales de control, conducción, instrumentación y áreas clasificadas con fichas técnicas y documentación.',
+    lines: 'Categorías del catálogo',
     metrics: {
-      products: 'Productos y series',
-      families: 'Categorías',
+      products: 'Modelos y series',
+      families: 'Familias',
       docs: 'Fichas y manuales PDF',
     },
-    directory: 'Acceso directo por familia técnica',
+    directory: 'Acceso directo por familia',
     productCount: (count: number) =>
-      count === 1 ? '1 producto' : `${count} productos`,
+      count === 1 ? '1 modelo' : `${count} modelos`,
     project: {
       title: '¿Proyecto integral o parada de planta?',
       body: 'Enviá tu listado de materiales o condiciones de proceso y nuestro equipo técnico-comercial te asesora en el dimensionamiento y stock disponible.',
