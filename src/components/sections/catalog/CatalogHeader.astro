@@ -22,7 +22,7 @@ const size =
 ---
 
 <section class="catalog-header overflow-hidden text-white">
-  <div class="page-container hero-top grid items-start gap-x-10 gap-y-8 pb-9 md:min-h-[29rem] md:grid-cols-[minmax(0,1fr)_auto] md:pb-10">
+  <div class="catalog-header-content page-container hero-top grid items-start gap-x-10 gap-y-8 pb-9 md:min-h-[29rem] md:grid-cols-[minmax(0,1fr)_auto] md:pb-10">
     <div class="relative">
       {breadcrumbs && <Breadcrumbs items={breadcrumbs} class="hero-crumbs" />}
       <h1 class="hero-title font-bold text-balance">{title}</h1>
@@ -81,6 +81,17 @@ const size =
           rgb(11 40 60 / 0) 100%
         ),
         #0b283c;
+    }
+  }
+
+  @media (width >= 40rem) and (height < 45rem) {
+    .catalog-header-content {
+      min-height: 0;
+    }
+
+    .catalog-photo {
+      zoom: 0.85;
+      margin-top: -2.75rem;
     }
   }
 </style>

@@ -71,7 +71,7 @@ const mobile = '(max-width: 639px)';
   }
 
   .page-hero-content {
-    min-height: 27rem;
+    min-height: 24rem;
     padding-bottom: 2.25rem;
   }
 
@@ -98,7 +98,7 @@ const mobile = '(max-width: 639px)';
 
   @media (width >= 40rem) {
     .page-hero-content {
-      min-height: clamp(31rem, 52svh, 38rem);
+      min-height: clamp(27rem, 46svh, 36rem);
       padding-bottom: 3.5rem;
     }
 
@@ -125,6 +125,13 @@ const mobile = '(max-width: 639px)';
           rgb(11 40 60 / 0.12) 68%,
           rgb(11 40 60 / 0) 80%
         );
+    }
+  }
+
+  @media (width >= 40rem) and (height < 45rem) {
+    .page-hero:not(.full) .page-hero-content {
+      min-height: 24rem;
+      padding-bottom: 2.5rem;
     }
   }
 </style>

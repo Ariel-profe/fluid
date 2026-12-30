@@ -51,7 +51,7 @@ const { title, subTitle, entries } = Astro.props;
             ></span>
           </div>
 
-          <ol class="flex gap-3 sm:gap-5">
+          <ol class="flex items-start gap-3 sm:gap-5">
             {entries.map(entry => (
               <li
                 class="timeline-entry group flex shrink-0 snap-start flex-col"
@@ -64,7 +64,7 @@ const { title, subTitle, entries } = Astro.props;
                   class="relative h-4 w-4 rounded-full border-[3px] border-fluid-cyan bg-fluid-cyan ring-4 ring-fluid-navy transition-[background-color,border-color,scale] duration-300 ease-(--ease-out) group-data-current:scale-125 group-data-current:border-fluid-terracotta group-data-current:bg-white group-data-pending:border-[#567184] group-data-pending:bg-fluid-navy"
                   aria-hidden="true"
                 />
-                <article class="mt-5 flex-1 rounded-2xl bg-white p-4.5 text-fluid-ink transition-[opacity,translate] duration-400 ease-(--ease-out) group-data-pending:translate-y-2.5 group-data-pending:opacity-45 motion-reduce:transition-none sm:p-5.5">
+                <article class="mt-5 w-full rounded-2xl bg-white p-4.5 text-fluid-ink transition-[opacity,translate] duration-400 ease-(--ease-out) group-data-pending:translate-y-2.5 group-data-pending:opacity-45 motion-reduce:transition-none sm:p-5.5">
                   <h3 class="text-[1.3rem] leading-tight font-bold tracking-tight text-fluid-navy">
                     {entry.title}
                   </h3>
@@ -144,6 +144,22 @@ const { title, subTitle, entries } = Astro.props;
 
   .is-pinned .timeline-scroller {
     overflow: visible;
+  }
+
+  /* Notebooks de poca altura: todo entra fijo, sin cortarse abajo */
+  @media (height < 45rem) {
+    .timeline-pin:global(.is-pinned) {
+      padding-block: 5.5rem 1rem;
+    }
+
+    .is-pinned .timeline-scroller {
+      margin-top: 1.25rem;
+    }
+
+    .is-pinned article {
+      margin-top: 0.75rem;
+      padding: 1rem 1.25rem;
+    }
   }
 </style>
 

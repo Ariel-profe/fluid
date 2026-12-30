@@ -187,4 +187,17 @@ const catalog = product.docs?.find(doc => /cat[aá]logo/i.test(doc.label));
       padding: 2rem;
     }
   }
+
+  @media (width >= 64rem) and (height < 45rem) {
+    .product-photo {
+      margin-top: -2.5rem;
+      height: clamp(17rem, 100svh - 17rem, 27.5rem);
+    }
+
+    .is-boxed {
+      height: clamp(15rem, 100svh - 19rem, 23.5rem);
+      margin-top: -1.5rem;
+      padding: 1.5rem;
+    }
+  }
 </style>
