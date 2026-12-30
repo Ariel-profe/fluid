@@ -29,6 +29,8 @@ export interface Product {
   subcategoryId: string;
   /** Descripción breve verificada. */
   description?: string;
+  /** Frase corta para la tarjeta; si falta, se resume `description`. */
+  cardText?: string;
   /** Descripción técnica extendida para la vista de detalle. */
   longDescription?: string;
   /** Marca o fabricante oficial (Bray, Valvtronic, Weisz, Warom, Greatork, FLUID). */
@@ -64,6 +66,8 @@ export interface Category {
   name: string;
   /** Descripción breve de la categoría. */
   description?: string;
+  /** Frase corta para la tarjeta; si falta, se resume `description`. */
+  cardText?: string;
   /** Marcas principales representadas en la categoría. */
   brands?: string[];
   /** Imagen de portada de la categoría (servida desde /public). */

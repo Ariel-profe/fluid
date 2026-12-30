@@ -319,6 +319,18 @@
     font-family: var(--font-sans);
   }
 
+  /* Evita palabras sueltas en la última línea; se hereda en todo el sitio */
+  body {
+    text-wrap: pretty;
+  }
+
+  /* Textos de una a tres líneas: renglones parejos */
+  li,
+  dd,
+  td {
+    text-wrap: balance;
+  }
+
   h1,
   h2,
   h3 {
@@ -346,12 +358,21 @@
   @media (width >= 40rem) {
     padding-top: clamp(11.5rem, 19svh, 14rem);
   }
+
+  /* Pantallas bajas: notebooks con la escala de Windows al 150 % o más */
+  @media (width >= 40rem) and (height < 45rem) {
+    padding-top: 8.5rem;
+  }
 }
 
 @utility hero-title {
   font-size: clamp(2.25rem, 1.4rem + 3vw, 4.5rem);
   line-height: 1;
   letter-spacing: -0.038em;
+
+  @media (width >= 40rem) and (height < 45rem) {
+    font-size: max(2.25rem, min(1.4rem + 3vw, 9.5svh));
+  }
 }
 
 @utility hero-crumbs {

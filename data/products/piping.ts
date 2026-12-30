@@ -8,6 +8,7 @@ export const piping: Category = {
   brands: ['FLUID Soluciones'],
   description:
     'Caños de acero al carbono, galvanizados, inoxidables y estructurales, bridas forjadas y accesorios para soldar.',
+  cardText: 'Caños de acero, bridas forjadas y accesorios para soldar',
   image: '/categories/brida.webp',
   cutout: '/categories/recortes/brida.webp',
   subcategories: [

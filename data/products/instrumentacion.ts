@@ -8,6 +8,7 @@ export const instrumentacion: Category = {
   brands: ['Weisz', 'FLUID'],
   description:
     'Caudalímetros, elementos primarios ISO 5167, manómetros, calibradores, termometría y medición continua o puntual de nivel.',
+  cardText: 'Caudalímetros, manómetros, calibradores, termometría y nivel',
   image: '/categories/manometro.webp',
   cutout: '/categories/recortes/manometro.webp',
   subcategories: [
@@ -440,6 +441,8 @@ export const instrumentacion: Category = {
           brand: 'Weisz',
           description:
             'Opcional contacto eléctrico, mecanismo con microswitch o conexión de Monel.',
+          cardText:
+            'Opcional contacto eléctrico, microswitch o conexión de Monel',
           longDescription:
             'Manómetro industrial Weisz con caja y conexión de acero inoxidable.',
           variants: ['Mod. 4060 / 4100 / 4120 / 4150'],
@@ -565,6 +568,7 @@ export const instrumentacion: Category = {
           brand: 'Weisz',
           description:
             'Protegen el manómetro de temperatura, pulsaciones y sobrepresiones.',
+          cardText: 'Protegen de temperatura, pulsaciones y sobrepresiones',
           variants: [
             'Sifones',
             'Amortiguador de pulsaciones',
@@ -686,6 +690,7 @@ export const instrumentacion: Category = {
           brand: 'Weisz',
           description:
             'Familia de bombas manuales generadoras (GPM-30, GPM-60, GPM-700 y GPM-1000) para verificación en planta.',
+          cardText: 'Bombas manuales generadoras para verificación en planta',
           variants: ['GPM-30', 'GPM-60', 'GPM-700', 'GPM-1000'],
           highlights: ['Serie GPM', 'Uso en campo'],
         },
@@ -709,6 +714,8 @@ export const instrumentacion: Category = {
           brand: 'Weisz',
           description:
             'Opcional conexión posterior, ángulo variable y recalibrador externo.',
+          cardText:
+            'Opcional conexión posterior, ángulo variable y recalibrador',
           variants: ['Mod. 570 / 800 / 1000 / 1080 / 1580'],
           highlights: ['Dial 2½" a 5"', '-50 a 600 °C'],
         },
@@ -765,6 +772,7 @@ export const instrumentacion: Category = {
           brand: 'Weisz',
           description:
             'Cabezales industriales de aluminio e inoxidable y bloques cerámicos o transmisores para sensores RTD/TC.',
+          cardText: 'Cabezales de aluminio e inoxidable para sensores RTD/TC',
           highlights: ['Aluminio / Inox', 'Apto transmisor 4–20 mA'],
         },
         {
@@ -799,6 +807,8 @@ export const instrumentacion: Category = {
           brand: 'FLUID',
           description:
             'Alternativa a los flotantes donde hay incrustaciones, turbulencia, flujo o burbujas. Sirve para tanques con agitador y cañerías.',
+          cardText:
+            'Para tanques con agitador, incrustaciones, turbulencia o burbujas',
           longDescription:
             'Interruptor de nivel puntual para líquidos. Reemplaza al flotante donde hay incrustaciones, turbulencia, flujo o burbujas.',
           variants: ['VD estándar', 'VDL varilla extendida'],
@@ -1006,6 +1016,7 @@ export const instrumentacion: Category = {
           brand: 'FLUID',
           description:
             'Medición continua por pulsos de 1 GHz guiados por varilla, cable o sonda coaxial. No le afectan vapor, polvo, espuma ni cambios de densidad o constante dieléctrica; mide también interfase.',
+          cardText: 'Medición continua por varilla, cable o sonda coaxial',
           longDescription:
             'Medidores de nivel por radar de onda guiada (TDR): un pulso de 1 GHz viaja por la varilla o el cable y se refleja en la superficie del producto. No le afectan presión, vacío, temperatura, gases inertes, vapor ni polvo.',
           variants: [

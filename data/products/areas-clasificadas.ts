@@ -8,6 +8,7 @@ export const areasClasificadas: Category = {
   brands: ['Warom', 'FLUID'],
   description:
     'Iluminación LED, cajas antideflagrantes, botoneras, arrancadores, prensacables IECEx/ATEX, detección de gases y shelters.',
+  cardText: 'Iluminación, cajas, botoneras, prensacables y detección de gases',
   image: '/categories/clasificada.webp',
   cutout: '/categories/recortes/clasificada.webp',
   subcategories: [
@@ -635,6 +636,7 @@ export const areasClasificadas: Category = {
           brand: 'Warom',
           description:
             'Cajas de conexión y de comando de seguridad aumentada en acero inoxidable, para áreas clasificadas con gases y polvos.',
+          cardText: 'Cajas de conexión y de comando en acero inoxidable',
           variants: ['Ex e', 'Acero inoxidable'],
           highlights: ['Ex e', 'Acero inoxidable'],
         },
@@ -1008,6 +1010,7 @@ export const areasClasificadas: Category = {
           brand: 'Warom',
           description:
             'Selladores para aislar cañerías entre sí o respecto de envolventes antideflagrantes, evitando la propagación de gases y llamas.',
+          cardText: 'Selladores para aislar cañerías entre sí o de envolventes',
           variants: ['Tipo Z', 'Tipo H', 'Tipo P'],
           highlights: ['M20–M63 · ½"–2" NPT', 'IP66'],
           specs: [
@@ -1136,6 +1139,7 @@ export const areasClasificadas: Category = {
           brand: 'FLUID',
           description:
             'Para áreas donde hay que detectar gases combustibles, oxígeno y gases tóxicos. Pantalla LCD con indicadores LED, 3 relés y operación por control remoto.',
+          cardText: 'Para detectar gases combustibles, oxígeno y gases tóxicos',
           longDescription:
             'Serie de detectores fijos AG210, AG211, GTQ-Anr-A y GTQ-Anr-D para las áreas donde hay que detectar gases combustibles, oxígeno y gases tóxicos, con sensor de respuesta rápida y larga vida útil.',
           variants: ['AG210', 'AG211', 'GTQ-Anr-A', 'GTQ-Anr-D'],

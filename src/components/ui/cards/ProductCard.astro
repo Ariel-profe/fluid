@@ -1,9 +1,12 @@
 ---
 import CardArrow from '@components/ui/buttons/CardArrow.astro';
+import { cardSummary } from '@lib/card-summary';
 
 interface Props {
   name: string;
   description?: string;
+  /** Reemplaza al resumen automático de la descripción. */
+  cardText?: string;
   image: string;
   href?: string;
   /** Fabricante externo (se oculta si es FLUID para evitar redundancia). */
@@ -17,12 +20,15 @@ interface Props {
 const {
   name,
   description,
+  cardText,
   image,
   href,
   brand,
   highlights,
   compact = false,
 } = Astro.props;
+
+const summary = cardText ?? (description && cardSummary(description));
 
 const Wrapper = href ? 'a' : 'div';
 
@@ -74,7 +80,7 @@ const externalBrand = (brand ?? '')
     )}
     <h3
       class:list={[
-        'leading-[1.14] font-bold tracking-[-0.03em] text-pretty text-fluid-navy',
+        'leading-[1.14] font-bold tracking-[-0.03em] text-balance text-fluid-navy',
         compact
           ? 'text-[0.95rem] @[13rem]:text-base'
           : 'mt-0.5 text-base @[13rem]:text-lg @[17rem]:text-xl',
@@ -82,13 +88,13 @@ const externalBrand = (brand ?? '')
     >
       {name}
     </h3>
-    {!compact && description && (
-      <p class="mt-2 line-clamp-2 hidden text-[0.94rem] @[13rem]:[display:-webkit-box] leading-snug text-fluid-muted">
-        {description}
+    {!compact && summary && (
+      <p class="mt-2 line-clamp-3 hidden text-balance text-[0.94rem] @[13rem]:[display:-webkit-box] leading-snug text-fluid-muted">
+        {summary}
       </p>
     )}
     <div class="mt-auto flex items-center justify-between gap-2.5 pt-3.5">
-      <span class="min-w-0 truncate text-[0.9rem] font-semibold text-fluid-accent">
+      <span class="min-w-0 text-[0.9rem] leading-tight text-balance font-semibold text-fluid-accent">
         {highlights?.[0] || 'Ver detalle'}
       </span>
       {href && <CardArrow size="sm" />}

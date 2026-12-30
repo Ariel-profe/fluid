@@ -19,6 +19,7 @@ const { label } = Astro.props;
       <ProductCard
         name={sentenceCase(category.name)}
         description={category.description}
+        cardText={category.cardText}
         image={category.image ?? '/categories/valvulas.webp'}
         href={getCategoryHref(category)}
         highlights={[

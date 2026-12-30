@@ -8,6 +8,7 @@ export const actuadores: Category = {
   brands: ['Bray', 'Valvtronic', 'Greatork'],
   description:
     'Actuadores neumáticos de piñón-cremallera y yugo escocés, actuadores eléctricos inteligentes, posicionadores y monitores de estado.',
+  cardText: 'Actuadores neumáticos y eléctricos, posicionadores y monitores',
   image: '/categories/recortes/actuador.webp',
   cutout: '/categories/recortes/actuador.webp',
   subcategories: [
@@ -322,6 +323,7 @@ export const actuadores: Category = {
           brand: 'Greatork',
           description:
             'Actuador eléctrico inteligente no intrusivo multivuelta (AVA), cuarto de vuelta (AVAT) y lineal (AVAMD).',
+          cardText: 'Actuador eléctrico multivuelta, cuarto de vuelta o lineal',
           variants: [
             'Multivuelta AVA/AVAM',
             '1/4 de vuelta AVAT/AVATM',
@@ -455,6 +457,7 @@ export const actuadores: Category = {
           brand: 'Bray',
           description:
             'Posicionador inteligente con puesta en marcha automática y diagnósticos avanzados, para actuadores rotativos y lineales.',
+          cardText: 'Posicionador inteligente con puesta en marcha automática',
           longDescription:
             'Los posicionadores electroneumáticos inteligentes Serie 6A ofrecen control de flujo preciso, comunicación avanzada y diagnósticos mejorados para actuadores lineales y de giro parcial.',
           variants: [

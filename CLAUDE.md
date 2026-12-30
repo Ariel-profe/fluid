@@ -69,6 +69,11 @@ Alias: `@/` → `src/`, `@data/` → `src/data_files/` (**no** `data/`), `@compa
 - CTAs: `PrimaryCTA` / `SecondaryCTA`. Iconos: nombres tipados de `ui/icons/icons.ts`.
 - Sin números sueltos: toda cantidad lleva su palabra ("8 productos", "Foto 1 de 8"), con singular y plural
   (`productCount`).
+- Textos: sin palabras sueltas ni cortes con "…". `text-wrap` ya viene en `global.css` (no repetirlo) y
+  `lib/typography.ts` (middleware) une normas, medidas y códigos ("API 609", "GPM-700"). Las tarjetas muestran una
+  frase completa de `lib/card-summary.ts`; si no queda bien, escribir `cardText` en el producto.
+- Cajas del alto de su contenido (`items-start`): no estirarlas para igualar a la vecina, salvo en las grillas de
+  productos.
 - Componentes de interfaz: tomar como referencia los de shadcn/ui, llevados a Astro sin React y con los tokens
   `fluid-*` (ej.: `Select.astro` + `@scripts/select`). No usar controles nativos sin estilo, como `<select>`.
 - Animación: un solo stack (`siteMotion.ts`, GSAP + Lenis); respetar
@@ -88,6 +93,8 @@ Alias: `@/` → `src/`, `@data/` → `src/data_files/` (**no** `data/`), `@compa
 - Páginas internas: `PageHero.astro` (agua oscura de la página 2), también en el slot `hero`.
 - Portadas internas (`PageHero`, `CatalogHeader`, `ProductPanel`): el título arranca siempre en el mismo
   punto con `hero-top`, `hero-title` y `hero-crumbs`. No alinearlo según el contenido.
+- Pantallas bajas (notebooks con la escala de Windows al 150 % o más): las portadas se compactan con
+  `(width >= 40rem) and (height < 45rem)`. Probar siempre a 1366×650, 1280×595 y 1097×490.
 - Fotos del manual: la empresa autorizó usarlas en la web, salvo las de merchandising.
 - Fondo general blanco/`fluid-ice`. Marfil (`fluid-ivory`) en piezas chicas y, a lo sumo, una o dos
   secciones; terracota (`fluid-terracotta`) como botón solo en "Ventas" del navbar y, fuera

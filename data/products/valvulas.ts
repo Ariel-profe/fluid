@@ -8,6 +8,7 @@ export const valvulas: Category = {
   brands: ['Bray', 'Valvtronic', 'Flow-Tek', 'Orbinox', 'Ritepro'],
   description:
     'Válvulas mariposa, esféricas, cuchilla, retención, esclusas, automatizadas on/off, de control y aplicaciones especiales.',
+  cardText: 'Mariposa, esféricas, cuchilla, retención, esclusas y más',
   image: '/categories/recortes/valvula-mariposa.webp',
   cutout: '/categories/recortes/valvula-mariposa.webp',
   subcategories: [
@@ -1174,6 +1175,7 @@ export const valvulas: Category = {
           brand: 'Bray · Flow-Tek',
           description:
             'Mayor caudal y respuesta más lineal que una válvula globo del mismo tamaño.',
+          cardText: 'Mayor caudal y respuesta más lineal que una válvula globo',
           variants: ['Bola en V'],
           highlights: ['NPS ½–12 | DN 15–300', 'ASME 150/300/600'],
         },
@@ -1187,6 +1189,7 @@ export const valvulas: Category = {
           brand: 'Bray',
           description:
             'Requiere menos torque de actuador que una esférica del mismo tamaño. Probada en slurry abrasivo de minería.',
+          cardText: 'Requiere menos torque de actuador que una esférica',
           variants: ['Mariposa de control'],
           highlights: ['NPS 2–20 | DN 50–500', 'Bridas ASME B16.5 Cl 150'],
         },
