@@ -1,0 +1,27 @@
+---
+/** Firma "Soluciones dinámicas" con barra lateral, según el manual de identidad. */
+import { SITE } from '@data/constants';
+
+interface Props {
+  class?: string;
+  /** `dark` para fondos claros; `light` para fondos oscuros o fotos. */
+  tone?: 'dark' | 'light';
+}
+
+const { class: className = 'text-sm', tone = 'dark' } = Astro.props;
+const [first, ...rest] = SITE.tagline.split(' ');
+---
+
+<p
+  class:list={[
+    'w-fit border-l-[max(2px,0.09em)] pl-[0.38em] leading-[1.05] font-bold tracking-tight',
+    tone === 'light'
+      ? 'border-fluid-cyan-soft text-white'
+      : 'border-fluid-terracotta text-fluid-ink',
+    className,
+  ]}
+>
+  {first}
+  <br />
+  {rest.join(' ').toLowerCase()}
+</p>

@@ -1,16 +1,16 @@
 ---
 import MainLayout from '@/layouts/MainLayout.astro';
-import PrimaryCTA from '@components/ui/buttons/PrimaryCTA.astro';
+import ProductPanel from '@components/sections/catalog/ProductPanel.astro';
 import ProductCard from '@components/ui/cards/ProductCard.astro';
 import {
   getCategoryHref,
   getProductHref,
   getSubcategoryHref,
-  getSubcategoryName,
   type Category,
   type Product,
 } from '../../data/products';
 import { CONTACT } from '../../data/contact-details';
+import { sentenceCase } from '@lib/utils';
 import { routes } from '@utils/routes';
 import { getCopy } from '@/copy';
 import type { MarketingLocale } from '@utils/locale';
@@ -23,265 +23,190 @@ interface Props {
 
 const { locale, category, product } = Astro.props;
 const t = getCopy(locale);
-const subcategoryName = getSubcategoryName(product);
-const subcategory = category.subcategories.find((s) => s.id === product.subcategoryId);
+const subcategory = category.subcategories.find(
+  s => s.id === product.subcategoryId
+);
 
 const relatedProducts = (subcategory?.products ?? [])
-  .filter((item) => item.id !== product.id)
-  .slice(0, 4);
+  .filter(item => item.id !== product.id)
+  .slice(0, 6);
 
-const hasFullSpecs = Boolean(product.specs && product.specs.length > 0);
-const leadText = product.longDescription || product.description;
+const copy = t.products;
+const hasSpecs = Boolean(product.specs?.length);
+// El panel ya muestra la descripción breve; acá va la extendida, si aporta algo más.
+const longText =
+  product.description && product.longDescription !== product.description
+    ? product.longDescription
+    : undefined;
+const hasDetails = hasSpecs || Boolean(product.features?.length || longText);
+
+const boxClass = 'rounded-2xl border border-fluid-line bg-white p-4.5 sm:p-6.5';
+const boxTitleClass = 'text-xl font-bold tracking-tight text-fluid-navy';
 ---
 
 <MainLayout
   title={product.name}
-  description={product.description ?? `${product.name} — ${category.name} en Fluid Soluciones Dinámicas.`}
+  description={
+    product.description ??
+    `${product.name} — ${category.name} en Fluid Soluciones Dinámicas.`
+  }
   ogTitle={`${product.name} | Fluid`}
   kind={{ type: 'Product' }}
 >
-  <section class="w-full py-8 lg:py-10">
-    {/* Breadcrumb jerárquico completo */}
-    <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-2 text-xs sm:text-sm">
-      <a
-        href={routes.products}
-        class="font-medium text-fluid-accent hover:underline dark:text-fluid-cyan-soft"
-      >
-        {t.nav.labels.products}
-      </a>
-      <span class="text-fluid-muted dark:text-slate-500">/</span>
-      <a
-        href={getCategoryHref(category)}
-        class="font-medium text-fluid-accent hover:underline dark:text-fluid-cyan-soft"
-      >
-        {category.name}
-      </a>
+  <ProductPanel
+    slot="hero"
+    product={product}
+    breadcrumbs={[
+      { label: t.nav.labels.products, href: routes.products },
       {
-        subcategory && (
-          <>
-            <span class="text-fluid-muted dark:text-slate-500">/</span>
-            <a
-              href={getSubcategoryHref(category, subcategory)}
-              class="font-medium text-fluid-accent hover:underline dark:text-fluid-cyan-soft"
-            >
-              {subcategory.name}
-            </a>
-          </>
-        )
-      }
-      <span class="text-fluid-muted dark:text-slate-500">/</span>
-      <span class="font-medium text-fluid-ink dark:text-slate-200">{product.name}</span>
-    </nav>
-
-    <div class="mt-6 grid gap-8 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:items-start lg:gap-10">
-      {/* Columna izquierda: visual limpio en estudio + tarjeta de cotización */}
-      <aside class="lg:sticky lg:top-24">
-        <div class="overflow-hidden rounded-2xl border border-fluid-line bg-white p-6 dark:border-fluid-border-dark">
-          <div class="relative flex aspect-[4/3] w-full items-center justify-center bg-white">
-            <img
-              src={product.image}
-              alt={product.name}
-              class="max-h-[86%] max-w-[86%] object-contain object-center"
-            />
-          </div>
-        </div>
-
-        <div class="mt-4 rounded-2xl border border-fluid-line bg-white p-5 sm:p-6 dark:border-fluid-border-dark dark:bg-fluid-surface-dark">
-          <p class="font-mono text-[0.7rem] font-medium tracking-wider text-fluid-accent uppercase dark:text-fluid-cyan-soft">
-            Asesoramiento técnico-comercial
-          </p>
-          <p class="mt-1.5 text-sm leading-relaxed text-fluid-muted dark:text-slate-300">
+        label: sentenceCase(category.name),
+        href: getCategoryHref(category),
+      },
+      ...(subcategory
+        ? [
             {
-              hasFullSpecs
-                ? '¿Necesitás dimensionamiento, materiales especiales o disponibilidad inmediata de este modelo?'
-                : 'Consultá medidas normalizadas, series, espesores y stock disponible en nuestros centros de General Pacheco y Córdoba.'
-            }
-          </p>
-          <div class="mt-4 flex flex-col gap-2.5">
-            <PrimaryCTA
-              title={t.products.requestQuote}
-              url={`${routes.contact}?producto=${encodeURIComponent(product.name)}`}
-              variant="navy"
-              icon="chatBubble"
-              noArrow
-            />
-            <a
-              class="inline-flex items-center justify-center gap-2 rounded-lg border border-fluid-line bg-fluid-ice px-4 py-2.5 text-sm font-semibold text-fluid-navy transition hover:border-fluid-accent hover:text-fluid-accent dark:border-fluid-border-dark dark:bg-fluid-elevated-dark dark:text-slate-100 dark:hover:border-fluid-cyan dark:hover:text-fluid-cyan-soft"
-              href={`mailto:${CONTACT.email}?subject=${encodeURIComponent(`Cotización: ${product.name}`)}`}
-            >
-              Escribir a {CONTACT.email}
-            </a>
-          </div>
-        </div>
-      </aside>
+              label: subcategory.name,
+              href: getSubcategoryHref(category, subcategory),
+            },
+          ]
+        : []),
+    ]}
+  />
 
-      {/* Columna derecha: datos verificados, variantes, tabla técnica, características y PDFs */}
-      <div class="relative overflow-hidden rounded-2xl border border-fluid-line bg-white p-6 sm:p-8 dark:border-fluid-border-dark dark:bg-fluid-surface-dark">
-        <div class="fluid-topband absolute inset-x-0 top-0" aria-hidden="true"></div>
-        <div class="flex flex-wrap items-center gap-2.5">
-          <span class="font-mono text-xs font-medium tracking-wider text-fluid-accent uppercase dark:text-fluid-cyan-soft">
-            {subcategoryName || category.name}
-          </span>
-          {
-            product.brand && (
-              <span class="rounded border border-fluid-accent px-2 py-0.5 font-mono text-[0.7rem] font-medium tracking-wider text-fluid-accent uppercase dark:border-fluid-cyan-soft dark:text-fluid-cyan-soft">
-                {product.brand}
-              </span>
-            )
-          }
-        </div>
-
-        <h1 class="mt-2.5 text-3xl font-bold tracking-tight text-fluid-navy sm:text-4xl dark:text-white">
-          {product.name}
-        </h1>
-
-        {
-          leadText && (
-            <p class="mt-4 text-base leading-relaxed text-fluid-muted sm:text-[1.04rem] dark:text-slate-300">
-              {leadText}
+  <div
+    class:list={[
+      'grid gap-11 pt-12 lg:pt-16',
+      hasDetails &&
+        'lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] lg:items-start lg:gap-16',
+    ]}
+  >
+    {hasDetails && (
+      <div class="space-y-12">
+        {longText && (
+          <section>
+            <h2 class="family-title">{copy.about}</h2>
+            <p class="mt-3 max-w-[42em] text-base leading-relaxed text-pretty sm:text-lg">
+              {longText}
             </p>
-          )
-        }
+          </section>
+        )}
 
-        {
-          product.highlights && product.highlights.length > 0 && (
-            <div class="mt-4 flex flex-wrap gap-2">
-              {product.highlights.map((tag) => (
-                <span class="rounded-md bg-fluid-ice px-2.5 py-1 font-mono text-xs font-medium text-fluid-navy dark:bg-fluid-elevated-dark dark:text-fluid-cyan-soft">
-                  {tag}
-                </span>
-              ))}
-            </div>
-          )
-        }
-
-        {
-          product.variants && product.variants.length > 0 && (
-            <section class="mt-7 border-t border-fluid-line pt-6 dark:border-fluid-border-dark">
-              <h2 class="font-mono text-xs font-semibold tracking-[0.1em] text-fluid-accent uppercase dark:text-fluid-cyan-soft">
-                {t.products.variants}
-              </h2>
-              <ul class="mt-3 flex flex-wrap gap-2">
-                {product.variants.map((variant) => (
-                  <li class="rounded-full border border-fluid-line bg-fluid-ice/60 px-3 py-1 text-xs font-medium text-fluid-ink sm:text-sm dark:border-fluid-border-dark dark:bg-fluid-elevated-dark dark:text-slate-200">
-                    {variant}
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )
-        }
-
-        {
-          product.specs && product.specs.length > 0 && (
-            <section class="mt-7 border-t border-fluid-line pt-6 dark:border-fluid-border-dark">
-              <h2 class="font-mono text-xs font-semibold tracking-[0.1em] text-fluid-accent uppercase dark:text-fluid-cyan-soft">
-                {t.products.specs}
-              </h2>
-              <div class="mt-3 overflow-x-auto">
-                <table class="w-full border-collapse text-sm">
-                  <tbody>
-                    {product.specs.map((spec) => (
-                      <tr class="border-b border-fluid-line/80 last:border-b-0 dark:border-fluid-border-dark">
-                        <th
-                          scope="row"
-                          class="w-[38%] py-2.5 pr-4 text-left align-top font-semibold text-fluid-ink dark:text-slate-100"
-                        >
-                          {spec.label}
-                        </th>
-                        <td class="py-2.5 align-top leading-relaxed text-fluid-muted dark:text-slate-300">
-                          {spec.value}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </section>
-          )
-        }
-
-        {
-          product.features && product.features.length > 0 && (
-            <section class="mt-7 border-t border-fluid-line pt-6 dark:border-fluid-border-dark">
-              <h2 class="font-mono text-xs font-semibold tracking-[0.1em] text-fluid-accent uppercase dark:text-fluid-cyan-soft">
-                {t.products.features}
-              </h2>
-              <ul class="mt-3 space-y-2">
-                {product.features.map((feat) => (
-                  <li class="flex items-start gap-2.5 text-sm leading-relaxed text-fluid-muted dark:text-slate-300">
-                    <span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-fluid-accent dark:bg-fluid-cyan-soft" />
-                    <span>{feat}</span>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )
-        }
-
-        {
-          product.docs && product.docs.length > 0 && (
-            <section class="mt-7 border-t border-fluid-line pt-6 dark:border-fluid-border-dark">
-              <h2 class="font-mono text-xs font-semibold tracking-[0.1em] text-fluid-accent uppercase dark:text-fluid-cyan-soft">
-                {t.products.docs}
-              </h2>
-              <ul class="mt-3 grid gap-2.5 sm:grid-cols-2">
-                {product.docs.map((docItem) => (
-                  <li>
-                    <a
-                      href={docItem.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      class="group flex items-center justify-between gap-3 rounded-xl border border-fluid-line bg-fluid-ice/60 px-4 py-3 text-sm font-medium text-fluid-navy transition hover:border-fluid-accent hover:bg-fluid-steel/50 dark:border-fluid-border-dark dark:bg-fluid-elevated-dark dark:text-slate-100 dark:hover:border-fluid-cyan"
+        {hasSpecs && (
+          <section>
+            <h2 class="family-title">{copy.specs}</h2>
+            <table class="mt-4.5 w-full border-collapse text-base">
+              <tbody>
+                {product.specs?.map(spec => (
+                  <tr class="border-t border-fluid-line align-top">
+                    <th
+                      scope="row"
+                      class="w-[38%] py-3.5 pr-5 text-left leading-snug font-semibold text-fluid-navy sm:w-[32%]"
                     >
-                      <span class="flex min-w-0 items-center gap-2.5">
-                        <span class="shrink-0 rounded border border-fluid-accent px-1.5 py-0.5 font-mono text-[0.62rem] font-semibold text-fluid-accent dark:border-fluid-cyan-soft dark:text-fluid-cyan-soft">
-                          PDF
-                        </span>
-                        <span class="line-clamp-2">{docItem.label}</span>
-                      </span>
-                      <span class="shrink-0 text-fluid-accent transition group-hover:translate-x-0.5 dark:text-fluid-cyan-soft">
-                        ↗
-                      </span>
-                    </a>
-                  </li>
+                      {spec.label}
+                    </th>
+                    <td class="py-3.5 leading-snug">{spec.value}</td>
+                  </tr>
                 ))}
-              </ul>
-            </section>
-          )
-        }
-      </div>
-    </div>
+              </tbody>
+            </table>
+          </section>
+        )}
 
-    {
-      relatedProducts.length > 0 && (
-        <section class="mt-14 border-t border-fluid-line pt-10 dark:border-fluid-border-dark">
-          <div class="mb-6 flex items-baseline justify-between gap-4">
-            <h2 class="text-2xl font-bold text-fluid-navy dark:text-white">
-              Otros modelos en {subcategoryName}
-            </h2>
-            <a
-              href={getCategoryHref(category)}
-              class="text-sm font-semibold text-fluid-accent hover:underline dark:text-fluid-cyan-soft"
-            >
-              Ver toda la categoría →
-            </a>
-          </div>
-          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-4">
-            {relatedProducts.map((rel) => (
-              <ProductCard
-                name={rel.name}
-                description={rel.description}
-                image={rel.image}
-                href={getProductHref(rel)}
-                brand={rel.brand}
-                highlights={rel.highlights}
-                compact={rel.compact}
-              />
+        {product.features && product.features.length > 0 && (
+          <section>
+            <h2 class="family-title">{copy.features}</h2>
+            <ul class="mt-4.5 gap-x-9 sm:columns-2">
+              {product.features.map(feature => (
+                <li class="bullet break-inside-avoid pb-3 leading-snug">
+                  {feature}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+      </div>
+    )}
+
+    <aside
+      class:list={[
+        'grid items-start gap-4',
+        !hasDetails && 'sm:grid-cols-2 lg:grid-cols-3',
+      ]}
+    >
+      {product.docs && product.docs.length > 0 && (
+        <section id="documentos" class={`${boxClass} scroll-mt-28`}>
+          <h2 class={boxTitleClass}>{copy.docs}</h2>
+          <ul class="mt-2 divide-y divide-fluid-line/70">
+            {product.docs.map(doc => (
+              <li>
+                <a
+                  href={doc.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="flex items-center justify-between gap-3 rounded-sm py-3 leading-snug font-medium text-fluid-navy ring-fluid-accent outline-hidden hover:text-fluid-accent hover:underline focus-visible:ring-2"
+                >
+                  {doc.label}
+                  <span class="badge-terracotta">PDF</span>
+                </a>
+              </li>
             ))}
-          </div>
+          </ul>
         </section>
-      )
-    }
-  </section>
+      )}
+
+      {product.variants && product.variants.length > 0 && (
+        <section class={boxClass}>
+          <h2 class={boxTitleClass}>{copy.variants}</h2>
+          <ul class="mt-3.5 flex flex-wrap gap-2">
+            {product.variants.map(variant => (
+              <li class="rounded-full border border-fluid-line px-3.5 py-1.5 text-[0.9rem]">
+                {variant}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <section class={boxClass}>
+        <h2 class={boxTitleClass}>{copy.advice.title}</h2>
+        <p class="mt-2 text-base leading-relaxed text-fluid-muted">
+          {hasSpecs ? copy.advice.withSpecs : copy.advice.withoutSpecs}
+        </p>
+        <a
+          class="text-link mt-4 inline-block break-all"
+          href={`mailto:${CONTACT.email}?subject=${encodeURIComponent(`Cotización: ${product.name}`)}`}
+        >
+          {CONTACT.email}
+        </a>
+      </section>
+    </aside>
+  </div>
+
+  {relatedProducts.length > 0 && (
+    <section class="pt-13 lg:pt-17">
+      <div class="mb-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between lg:mb-6">
+        <h2 class="family-title">{copy.related}</h2>
+        {subcategory && (
+          <a href={getSubcategoryHref(category, subcategory)} class="text-link">
+            {copy.viewAll}
+          </a>
+        )}
+      </div>
+      <div class:list={['catalog-grid is-single-row']}>
+        {relatedProducts.map(rel => (
+          <ProductCard
+            name={rel.name}
+            description={rel.description}
+            image={rel.image}
+            href={getProductHref(rel)}
+            brand={rel.brand}
+            highlights={rel.highlights}
+            compact={subcategory?.compact || rel.compact}
+          />
+        ))}
+      </div>
+    </section>
+  )}
+
+  <div class="pb-13 lg:pb-18"></div>
 </MainLayout>

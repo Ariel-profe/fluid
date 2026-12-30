@@ -37,7 +37,6 @@ export const timeline = [
       'Comienzo formal de las operaciones comerciales.',
       'Incorporación de un perfil de Gerente de Operaciones.',
       'Primera venta a Promaiz (febrero 2022).',
-      'Implementación de Bejerman como sistema de gestión empresarial.',
       'Desarrollo de la red inicial de proveedores y clientes.',
       'Operación logística mediante un Warehouse inteligente.',
       'Primera inversión en stock propio (diciembre 2022).',
@@ -71,7 +70,6 @@ export const timeline = [
       'Apertura del primer depósito propio en General Pacheco, Buenos Aires.',
       'Desarrollo del área de Compras y Abastecimiento.',
       'Incremento del stock estratégico de válvulas, actuadores, cañerías y accesorios.',
-      'Implementación de CRM Dynamics y expansión de la estructura comercial.',
       'Incorporación de activos propios, incluyendo flota vehicular comercial y utilitaria.',
     ],
   },
@@ -79,11 +77,8 @@ export const timeline = [
     year: '2026',
     title: 'Profesionalización y transformación digital',
     items: [
-      'Incorporación de consultoría externa para optimización de procesos, gestión y auditoría interna.',
       'Incorporación de Asistente de Dirección.',
       'Expansión hacia nuevos mercados, incluyendo el sector minero y agro.',
-      'Implementación de tableros de gestión e indicadores.',
-      'Inicio del proyecto de migración tecnológica CRM + ERP.',
       'Incorporación del área de Comercio Exterior (Comex).',
     ],
   },
@@ -102,14 +97,19 @@ export const logistics = {
     {
       name: 'Warehouse estratégico',
       location: 'Provincia de Córdoba',
-      detail: 'Nodo logístico que optimiza disponibilidad y tiempos de entrega en la región centro.',
+      detail:
+        'Nodo logístico que optimiza disponibilidad y tiempos de entrega en la región centro.',
     },
   ],
   planned: [
-    { name: 'Salta', detail: 'Punto logístico proyectado para ampliar cobertura en el NOA.' },
+    {
+      name: 'Salta',
+      detail: 'Punto logístico proyectado para ampliar cobertura en el NOA.',
+    },
     {
       name: 'Bahía Blanca',
-      detail: 'Centro de distribución proyectado para el sur de la provincia de Buenos Aires.',
+      detail:
+        'Centro de distribución proyectado para el sur de la provincia de Buenos Aires.',
     },
   ],
 } as const;
@@ -131,22 +131,23 @@ export const orgChart: OrgNode = {
   children: [
     {
       id: 'asistente',
-      title: 'Asistente de Dirección',
-      name: 'Laura Pommerenck',
+      title: 'Staff',
+      name: 'Asistente de Dirección',
       description:
         'Soporte estratégico a la Dirección mediante análisis de información, documentación y mejora de procesos.',
     },
     {
       id: 'ops',
-      title: 'Gerente de Operaciones',
-      name: 'Natalia Andrés',
+      title: 'Área operativa',
+      name: 'Gerente de Operaciones',
       description:
         'Coordina y optimiza los procesos operativos (logística, compras, postventa), asegurando eficiencia y cumplimiento de objetivos.',
       children: [
         {
           id: 'ventas-internas',
           title: 'Analista de ventas internas',
-          description: 'Armado y gestión de cotizaciones y soporte al equipo comercial.',
+          description:
+            'Armado y gestión de cotizaciones y soporte al equipo comercial.',
         },
         {
           id: 'compras',
@@ -164,40 +165,46 @@ export const orgChart: OrgNode = {
     },
     {
       id: 'comercial',
-      title: 'Gerente Comercial',
-      name: 'Daniel Bernotti',
+      title: 'Área comercial',
+      name: 'Gerente Comercial',
       description:
         'Lidera la estrategia de ventas, desarrollo de negocios y gestión de clientes.',
       children: [
         {
           id: 'v-cba',
           title: 'Vendedor Córdoba y San Luis',
-          description: 'Asesoramiento técnico-comercial y desarrollo de ventas.',
+          description:
+            'Asesoramiento técnico-comercial y desarrollo de ventas.',
         },
         {
           id: 'v-norte',
           title: 'Vendedor Bs. As. — Zona Norte',
-          description: 'Asesoramiento técnico-comercial y desarrollo de ventas.',
+          description:
+            'Asesoramiento técnico-comercial y desarrollo de ventas.',
         },
         {
           id: 'v-oeste',
           title: 'Vendedor Bs. As. — Zona Oeste',
-          description: 'Asesoramiento técnico-comercial y desarrollo de ventas.',
+          description:
+            'Asesoramiento técnico-comercial y desarrollo de ventas.',
         },
         {
           id: 'v-sur-amba',
           title: 'Vendedor Bs. As. — Zona Sur AMBA',
-          description: 'Asesoramiento técnico-comercial y desarrollo de ventas.',
+          description:
+            'Asesoramiento técnico-comercial y desarrollo de ventas.',
         },
         {
           id: 'v-sur-resto',
           title: 'Vendedor Bs. As. — Zona Sur Resto',
-          description: 'Asesoramiento técnico-comercial y desarrollo de ventas.',
+          description:
+            'Asesoramiento técnico-comercial y desarrollo de ventas.',
         },
         {
           id: 'v-noa',
           title: 'Vendedor NOA',
-          description: 'Asesoramiento técnico-comercial y desarrollo de ventas.',
+          description:
+            'Asesoramiento técnico-comercial y desarrollo de ventas.',
         },
       ],
     },
@@ -209,30 +216,30 @@ export const services = [
     id: 'asesoramiento',
     title: 'Asesoramiento técnico-comercial',
     description:
-      'Acompañamos al cliente en la selección de productos y soluciones industriales, desde la detección de necesidades hasta el cierre, con una gestión consultiva y de largo plazo.',
+      'Un asesor revisa con vos qué necesitás y te ayuda a elegir el material.',
   },
   {
     id: 'abastecimiento',
     title: 'Abastecimiento industrial',
     description:
-      'Optimizamos los procesos de abastecimiento industrial con propuestas eficientes y adaptadas a las necesidades de cada proyecto.',
+      'Buscamos y compramos lo que pide cada proyecto, para que no tengas que repartir el pedido entre varios proveedores.',
   },
   {
     id: 'stock',
     title: 'Stock estratégico y entrega',
     description:
-      'Mantenemos stock estratégico de válvulas, actuadores, cañerías y accesorios para mejorar disponibilidad y reducir tiempos de entrega.',
+      'Guardamos válvulas, actuadores, cañerías y accesorios para acortar los plazos de entrega.',
   },
   {
     id: 'cobertura',
     title: 'Cobertura comercial y técnica',
     description:
-      'Estructura moderna y dinámica con cobertura a distintas regiones del país a través de nuestra red logística y equipo comercial.',
+      'Tenemos vendedores por zona y despachamos a distintas regiones del país.',
   },
   {
     id: 'proyectos',
     title: 'Proyectos y soluciones especiales',
     description:
-      'Participamos en proyectos de soluciones especiales, armado de ensambles y atención de emergencias de clientes o del equipo comercial.',
+      'Armamos ensambles, resolvemos pedidos especiales y atendemos emergencias.',
   },
 ] as const;

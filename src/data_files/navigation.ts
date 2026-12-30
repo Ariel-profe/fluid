@@ -1,6 +1,7 @@
 import { routes } from '@utils/routes';
 
-export type NavLinkId = 'about' | 'products' | 'services' | 'clients' | 'contact';
+export type NavLinkId =
+  'about' | 'products' | 'services' | 'clients' | 'contact';
 
 /** Primary nav — Contacto se expone como CTA “Ventas”. */
 export const navLinks: { id: Exclude<NavLinkId, 'contact'>; path: string }[] = [
@@ -12,11 +13,7 @@ export const navLinks: { id: Exclude<NavLinkId, 'contact'>; path: string }[] = [
 
 export type FooterSectionId = 'explore' | 'company';
 export type FooterLinkId =
-  | 'products'
-  | 'services'
-  | 'about'
-  | 'contact'
-  | 'clients';
+  'products' | 'services' | 'about' | 'contact' | 'clients';
 
 export const footerSections: {
   id: FooterSectionId;
@@ -24,16 +21,13 @@ export const footerSections: {
 }[] = [
   {
     id: 'explore',
-    links: [
-      { id: 'products', path: routes.products },
-      { id: 'services', path: routes.services },
-    ],
+    links: [{ id: 'products', path: routes.products }],
   },
   {
     id: 'company',
     links: [
       { id: 'about', path: routes.about },
-      { id: 'contact', path: routes.contact },
+      { id: 'services', path: routes.services },
       { id: 'clients', path: routes.clients },
     ],
   },

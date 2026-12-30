@@ -1,8 +1,10 @@
 ---
 import MainLayout from '@/layouts/MainLayout.astro';
+import PageHero from '@components/sections/PageHero.astro';
+import PrimaryCTA from '@components/ui/buttons/PrimaryCTA.astro';
 import DemoForm from '@components/ui/forms/DemoForm.astro';
 import Icon from '@components/ui/icons/Icon.astro';
-import { CHANNELS, CONTACT } from '../../data/contact-details';
+import { CHANNELS } from '../../data/contact-details';
 import { getCopy } from '@/copy';
 import type { MarketingLocale } from '@utils/locale';
 
@@ -13,227 +15,162 @@ interface Props {
 const { locale } = Astro.props;
 const copy = getCopy(locale).contact;
 
-const quoteGuidelines = [
-  'Fluido, presión y temperatura de operación',
-  'Diámetro nominal y serie / norma de conexión',
-  'Accionamiento manual, neumático o eléctrico',
-  'Planta o localidad de destino para logística',
-];
+const ORDER = ['whatsapp', 'email', 'phone', 'instagram'];
+const channels = ORDER.flatMap(id => CHANNELS.filter(c => c.id === id));
+const address = CHANNELS.find(channel => channel.id === 'address');
+/** Separa el correo antes de la arroba, para cortarlo ahí en pantallas chicas. */
+const parts = (text: string) => text.split(/(?=@)/);
+
+const rowClass =
+  'group flex items-center gap-3 rounded-lg py-4 text-fluid-navy ring-fluid-accent outline-hidden focus-visible:ring-2 sm:gap-4';
+const iconClass =
+  'inline-flex size-10 shrink-0 items-center justify-center rounded-full bg-[#e1f1f8] sm:size-11';
+const valueClass =
+  'block text-[0.94rem] leading-tight font-bold tracking-tight underline-offset-4 group-hover:text-fluid-accent group-hover:underline sm:text-lg';
+const labelClass = 'mb-1.5 block font-semibold text-fluid-navy';
+const fieldClass =
+  'w-full rounded-xl border border-[#8aa1b1] bg-white px-4 py-3 text-base text-fluid-ink outline-none transition-[border-color,box-shadow] duration-150 placeholder:text-fluid-muted focus:border-fluid-accent focus:ring-2 focus:ring-fluid-accent/30';
 ---
 
-<MainLayout title={copy.title} description={copy.metaDescription} ogTitle={copy.ogTitle}>
-  <section class="w-full pt-8 pb-16 lg:pt-10 lg:pb-20">
-    {/* Encabezado de contacto con banda tricolor institucional */}
-    <div
-      class="relative mb-8 grid items-center gap-6 overflow-hidden rounded-2xl border border-fluid-line bg-white p-6 shadow-[0_18px_46px_-32px_rgba(0,61,96,0.18)] sm:p-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] dark:border-fluid-border-dark dark:bg-fluid-surface-dark"
-    >
-      <div class="fluid-topband absolute inset-x-0 top-0" aria-hidden="true"></div>
-      <div>
-        <p class="font-mono text-xs font-semibold tracking-[0.14em] text-fluid-accent uppercase dark:text-fluid-cyan-soft">
-          Canales directos · Ventas e Ingeniería
-        </p>
-        <h1 class="mt-2.5 max-w-3xl text-3xl font-bold tracking-tight text-fluid-navy sm:text-5xl dark:text-white">
-          {copy.heading}
-        </h1>
-        <p class="mt-4 max-w-2xl text-base leading-relaxed text-fluid-muted sm:text-lg dark:text-slate-300">
-          {copy.subTitle}
-        </p>
-        <div class="mt-5 flex flex-wrap gap-2">
-          <span class="rounded-md border border-fluid-line bg-fluid-ice px-2.5 py-1 font-mono text-[0.68rem] font-semibold text-fluid-navy uppercase dark:border-fluid-border-dark dark:bg-fluid-elevated-dark dark:text-slate-200">
-            Gral. Pacheco, Buenos Aires
-          </span>
-          <span class="rounded-md border border-fluid-line bg-fluid-ice px-2.5 py-1 font-mono text-[0.68rem] font-semibold text-fluid-navy uppercase dark:border-fluid-border-dark dark:bg-fluid-elevated-dark dark:text-slate-200">
-            Warehouse Córdoba
-          </span>
-        </div>
-      </div>
+<MainLayout
+  title={copy.title}
+  description={copy.metaDescription}
+  ogTitle={copy.ogTitle}
+>
+  <PageHero slot="hero" title={copy.heading} description={copy.subTitle} />
 
-      <div class="overflow-hidden rounded-xl border border-fluid-line bg-fluid-ice dark:border-fluid-border-dark dark:bg-fluid-navy-deep">
-        <img
-          src="/hero6.webp"
-          alt="Contacto Fluid Soluciones Dinámicas"
-          width="1400"
-          height="788"
-          class="aspect-[16/9] h-full w-full object-cover"
-          loading="eager"
-        />
-      </div>
-    </div>
-
-    {/* Grilla de canales directos unificada y simétrica */}
-    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-6">
-      {
-        CHANNELS.map((channel, idx) => {
-          const primary = channel.actions[0];
-          if (!primary) return null;
-          const colSpan =
-            idx < 3
-              ? 'lg:col-span-2'
-              : idx === 4
-                ? 'sm:col-span-2 lg:col-span-3'
-                : 'lg:col-span-3';
-          return (
-            <a
-              href={primary.href}
-              target={primary.external ? '_blank' : undefined}
-              rel={primary.external ? 'noopener noreferrer' : undefined}
-              class:list={[
-                'group flex flex-col justify-between rounded-2xl border border-fluid-line bg-white p-5 transition-[border-color,box-shadow,transform] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:-translate-y-0.5 hover:border-fluid-accent hover:shadow-[0_14px_32px_-22px_rgba(0,61,96,0.28)] active:scale-[0.99] dark:border-fluid-border-dark dark:bg-fluid-surface-dark dark:hover:border-fluid-cyan',
-                colSpan,
-              ]}
-            >
-              <div>
-                <div class="flex items-center justify-between gap-3">
-                  <div class="flex items-center gap-3">
-                    <span class="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-fluid-steel text-fluid-accent transition-colors duration-200 group-hover:bg-fluid-navy group-hover:text-white dark:bg-fluid-elevated-dark dark:text-fluid-cyan-soft dark:group-hover:bg-fluid-cyan-soft dark:group-hover:text-fluid-navy-deep">
-                      <Icon name={channel.icon} class="h-5 w-5" />
-                    </span>
-                    <h2 class="font-display text-lg font-bold text-fluid-navy dark:text-white">
-                      {channel.label}
-                    </h2>
-                  </div>
-                  <span class="font-mono text-xs font-semibold text-fluid-muted/75 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-fluid-accent dark:text-slate-400 dark:group-hover:text-fluid-cyan-soft">
-                    {primary.external ? '↗' : `0${idx + 1}`}
+  <section class="grid w-full gap-9 band-gap lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] lg:items-start lg:gap-14">
+    <div>
+      <h2 class="family-title">{copy.channels}</h2>
+      <ul class="mt-5.5 divide-y divide-fluid-line rounded-2xl border border-fluid-line bg-white px-4 py-1 sm:px-5.5">
+        {channels.map(channel =>
+          channel.actions.map(action => (
+            <li>
+              <a
+                href={action.href}
+                target={action.external ? '_blank' : undefined}
+                rel={action.external ? 'noopener noreferrer' : undefined}
+                class={rowClass}
+              >
+                <span class={iconClass}>
+                  <Icon name={channel.icon} class="h-5 w-5" />
+                </span>
+                <span class="min-w-0 flex-1">
+                  <span class="block text-[0.9rem] text-fluid-muted">
+                    {channel.label}
                   </span>
-                </div>
-
-                <p class="mt-4 text-sm font-medium text-fluid-ink transition-colors duration-200 group-hover:text-fluid-accent dark:text-slate-200 dark:group-hover:text-fluid-cyan-soft">
-                  {primary.text}
-                </p>
-
-                {channel.actions.length > 1 && (
-                  <ul class="mt-2 space-y-1">
-                    {channel.actions.slice(1).map((action) => (
-                      <li class="text-xs text-fluid-muted sm:text-sm dark:text-slate-400">
-                        {action.text}
-                      </li>
+                  <span class={valueClass}>
+                    {parts(action.text).map((part, i) => (
+                      <>
+                        {i > 0 && <wbr />}
+                        {part}
+                      </>
                     ))}
-                  </ul>
-                )}
-              </div>
-            </a>
-          );
-        })
-      }
-    </div>
-
-    <div class="mt-4 rounded-xl border border-fluid-line bg-white/80 px-4 py-3 text-xs text-fluid-muted sm:text-sm dark:border-fluid-border-dark dark:bg-fluid-surface-dark/80 dark:text-slate-300">
-      <span class="mr-2 font-mono font-semibold text-fluid-accent uppercase dark:text-fluid-cyan-soft">
-        Logística:
-      </span>
-      {CONTACT.warehouseNote}
-    </div>
-
-    {/* Bloque de cotización: 100% claro en Light Mode, 100% petróleo en Dark Mode */}
-    <div
-      class="mt-10 overflow-hidden rounded-2xl border border-fluid-line bg-white dark:border-fluid-border-dark dark:bg-fluid-surface-dark lg:grid lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)]"
-    >
-      <div class="flex flex-col justify-between border-b border-fluid-line bg-fluid-ice/65 p-6 sm:p-8 lg:border-r lg:border-b-0 dark:border-fluid-border-dark dark:bg-fluid-navy-deep/75">
-        <div>
-          <div class="overflow-hidden rounded-xl border border-fluid-line bg-white dark:border-fluid-border-dark">
-            <img
-              src="/action-group/2.jpg"
-              alt="Atención técnico-comercial Fluid"
-              width="1200"
-              height="800"
-              class="aspect-[16/10] w-full object-cover"
-              loading="lazy"
-            />
-          </div>
-
-          <p class="mt-6 font-mono text-xs font-semibold tracking-[0.12em] text-fluid-accent uppercase dark:text-fluid-cyan-soft">
-            Guía rápida de especificación
-          </p>
-          <h3 class="mt-1.5 text-xl font-bold text-fluid-navy dark:text-white">
-            Propuestas a medida de tu proceso
-          </h3>
-          <p class="mt-2 text-sm leading-relaxed text-fluid-muted dark:text-slate-300">
-            Para agilizar el dimensionamiento técnico y la verificación de stock, podés indicarnos:
-          </p>
-
-          <ul class="mt-4 space-y-2">
-            {
-              quoteGuidelines.map((tip, idx) => (
-                <li class="flex items-start gap-2.5 text-xs font-medium text-fluid-ink sm:text-sm dark:text-slate-200">
-                  <span class="rounded bg-white px-1.5 py-0.5 font-mono text-[0.65rem] font-semibold text-fluid-accent tabular-nums dark:bg-fluid-surface-dark dark:text-fluid-cyan-soft">
-                    0{idx + 1}
                   </span>
-                  <span>{tip}</span>
-                </li>
-              ))
-            }
-          </ul>
-        </div>
+                </span>
+              </a>
+            </li>
+          ))
+        )}
+      </ul>
 
-        <p class="mt-6 border-t border-fluid-line pt-4 font-mono text-xs text-fluid-muted dark:border-fluid-border-dark dark:text-slate-400">
-          Correo directo: <a href={`mailto:${CONTACT.email}`} class="font-semibold text-fluid-accent hover:underline dark:text-fluid-cyan-soft">{CONTACT.email}</a>
-        </p>
-      </div>
-
-      <div class="p-6 sm:p-8 lg:p-10">
-        <p class="font-mono text-xs font-semibold tracking-[0.12em] text-fluid-accent uppercase dark:text-fluid-cyan-soft">
-          Solicitud de cotización
-        </p>
-        <h2 class="mt-1.5 text-2xl font-bold text-fluid-navy sm:text-3xl dark:text-white">
-          {copy.formTitle}
-        </h2>
-        <p class="mt-2 text-sm text-fluid-muted dark:text-slate-300">{copy.formSubTitle}</p>
-
-        <DemoForm successMessage={copy.demoMessage} class="mt-6">
-          <div class="grid gap-4 sm:grid-cols-2">
-            <label class="block text-sm">
-              <span class="mb-1.5 block font-medium text-fluid-ink dark:text-slate-200">
-                {copy.firstName}
+      {address?.actions[0] && (
+        <div class="mt-4 overflow-hidden rounded-2xl border border-fluid-line bg-white">
+          <img
+            src="/action-group/2.jpg"
+            alt={copy.depotAlt}
+            width="768"
+            height="356"
+            class="aspect-[2.16] w-full object-cover"
+            loading="lazy"
+            decoding="async"
+          />
+          <div class="px-4 py-1 sm:px-5.5">
+            <a
+              href={address.actions[0].href}
+              target="_blank"
+              rel="noopener noreferrer"
+              class={rowClass}
+            >
+              <span class={iconClass}>
+                <Icon name={address.icon} class="h-5 w-5" />
               </span>
-              <input
-                type="text"
-                name="firstName"
-                autocomplete="given-name"
-                class="w-full rounded-xl border border-fluid-line bg-fluid-ice/60 px-3.5 py-2.5 text-sm text-fluid-ink outline-none transition-[border-color,background-color,box-shadow] duration-150 focus:border-fluid-accent focus:bg-white focus:ring-2 focus:ring-fluid-accent/20 dark:border-fluid-border-dark dark:bg-fluid-navy-deep dark:text-slate-100 dark:focus:border-fluid-cyan"
-              />
-            </label>
-            <label class="block text-sm">
-              <span class="mb-1.5 block font-medium text-fluid-ink dark:text-slate-200">
-                {copy.lastName}
+              <span class="min-w-0 flex-1">
+                <span class="block text-[0.9rem] text-fluid-muted">
+                  {address.label}
+                </span>
+                <span class={valueClass}>{address.actions[0].text}</span>
               </span>
-              <input
-                type="text"
-                name="lastName"
-                autocomplete="family-name"
-                class="w-full rounded-xl border border-fluid-line bg-fluid-ice/60 px-3.5 py-2.5 text-sm text-fluid-ink outline-none transition-[border-color,background-color,box-shadow] duration-150 focus:border-fluid-accent focus:bg-white focus:ring-2 focus:ring-fluid-accent/20 dark:border-fluid-border-dark dark:bg-fluid-navy-deep dark:text-slate-100 dark:focus:border-fluid-cyan"
-              />
-            </label>
+            </a>
           </div>
-          <label class="mt-4 block text-sm">
-            <span class="mb-1.5 block font-medium text-fluid-ink dark:text-slate-200">Email</span>
+        </div>
+      )}
+    </div>
+
+    <div class="rounded-2xl border border-fluid-line bg-white px-4 py-6 sm:p-9.5">
+      <h2 class="family-title">{copy.formTitle}</h2>
+      <p class="mt-2.5 text-fluid-muted">{copy.formSubTitle}</p>
+
+      <DemoForm
+        successMessage={copy.demoMessage}
+        class="mt-6.5 grid gap-4.5"
+        statusClass="text-fluid-ink"
+      >
+        <div class="grid gap-4.5 sm:grid-cols-2">
+          <label>
+            <span class={labelClass}>{copy.firstName}</span>
             <input
-              type="email"
-              name="email"
-              required
-              autocomplete="email"
-              placeholder="ingenieria@tuempresa.com"
-              class="w-full rounded-xl border border-fluid-line bg-fluid-ice/60 px-3.5 py-2.5 text-sm text-fluid-ink outline-none transition-[border-color,background-color,box-shadow] duration-150 placeholder:text-fluid-muted/60 focus:border-fluid-accent focus:bg-white focus:ring-2 focus:ring-fluid-accent/20 dark:border-fluid-border-dark dark:bg-fluid-navy-deep dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-fluid-cyan"
+              type="text"
+              name="firstName"
+              autocomplete="given-name"
+              class={fieldClass}
             />
           </label>
-          <label class="mt-4 block text-sm">
-            <span class="mb-1.5 block font-medium text-fluid-ink dark:text-slate-200">
-              {copy.details}
-            </span>
-            <textarea
-              name="details"
-              rows="5"
-              placeholder="Indicá modelos, medidas, cantidades o requerimiento de proceso…"
-              class="w-full resize-y rounded-xl border border-fluid-line bg-fluid-ice/60 px-3.5 py-2.5 text-sm text-fluid-ink outline-none transition-[border-color,background-color,box-shadow] duration-150 placeholder:text-fluid-muted/60 focus:border-fluid-accent focus:bg-white focus:ring-2 focus:ring-fluid-accent/20 dark:border-fluid-border-dark dark:bg-fluid-navy-deep dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-fluid-cyan"
-            ></textarea>
+          <label>
+            <span class={labelClass}>{copy.lastName}</span>
+            <input
+              type="text"
+              name="lastName"
+              autocomplete="family-name"
+              class={fieldClass}
+            />
           </label>
-          <button
-            type="submit"
-            class="mt-6 inline-flex items-center gap-2 rounded-lg bg-fluid-navy px-5 py-3 text-sm font-semibold text-white transition-[background-color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:-translate-y-0.5 hover:bg-fluid-accent active:translate-y-0 active:scale-[0.98] dark:bg-fluid-cyan-soft dark:text-fluid-navy-deep dark:hover:bg-white"
-          >
-            <Icon name="chatBubble" class="h-4 w-4 shrink-0" />
-            {copy.send}
-          </button>
-        </DemoForm>
+        </div>
+        <label>
+          <span class={labelClass}>{copy.email}</span>
+          <input
+            type="email"
+            name="email"
+            required
+            autocomplete="email"
+            placeholder={copy.emailPlaceholder}
+            class={fieldClass}
+          />
+        </label>
+        <label>
+          <span class={labelClass}>{copy.details}</span>
+          <textarea
+            name="details"
+            rows="5"
+            placeholder={copy.detailsPlaceholder}
+            class={`${fieldClass} block resize-y`}
+          ></textarea>
+        </label>
+        <div class="grid sm:justify-start">
+          <PrimaryCTA type="submit" title={copy.send} size="lg" noArrow />
+        </div>
+      </DemoForm>
+
+      <div class="mt-8.5 border-t border-fluid-line pt-7">
+        <h3 class="text-xl font-bold tracking-tight text-fluid-navy">
+          {copy.guide.title}
+        </h3>
+        <p class="mt-1.5 text-fluid-muted">{copy.guide.subTitle}</p>
+        <ul class="mt-4 grid gap-x-8 gap-y-2.5 sm:grid-cols-2">
+          {copy.guide.items.map(tip => (
+            <li class="bullet leading-snug">{tip}</li>
+          ))}
+        </ul>
       </div>
     </div>
   </section>
@@ -243,7 +180,9 @@ const quoteGuidelines = [
   const params = new URLSearchParams(window.location.search);
   const prod = params.get('producto');
   if (prod) {
-    const area = document.querySelector<HTMLTextAreaElement>('textarea[name="details"]');
+    const area = document.querySelector<HTMLTextAreaElement>(
+      'textarea[name="details"]'
+    );
     if (area && !area.value.trim()) {
       area.value = `Hola, quisiera solicitar cotización / información técnica sobre: ${prod}.`;
     }

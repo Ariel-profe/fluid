@@ -9,7 +9,8 @@ import '@styles/global.css';
  * Marketing-page layout. A page tells it what the page *is* (title,
  * description, section, kind); the layout derives the whole `<head>` from
  * that via `buildPageMetadata()` and wraps the content in Navbar +
- * FooterSection. The locale is the one resolved from the URL by the
+ * FooterSection. A full-bleed hero goes in the `hero` slot: the navbar then
+ * floats over it. The locale is the one resolved from the URL by the
  * middleware (`Astro.locals.locale`), the single source for the whole tree.
  */
 interface Props {
@@ -33,6 +34,8 @@ const {
 } = Astro.props;
 const { locale, copy: t } = Astro.locals;
 
+const hasHero = Astro.slots.has('hero');
+
 const metadata = buildPageMetadata({
   locale,
   pathname: Astro.url.pathname,
@@ -50,20 +53,12 @@ const metadata = buildPageMetadata({
 >
   <head>
     <Meta metadata={metadata} />
-    <script is:inline>
-      // Modo Claro técnico por defecto; respeta preferencia guardada por el usuario
-      if (localStorage.getItem('hs_theme') === 'dark') {
-        document.documentElement.classList.add('dark');
-      } else {
-        document.documentElement.classList.remove('dark');
-      }
-    </script>
     <script>
       import '@scripts/siteMotion';
     </script>
   </head>
-  <body class="flex min-h-screen flex-col bg-fluid-ice text-fluid-ink selection:bg-fluid-cyan-soft selection:text-fluid-navy dark:bg-fluid-navy-deep dark:text-slate-100">
-    <div class="fluid-topband shrink-0" aria-hidden="true"></div>
+  <body class="flex min-h-screen flex-col bg-fluid-ice text-fluid-ink selection:bg-fluid-cyan-soft selection:text-fluid-navy">
+    <slot name="intro" />
     <a
       href="#main-content"
       class="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-100 focus:rounded-lg focus:bg-fluid-cyan focus:px-4 focus:py-2 focus:text-fluid-navy"
@@ -74,12 +69,13 @@ const metadata = buildPageMetadata({
     Setting up the main structure of the page.
     The Navbar is placed at the top, with a slot for the main content and FooterSection at the bottom.
     */}
-    <div class="mx-auto w-full max-w-(--breakpoint-2xl) grow px-4 sm:px-6 lg:px-8">
-      <Navbar />
-      <main id="main-content">
+    <Navbar overlay={hasHero} />
+    <main id="main-content" class="grow">
+      <slot name="hero" />
+      <div class="mx-auto w-full max-w-(--breakpoint-2xl) px-3.5 sm:px-6 lg:px-8">
         <slot />
-      </main>
-    </div>
+      </div>
+    </main>
     {!hideFooter && <FooterSection />}
     <script>
       // https://preline.co

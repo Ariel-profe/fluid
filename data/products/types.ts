@@ -68,5 +68,7 @@ export interface Category {
   brands?: string[];
   /** Imagen de portada de la categoría (servida desde /public). */
   image?: string;
+  /** La misma imagen sin fondo, para mostrar sobre azul. */
+  cutout?: string;
   subcategories: Subcategory[];
 }

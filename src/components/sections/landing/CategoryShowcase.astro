@@ -1,0 +1,195 @@
+---
+/**
+ * Líneas del catálogo sobre Azul Profundo, con luz detrás del producto
+ * recortado (manual, pág. 5). La primera línea ocupa el lugar principal.
+ */
+import BrandPattern from '@components/BrandPattern.astro';
+import Icon from '@components/ui/icons/Icon.astro';
+import { sentenceCase } from '@lib/utils';
+import { categories, getCategoryHref } from '../../../../data/products';
+
+interface Props {
+  title: string;
+  subTitle: string;
+  /** Texto breve de la línea principal. */
+  featuredNote: string;
+}
+
+const { title, subTitle, featuredNote } = Astro.props;
+
+const lines = categories.map(category => ({
+  name: sentenceCase(category.name),
+  href: getCategoryHref(category),
+  image: category.cutout,
+  count: category.subcategories.reduce(
+    (sum, sub) => sum + sub.products.length,
+    0
+  ),
+}));
+---
+
+<section class="w-full band-gap">
+  <h2 class="section-title">{title}</h2>
+  <p class="mt-3 text-base text-fluid-muted sm:text-lg">{subTitle}</p>
+
+  <div class="showcase mt-7 grid gap-3 sm:gap-4 lg:mt-9">
+    {lines.map((line, index) => (
+      <a
+        href={line.href}
+        data-astro-prefetch
+        class="line group relative isolate flex flex-col justify-between overflow-hidden rounded-2xl p-4 text-white outline-hidden focus-visible:ring-3 focus-visible:ring-fluid-band focus-visible:ring-offset-3 sm:p-6"
+      >
+        <BrandPattern corner="top" class="line-pattern" />
+        <h3 class="line-name relative font-bold">{line.name}</h3>
+        {line.image && (
+          <img
+            src={line.image}
+            alt=""
+            class="line-image"
+            loading="lazy"
+            decoding="async"
+          />
+        )}
+        <div class="relative flex items-end justify-between gap-2 sm:gap-4">
+          <div>
+            <p class="text-sm font-semibold whitespace-nowrap text-fluid-cyan-soft sm:text-[0.95rem]">
+              {line.count} productos
+            </p>
+            {index === 0 && (
+              <p class="mt-1 hidden max-w-[16em] text-base leading-snug text-white/85 sm:block">
+                {featuredNote}
+              </p>
+            )}
+          </div>
+          <span
+            class="line-arrow inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/40 sm:h-10 sm:w-10"
+            aria-hidden="true"
+          >
+            <Icon name="arrowRight" class="h-4 w-4" />
+          </span>
+        </div>
+      </a>
+    ))}
+  </div>
+
+  <slot />
+</section>
+
+<style>
+  .showcase {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 25rem 14.75rem 14.75rem;
+  }
+
+  .line {
+    background:
+      linear-gradient(
+        #0b283c 0,
+        rgb(11 40 60 / 0) 42%,
+        rgb(11 40 60 / 0) 66%,
+        #0b283c
+      ),
+      radial-gradient(
+        58% 52% at 54% 58%,
+        #4f9fc9 0,
+        #24638a 38%,
+        rgb(15 51 75 / 0) 100%
+      ),
+      #0b283c;
+  }
+
+  .line-name {
+    max-width: 10em;
+    font-size: clamp(1.0625rem, 0.95rem + 0.5vw, 1.375rem);
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+  }
+
+  /* Tarjeta de producto del manual (pág. 5): ondas apenas visibles arriba */
+  .line :global(.line-pattern) {
+    width: 74%;
+    opacity: 0.55;
+  }
+
+  .line-image {
+    position: absolute;
+    top: 57%;
+    left: 50%;
+    width: 68%;
+    height: 50%;
+    object-fit: contain;
+    transform: translate(-50%, -50%);
+    filter: drop-shadow(0 18px 18px rgb(4 18 30 / 0.5));
+    transition: transform 0.45s cubic-bezier(0.23, 1, 0.32, 1);
+  }
+
+  .line-arrow {
+    transition:
+      background-color 0.2s ease,
+      color 0.2s ease;
+  }
+
+  .line:first-child {
+    grid-column: span 2;
+  }
+
+  .line:first-child .line-name {
+    max-width: 6em;
+    font-size: clamp(1.875rem, 1.1rem + 2.3vw, 3rem);
+    line-height: 1;
+  }
+
+  .line:first-child :global(.line-pattern) {
+    width: min(64%, 27rem);
+  }
+
+  .line:first-child .line-image {
+    top: 53%;
+    left: 67%;
+    width: 72%;
+    height: 66%;
+  }
+
+  @media (width >= 40rem) {
+    .showcase {
+      grid-template-rows: 27.5rem 17.5rem 17.5rem;
+    }
+
+    .line:first-child {
+      padding: 2.25rem;
+    }
+
+    .line:first-child .line-image {
+      height: 76%;
+    }
+  }
+
+  @media (width >= 64rem) {
+    .showcase {
+      grid-template-columns: 2fr 1fr 1fr;
+      grid-template-rows: 19.5rem 19.5rem;
+    }
+
+    .line:first-child {
+      grid-row: span 2;
+      grid-column: auto;
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .line:hover .line-image {
+      transform: translate(-50%, -50%) scale(1.04);
+    }
+
+    .line:hover .line-arrow {
+      color: var(--color-fluid-navy);
+      background-color: #fff;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .line-image {
+      transition: none;
+    }
+  }
+</style>

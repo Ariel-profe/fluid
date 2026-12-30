@@ -1,0 +1,130 @@
+---
+/**
+ * Encabezado de las páginas internas: agua oscura del manual (pág. 2) a la
+ * derecha y texto sobre azul pleno. Va en el slot `hero` de MainLayout.
+ */
+interface Props {
+  title: string;
+  description?: string;
+  note?: string;
+  /** Ocupa toda la pantalla (página de error). */
+  full?: boolean;
+  /** Se funde hacia abajo con una sección del mismo azul. */
+  blend?: boolean;
+}
+
+const { title, description, note, full = false, blend = false } = Astro.props;
+const mobile = '(max-width: 639px)';
+---
+
+<section
+  class:list={[
+    'page-hero relative isolate overflow-hidden text-white',
+    { full },
+  ]}
+>
+  <picture>
+    <source
+      media={mobile}
+      srcset="/brand/interior-agua-movil.avif"
+      type="image/avif"
+    />
+    <source
+      media={mobile}
+      srcset="/brand/interior-agua-movil.webp"
+      type="image/webp"
+    />
+    <source srcset="/brand/interior-agua.avif" type="image/avif" />
+    <img
+      src="/brand/interior-agua.webp"
+      alt=""
+      width="2000"
+      height="900"
+      class="page-hero-water absolute inset-y-0 right-0 -z-20 h-full max-w-none object-cover"
+      fetchpriority="high"
+      decoding="async"
+    />
+  </picture>
+  <div class="page-hero-shade absolute inset-0 -z-10" aria-hidden="true"></div>
+  {blend && (
+    <div
+      class="absolute inset-x-0 bottom-0 -z-10 h-2/5 bg-linear-to-t from-[#0b283c] to-transparent"
+      aria-hidden="true"
+    />
+  )}
+
+  <div class="page-hero-content page-container hero-top flex flex-col items-start">
+    <h1 class="hero-title max-w-[13em] font-bold text-balance">{title}</h1>
+    {description && (
+      <p class="mt-4 max-w-[35em] text-[1.0625rem] leading-normal text-pretty text-white/92 sm:mt-5 sm:text-[1.1875rem]">
+        {description}
+      </p>
+    )}
+    {note && <p class="mt-3 max-w-[35em] text-fluid-cyan-soft">{note}</p>}
+    <slot />
+  </div>
+</section>
+
+<style>
+  .page-hero {
+    background-color: #0b283c;
+  }
+
+  .page-hero-content {
+    min-height: 27rem;
+    padding-bottom: 2.25rem;
+  }
+
+  .full .page-hero-content {
+    min-height: 100svh;
+  }
+
+  .page-hero-water {
+    width: 100%;
+    object-position: 60% 20%;
+  }
+
+  /* El agua se apaga hacia el texto y detrás del navbar */
+  .page-hero-shade {
+    background:
+      linear-gradient(to bottom, rgb(11 40 60 / 0.8), rgb(11 40 60 / 0) 7.5rem),
+      linear-gradient(
+        to top,
+        #0b283c,
+        rgb(11 40 60 / 0.88) 52%,
+        rgb(11 40 60 / 0.3)
+      );
+  }
+
+  @media (width >= 40rem) {
+    .page-hero-content {
+      min-height: clamp(31rem, 52svh, 38rem);
+      padding-bottom: 3.5rem;
+    }
+
+    .page-hero-water {
+      width: 76%;
+      object-position: 50% 45%;
+    }
+
+    .full .page-hero-water {
+      object-position: 100% 45%;
+    }
+
+    .page-hero-shade {
+      background:
+        linear-gradient(
+          to bottom,
+          rgb(11 40 60 / 0.72),
+          rgb(11 40 60 / 0) 8rem
+        ),
+        linear-gradient(
+          to right,
+          #0b283c 30%,
+          rgb(11 40 60 / 0.74) 46%,
+          rgb(11 40 60 / 0.12) 68%,
+          rgb(11 40 60 / 0) 80%
+        );
+    }
+  }
+</style>

@@ -6,16 +6,22 @@ const { copy: t } = Astro.locals;
 
 <button
   type="button"
-  class="navbar-toggle flex h-10 w-10 items-center justify-center rounded-lg border border-neutral-300/80 text-fluid-navy transition duration-300 hover:border-fluid-cyan/50 hover:bg-fluid-cyan/10 hover:text-fluid-navy md:hidden dark:border-white/15 dark:text-white/85 dark:hover:border-fluid-cyan/50 dark:hover:bg-fluid-cyan/10 dark:hover:text-fluid-cyan-soft"
+  class="navbar-toggle flex h-11 w-11 items-center justify-center rounded-xl border border-neutral-300/80 text-fluid-navy transition duration-300 hover:border-fluid-cyan/50 hover:bg-fluid-cyan/10 hover:text-fluid-navy lg:hidden"
   data-navbar-toggle
   aria-controls="fluid-mobile-menu"
   aria-expanded="false"
   aria-label={t.layout.toggleNavigation}
 >
-  <span class="navbar-toggle__icon navbar-toggle__icon--open" aria-hidden="true">
+  <span
+    class="navbar-toggle__icon navbar-toggle__icon--open"
+    aria-hidden="true"
+  >
     <Icon name="menu" class="h-5 w-5 shrink-0" />
   </span>
-  <span class="navbar-toggle__icon navbar-toggle__icon--close" aria-hidden="true">
+  <span
+    class="navbar-toggle__icon navbar-toggle__icon--close"
+    aria-hidden="true"
+  >
     <Icon name="close" class="h-5 w-5 shrink-0" />
   </span>
 </button>

@@ -10,10 +10,10 @@ import { routes } from '@utils/routes';
 
 export function getStaticPaths() {
   return categories
-    .filter((category) => isCategoryNavigable(category.id))
-    .flatMap((category) =>
-      category.subcategories.flatMap((subcategory) =>
-        subcategory.products.map((product) => ({
+    .filter(category => isCategoryNavigable(category.id))
+    .flatMap(category =>
+      category.subcategories.flatMap(subcategory =>
+        subcategory.products.map(product => ({
           params: {
             category: category.slug,
             subcategory: subcategory.slug,
@@ -25,9 +25,12 @@ export function getStaticPaths() {
     );
 }
 
-const { category: categorySlug, subcategory, product: productSlug } = Astro.params;
-const category =
-  Astro.props.category ?? getCategoryBySlug(categorySlug ?? '');
+const {
+  category: categorySlug,
+  subcategory,
+  product: productSlug,
+} = Astro.params;
+const category = Astro.props.category ?? getCategoryBySlug(categorySlug ?? '');
 const product =
   Astro.props.product ??
   getProductBySlugs(categorySlug ?? '', subcategory ?? '', productSlug ?? '');

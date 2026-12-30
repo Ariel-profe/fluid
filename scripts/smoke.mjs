@@ -25,22 +25,44 @@ const ROUTES = [
 ];
 
 const EXPECTATIONS = {
-  '/': ['<html lang="es"', 'Control de fluidos', 'Por qué elegir FLUID', 'data-hero-showcase'],
+  '/': [
+    '<html lang="es"',
+    'Somos tu socio estratégico',
+    'Por qué elegir FLUID',
+    '/brand/hero-agua.avif',
+  ],
   '/productos/': ['Catálogo industrial', 'Acceso directo por familia técnica'],
   '/productos/valvulas/': ['Válvulas Industriales', 'data-category-hub'],
   '/productos/valvulas/mariposa/': ['Mariposa', 'modelos disponibles'],
-  '/productos/actuadores-y-accesorios/': ['Actuadores y Accesorios', 'Serie 98'],
-  '/productos/canos-bridas-y-accesorios/': ['Caños, Bridas y Accesorios', 'Slip-On'],
-  '/productos/caudal-presion-temperatura/': ['Caudal, Presión y Temperatura', 'Coriolis'],
+  '/productos/actuadores-y-accesorios/': [
+    'Actuadores y Accesorios',
+    'Serie 98',
+  ],
+  '/productos/canos-bridas-y-accesorios/': [
+    'Caños, Bridas y Accesorios',
+    'Slip-On',
+  ],
+  '/productos/caudal-presion-temperatura/': [
+    'Caudal, Presión y Temperatura',
+    'Coriolis',
+  ],
   '/productos/areas-clasificadas/': ['Áreas Clasificadas', 'Warom'],
-  '/servicios/': ['Servicios industriales', 'Cómo trabajamos'],
-  '/contacto/': ['data-demo-form', 'data-demo-status', 'Guía rápida de especificación'],
-  '/clientes/': ['Clientes y partners', 'Compañías en nómina'],
+  '/servicios/': ['Cómo te ayudamos', 'Cómo trabajamos'],
+  '/contacto/': [
+    'data-demo-form',
+    'data-demo-status',
+    'Qué conviene mandarnos',
+  ],
+  '/clientes/': ['Clientes y socios', 'Marcas con las que trabajamos'],
   '/nosotros/': ['Evolución y crecimiento', 'Organigrama operativo'],
-  '/404': ['Código HTTP 404', 'Acceso directo a líneas de provisión'],
+  '/404': ['Página no encontrada', 'Explorar catálogo'],
 };
 
-const FORBIDDEN = ['text-blue-500', 'dark:bg-zinc-900', 'Ficha técnica a cargar'];
+const FORBIDDEN = [
+  'text-blue-500',
+  'dark:bg-zinc-900',
+  'Ficha técnica a cargar',
+];
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',

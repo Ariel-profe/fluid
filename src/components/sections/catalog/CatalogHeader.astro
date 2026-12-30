@@ -1,0 +1,86 @@
+---
+/**
+ * Encabezado azul compacto del catálogo. Va en el slot `hero` de MainLayout,
+ * debajo del navbar transparente. La página principal usa PageHero.
+ */
+import Breadcrumbs from '@components/ui/blocks/Breadcrumbs.astro';
+import { getOpticalSize } from '@lib/image-fit';
+
+interface Props {
+  title: string;
+  description?: string;
+  note?: string;
+  /** Producto sin fondo, decorativo. */
+  image?: string;
+  breadcrumbs?: { label: string; href?: string }[];
+}
+
+const { title, description, note, image, breadcrumbs } = Astro.props;
+const size =
+  image &&
+  (await getOpticalSize(image, { side: 16, maxWidth: 21, maxHeight: 18.5 }));
+---
+
+<section class="catalog-header overflow-hidden text-white">
+  <div class="page-container hero-top grid items-start gap-x-10 gap-y-8 pb-9 md:min-h-[29rem] md:grid-cols-[minmax(0,1fr)_auto] md:pb-10">
+    <div class="relative">
+      {breadcrumbs && <Breadcrumbs items={breadcrumbs} class="hero-crumbs" />}
+      <h1 class="hero-title font-bold text-balance">{title}</h1>
+      {description && (
+        <p class="mt-4 max-w-[38em] text-base leading-relaxed text-white/88 sm:text-lg">
+          {description}
+        </p>
+      )}
+      {note && <p class="mt-3 text-[0.95rem] text-fluid-cyan-soft">{note}</p>}
+    </div>
+    {image && size && (
+      <div class="catalog-photo hidden place-items-center md:grid">
+        <img
+          src={image}
+          alt=""
+          style={`width:${size.width}rem;height:${size.height}rem`}
+          decoding="async"
+        />
+      </div>
+    )}
+  </div>
+</section>
+
+<style>
+  .catalog-header {
+    background:
+      radial-gradient(90% 80% at 100% 100%, #24638a 0, rgb(11 40 60 / 0) 100%),
+      #0b283c;
+  }
+
+  /* Marco fijo: la foto queda siempre centrada sobre la luz */
+  .catalog-photo {
+    width: 21rem;
+    height: 18.5rem;
+    margin-top: -4rem;
+  }
+
+  .catalog-photo img {
+    max-width: none;
+    filter: drop-shadow(0 18px 18px rgb(4 18 30 / 0.5));
+  }
+
+  @media (width >= 64rem) {
+    .catalog-photo {
+      margin-right: 3.5rem;
+    }
+  }
+
+  @media (width >= 48rem) {
+    .catalog-header {
+      background:
+        radial-gradient(
+          38% 95% at 82% 58%,
+          #3f8db8 0,
+          #22608a 38%,
+          rgb(11 40 60 / 0) 100%
+        ),
+        #0b283c;
+    }
+  }
+</style>

@@ -9,14 +9,10 @@ interface Props {
   hintPlaceholder?: string;
 }
 
-const {
-  variant = 'nav',
-  label,
-  hintPlaceholder,
-} = Astro.props;
+const { variant = 'nav', label, hintPlaceholder } = Astro.props;
 
 const { copy: t } = Astro.locals;
-const products = getAllProducts().map((product) => ({
+const products = getAllProducts().map(product => ({
   id: product.id,
   name: product.name,
   description: product.description ?? '',
@@ -25,7 +21,7 @@ const products = getAllProducts().map((product) => ({
   specs: [
     ...(product.variants ?? []),
     ...(product.highlights ?? []),
-    ...(product.specs ?? []).map((s) => `${s.label} ${s.value}`),
+    ...(product.specs ?? []).map(s => `${s.label} ${s.value}`),
   ].join(' '),
 }));
 const hint = t.layout.searchHint;
@@ -44,19 +40,22 @@ const placeholder = hintPlaceholder ?? t.layout.searchPlaceholder;
   data-search-variant={variant}
   data-lenis-prevent
 >
-  {
-    isPanel && label && (
-      <label for={uid} class="mb-2 block text-sm font-semibold text-fluid-navy dark:text-white">
-        {label}
-      </label>
-    )
-  }
-  {!isPanel && <label class="sr-only" for={uid}>{t.layout.searchPlaceholder}</label>}
+  {isPanel && label && (
+    <label for={uid} class="mb-2 block text-sm font-semibold text-fluid-navy">
+      {label}
+    </label>
+  )}
+  {!isPanel && (
+    <label class="sr-only" for={uid}>
+      {t.layout.searchPlaceholder}
+    </label>
+  )}
 
   <div class="relative">
     <span
+      data-search-icon
       class:list={[
-        'pointer-events-none absolute inset-y-0 left-0 flex items-center text-fluid-muted dark:text-slate-400',
+        'pointer-events-none absolute inset-y-0 left-0 flex items-center text-fluid-muted',
         isPanel ? 'pl-4' : 'pl-3',
       ]}
     >
@@ -69,10 +68,10 @@ const placeholder = hintPlaceholder ?? t.layout.searchPlaceholder;
       enterkeyhint="search"
       placeholder={placeholder}
       class:list={[
-        'w-full text-fluid-ink outline-none transition-[border-color,background-color,box-shadow] duration-150 placeholder:text-fluid-muted/70 focus:border-fluid-accent focus:bg-white focus:ring-2 focus:ring-fluid-accent/20 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-fluid-cyan dark:focus:bg-fluid-navy-deep',
+        'w-full text-fluid-ink outline-none transition-[border-color,background-color,box-shadow] duration-150 placeholder:text-fluid-muted/70 focus:border-fluid-accent focus:bg-white focus:ring-2 focus:ring-fluid-accent/20',
         isPanel
-          ? 'min-h-12 rounded-xl border border-fluid-line bg-white py-3 pr-4 pl-12 text-base shadow-2xs dark:border-fluid-border-dark dark:bg-fluid-surface-dark'
-          : 'rounded-lg border border-fluid-line bg-fluid-ice/80 py-2 pr-3 pl-9 text-sm dark:border-fluid-border-dark dark:bg-fluid-navy-deep/80',
+          ? 'min-h-12 rounded-xl border border-fluid-line bg-white py-3 pr-4 pl-12 text-base shadow-2xs'
+          : 'rounded-full border border-fluid-line bg-fluid-ice/80 py-2 pr-3 pl-9 text-sm',
       ]}
       data-product-search-input
     />
@@ -80,7 +79,7 @@ const placeholder = hintPlaceholder ?? t.layout.searchPlaceholder;
 
   <div
     class:list={[
-      'absolute z-50 hidden overflow-auto border border-fluid-line bg-white p-1.5 shadow-[0_18px_44px_-20px_rgba(0,61,96,0.3)] dark:border-fluid-border-dark dark:bg-fluid-surface-dark dark:shadow-[0_20px_50px_-20px_rgba(0,0,0,0.75)]',
+      'absolute z-50 hidden overflow-auto border border-fluid-line bg-white p-1.5 shadow-[0_18px_44px_-20px_rgba(15,51,75,0.3)]',
       isPanel
         ? 'inset-x-0 bottom-[calc(100%+0.5rem)] max-h-[min(16rem,40dvh)] rounded-xl'
         : 'top-full right-0 mt-2 max-h-80 w-[min(24rem,calc(100vw-2rem))] origin-top-right rounded-xl',
@@ -89,15 +88,28 @@ const placeholder = hintPlaceholder ?? t.layout.searchPlaceholder;
     data-lenis-prevent
     role="listbox"
     hidden
-  >
-  </div>
+  ></div>
 
   <script
     type="application/json"
     data-product-search-payload
     set:html={JSON.stringify({ products, hint, empty })}
-  />
+  ></script>
 </div>
+
+<style>
+  /* La cruz nativa es azul y se pierde sobre el agua: toma el color del texto */
+  input[type='search']::-webkit-search-cancel-button {
+    appearance: none;
+    width: 1.125rem;
+    height: 1.125rem;
+    margin-left: 0.375rem;
+    background-color: currentColor;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M5 5l10 10M15 5L5 15'/%3E%3C/svg%3E")
+      center / contain no-repeat;
+    cursor: pointer;
+  }
+</style>
 
 <script>
   import { initProductSearch } from '@scripts/productSearch';
@@ -107,7 +119,11 @@ const placeholder = hintPlaceholder ?? t.layout.searchPlaceholder;
     if (!(payload instanceof HTMLScriptElement)) return;
     try {
       const parsed = JSON.parse(payload.textContent || '{}');
-      initProductSearch(parsed.products ?? [], parsed.hint ?? '', parsed.empty ?? '');
+      initProductSearch(
+        parsed.products ?? [],
+        parsed.hint ?? '',
+        parsed.empty ?? ''
+      );
     } catch {
       // ignore malformed payload
     }

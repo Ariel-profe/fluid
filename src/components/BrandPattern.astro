@@ -1,0 +1,56 @@
+---
+/**
+ * Ondas del manual de identidad, en una esquina libre del panel: nunca detrás
+ * de textos o botones.
+ */
+interface Props {
+  class?: string;
+  /** `azul` sobre Azul Profundo; `celeste` sobre azul medio; `terracota` sobre marfil. */
+  tone?: 'azul' | 'celeste' | 'terracota';
+  corner?: 'bottom' | 'top';
+}
+
+const { class: className, tone = 'azul', corner = 'bottom' } = Astro.props;
+---
+
+<div
+  class:list={['brand-pattern', `is-${tone}`, `is-${corner}`, className]}
+  aria-hidden="true"
+></div>
+
+<style>
+  .brand-pattern {
+    position: absolute;
+    right: 0;
+    aspect-ratio: 400 / 330;
+    pointer-events: none;
+    mask-image: url('/brand/pattern.svg');
+    mask-size: 100% 100%;
+    mask-repeat: no-repeat;
+  }
+
+  .is-azul {
+    background-color: var(--color-fluid-accent);
+  }
+
+  .is-celeste {
+    background-color: var(--color-fluid-band);
+  }
+
+  .is-terracota {
+    background-color: #d9977f;
+  }
+
+  .is-bottom {
+    bottom: 0;
+    mask-image:
+      url('/brand/pattern.svg'),
+      linear-gradient(to top, #000 50%, transparent 96%);
+    mask-composite: intersect;
+  }
+
+  .is-top {
+    top: 0;
+    transform: scaleY(-1);
+  }
+</style>

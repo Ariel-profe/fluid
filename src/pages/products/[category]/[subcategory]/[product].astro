@@ -4,10 +4,10 @@ import { categories, isCategoryNavigable } from '../../../../../data/products';
 
 export function getStaticPaths() {
   return categories
-    .filter((category) => isCategoryNavigable(category.id))
-    .flatMap((category) =>
-      category.subcategories.flatMap((subcategory) =>
-        subcategory.products.map((product) => ({
+    .filter(category => isCategoryNavigable(category.id))
+    .flatMap(category =>
+      category.subcategories.flatMap(subcategory =>
+        subcategory.products.map(product => ({
           params: {
             category: category.slug,
             subcategory: subcategory.slug,

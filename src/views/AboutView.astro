@@ -1,7 +1,15 @@
 ---
 import MainLayout from '@/layouts/MainLayout.astro';
+import PageHero from '@components/sections/PageHero.astro';
 import ArgentinaCoverageSection from '@components/sections/landing/ArgentinaCoverageSection.astro';
-import { company, timeline, logistics, orgChart } from '../../data/company';
+import TimelineSection from '@components/sections/landing/TimelineSection.astro';
+import {
+  company,
+  timeline,
+  logistics,
+  orgChart,
+  type OrgNode,
+} from '../../data/company';
 import { getCopy } from '@/copy';
 import { localePath, type MarketingLocale } from '@utils/locale';
 import { routes } from '@utils/routes';
@@ -13,380 +21,148 @@ interface Props {
 const { locale } = Astro.props;
 const copy = getCopy(locale).about;
 
-const directStaff = (orgChart.children ?? []).filter((n) => !n.children?.length);
-const divisions = (orgChart.children ?? []).filter((n) => Boolean(n.children?.length));
+const children = orgChart.children ?? [];
+const directStaff = children.filter(node => !node.children?.length);
+const divisions = children.filter(node => node.children?.length);
+
+/** Si todo el equipo comparte la descripción, se lee una sola vez. */
+const sharedDescription = (units: OrgNode[]) =>
+  units.length > 1 &&
+  units.every(unit => unit.description === units[0]?.description)
+    ? units[0]?.description
+    : undefined;
+const zoneName = (title: string) =>
+  title
+    .replace(/^Vendedor /, '')
+    .replace(' — ', ', ')
+    .replace('Zona', 'zona');
 
 const principles = [
-  { code: '01 · MISIÓN', title: 'Misión', body: company.mission },
-  { code: '02 · VISIÓN', title: 'Visión', body: company.vision },
-  { code: '03 · VALORES', title: 'Valores', body: company.values },
+  { title: copy.mission, body: company.mission },
+  { title: copy.vision, body: company.vision },
+  { title: copy.values, body: company.values },
 ];
+
+const cardClass =
+  'rounded-2xl border border-fluid-line bg-white p-4.5 sm:p-7.5';
+const cardTitleClass =
+  'text-[1.4rem] leading-tight font-bold tracking-tight text-fluid-navy';
 ---
 
-<MainLayout title={copy.title} description={copy.metaDescription} ogTitle={copy.ogTitle}>
-  {/* Encabezado institucional unificado */}
-  <section class="w-full pt-8 pb-8 lg:pt-10 lg:pb-12">
-    <div
-      class="relative grid gap-8 overflow-hidden rounded-2xl border border-fluid-line bg-white p-6 shadow-[0_18px_46px_-32px_rgba(0,61,96,0.18)] sm:p-8 lg:grid-cols-[minmax(0,1.12fr)_minmax(0,0.88fr)] lg:items-center lg:p-10 dark:border-fluid-border-dark dark:bg-fluid-surface-dark"
-    >
-      <div class="fluid-topband absolute inset-x-0 top-0" aria-hidden="true"></div>
+<MainLayout
+  title={copy.title}
+  description={copy.metaDescription}
+  ogTitle={copy.ogTitle}
+>
+  <PageHero
+    slot="hero"
+    title={copy.heading}
+    description={copy.intro}
+    note={`${copy.origin} ${company.origin}. ${copy.sectors}`}
+  />
 
-      <div>
-        <p class="font-mono text-xs font-semibold tracking-[0.14em] text-fluid-accent uppercase dark:text-fluid-cyan-soft">
-          Institucional · {company.legalName}
-        </p>
-        <h1 class="mt-2.5 max-w-3xl text-3xl font-bold tracking-tight text-fluid-navy sm:text-5xl dark:text-white">
-          {copy.heading}
-        </h1>
-        <p class="mt-4 max-w-3xl text-base leading-relaxed text-fluid-ink sm:text-lg dark:text-slate-200">
-          {company.summary}
-        </p>
-        <p class="mt-3 max-w-3xl text-sm leading-relaxed text-fluid-muted sm:text-base dark:text-slate-300">
-          {copy.intro}
-        </p>
-
-        <div class="mt-6 flex flex-wrap gap-2 border-t border-fluid-line pt-5 dark:border-fluid-border-dark">
-          <span class="rounded-md border border-fluid-line bg-fluid-ice px-2.5 py-1 font-mono text-[0.68rem] font-semibold text-fluid-navy uppercase dark:border-fluid-border-dark dark:bg-fluid-elevated-dark dark:text-slate-200">
-            Origen: {company.origin}
-          </span>
-          <span class="rounded-md border border-fluid-line bg-fluid-ice px-2.5 py-1 font-mono text-[0.68rem] font-semibold text-fluid-navy uppercase dark:border-fluid-border-dark dark:bg-fluid-elevated-dark dark:text-slate-200">
-            +20 años de trayectoria profesional
-          </span>
-          {
-            company.sectors.map((sector) => (
-              <span class="rounded-md border border-fluid-line bg-white px-2.5 py-1 font-mono text-[0.68rem] font-medium text-fluid-accent uppercase dark:border-fluid-border-dark dark:bg-fluid-navy-deep dark:text-fluid-cyan-soft">
-                {sector}
-              </span>
-            ))
-          }
-        </div>
-      </div>
-
-      <div class="overflow-hidden rounded-xl border border-fluid-line bg-fluid-ice dark:border-fluid-border-dark dark:bg-fluid-navy-deep">
-        <img
-          src="/group.jpg"
-          alt="Equipo Fluid Soluciones Dinámicas"
-          width="1400"
-          height="1050"
-          class="aspect-[4/3] h-full w-full object-cover"
-          loading="eager"
-        />
-      </div>
-    </div>
-  </section>
-
-  {/* Misión, Visión y Valores */}
-  <section class="grid w-full gap-4 py-4 sm:gap-5 md:grid-cols-3" aria-label="Principios institucionales">
-    {
-      principles.map((item) => (
-        <article class="flex flex-col rounded-2xl border border-fluid-line bg-white p-6 transition-[border-color,box-shadow] duration-200 hover:border-fluid-accent dark:border-fluid-border-dark dark:bg-fluid-surface-dark dark:hover:border-fluid-cyan">
-          <span class="font-mono text-[0.68rem] font-semibold tracking-[0.12em] text-fluid-accent uppercase tabular-nums dark:text-fluid-cyan-soft">
-            {item.code}
-          </span>
-          <h2 class="mt-2.5 text-xl font-bold text-fluid-navy dark:text-white">{item.title}</h2>
-          <p class="mt-3 text-sm leading-relaxed text-fluid-muted dark:text-slate-300">{item.body}</p>
-        </article>
-      ))
-    }
-  </section>
-
-  {/* Línea de evolución interactiva por hitos anuales (sin salto de altura) */}
-  <section class="w-full py-10 lg:py-14" data-timeline-tabs>
-    <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-      <div>
-        <p class="font-mono text-xs font-semibold tracking-[0.14em] text-fluid-accent uppercase dark:text-fluid-cyan-soft">
-          Trayectoria operativa · 2018 — 2026
-        </p>
-        <h2 class="mt-2 text-3xl font-bold tracking-tight text-fluid-navy sm:text-4xl dark:text-white">
-          Evolución y crecimiento
-        </h2>
-        <p class="mt-2 max-w-2xl text-sm text-fluid-muted sm:text-base dark:text-slate-300">
-          Seleccioná cada etapa para recorrer la consolidación comercial, logística y tecnológica de Fluid.
-        </p>
-      </div>
-      <span
-        class="shrink-0 font-mono text-xs font-semibold text-fluid-muted tabular-nums dark:text-slate-400"
-        data-timeline-counter
-      >
-        ETAPA 01 / 0{timeline.length}
-      </span>
-    </div>
-
-    <div
-      class="mt-6 grid grid-cols-3 gap-2 sm:grid-cols-6"
-      role="tablist"
-      aria-label="Años de evolución"
-    >
-      {
-        timeline.map((entry, index) => (
-          <button
-            type="button"
-            role="tab"
-            id={`timeline-tab-${entry.year}`}
-            aria-selected={index === 0 ? 'true' : 'false'}
-            aria-controls={`timeline-panel-${entry.year}`}
-            data-timeline-tab
-            data-year={entry.year}
-            data-index={index}
-            class:list={[
-              'timeline-tab group relative flex flex-col items-start rounded-xl border px-3.5 py-2.5 text-left transition-[border-color,background-color,color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] active:scale-[0.98]',
-              index === 0
-                ? 'border-fluid-navy bg-fluid-navy text-white dark:border-fluid-cyan-soft dark:bg-fluid-cyan-soft dark:text-fluid-navy-deep'
-                : 'border-fluid-line bg-white text-fluid-navy hover:border-fluid-accent dark:border-fluid-border-dark dark:bg-fluid-surface-dark dark:text-slate-200 dark:hover:border-fluid-cyan',
-            ]}
-          >
-            <span class="font-mono text-[0.62rem] tracking-wider uppercase opacity-75 tabular-nums">
-              0{index + 1}
-            </span>
-            <span class="font-display text-lg leading-tight font-bold tabular-nums sm:text-xl">
-              {entry.year}
-            </span>
-          </button>
-        ))
-      }
-    </div>
-
-    <div
-      class="mt-4 min-h-[16rem] rounded-2xl border border-fluid-line bg-white p-6 sm:p-8 dark:border-fluid-border-dark dark:bg-fluid-surface-dark"
-      data-timeline-stage
-    >
-      {
-        timeline.map((entry, index) => (
-          <div
-            id={`timeline-panel-${entry.year}`}
-            role="tabpanel"
-            aria-labelledby={`timeline-tab-${entry.year}`}
-            data-timeline-panel
-            data-year={entry.year}
-            class:list={[index === 0 ? 'block' : 'hidden']}
-            hidden={index !== 0}
-          >
-            <div class="flex flex-wrap items-baseline justify-between gap-2 border-b border-fluid-line pb-4 dark:border-fluid-border-dark">
-              <div>
-                <p class="font-mono text-xs font-semibold tracking-wider text-fluid-accent uppercase tabular-nums dark:text-fluid-cyan-soft">
-                  AÑO {entry.year}
-                </p>
-                <h3 class="mt-1 text-2xl font-bold text-fluid-navy dark:text-white">
-                  {entry.title}
-                </h3>
-              </div>
-              <span class="rounded-md bg-fluid-ice px-2.5 py-1 font-mono text-xs font-medium text-fluid-navy tabular-nums dark:bg-fluid-elevated-dark dark:text-fluid-cyan-soft">
-                {entry.items.length} hitos verificados
-              </span>
-            </div>
-
-            <ul class="mt-5 grid gap-3 sm:grid-cols-2">
-              {entry.items.map((item) => (
-                <li class="flex items-start gap-2.5 text-sm leading-relaxed text-fluid-ink dark:text-slate-200">
-                  <span class="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-fluid-accent dark:bg-fluid-cyan-soft" />
-                  <span>{item}</span>
-                </li>
-              ))}
-            </ul>
+  <section class="full-bleed bg-fluid-ivory band-gap">
+    <div class="page-container grid items-center gap-8 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,1fr)] lg:gap-18">
+      <img
+        src="/group.jpg"
+        alt={copy.teamAlt}
+        width="1302"
+        height="976"
+        class="aspect-[4/3] w-full rounded-2xl object-cover"
+        decoding="async"
+      />
+      <dl class="divide-y divide-[#dccfbb]">
+        {principles.map(item => (
+          <div class="py-6 first:pt-0 last:pb-0">
+            <dt class="family-title">{item.title}</dt>
+            <dd class="mt-2 text-[1.0625rem] leading-relaxed text-pretty">
+              {item.body}
+            </dd>
           </div>
-        ))
-      }
+        ))}
+      </dl>
     </div>
   </section>
 
-  {/* Organigrama jerárquico claro en Light Mode y petróleo en Dark Mode */}
-  <section class="w-full py-10 lg:py-14">
-    <div class="max-w-3xl">
-      <p class="font-mono text-xs font-semibold tracking-[0.14em] text-fluid-accent uppercase dark:text-fluid-cyan-soft">
-        Gobierno & Equipos
-      </p>
-      <h2 class="mt-2 text-3xl font-bold tracking-tight text-fluid-navy sm:text-4xl dark:text-white">
-        Organigrama operativo
-      </h2>
-      <p class="mt-2.5 text-sm leading-relaxed text-fluid-muted sm:text-base dark:text-slate-300">
-        Estructura organizacional moderna y dinámica diseñada para acompañar proyectos industriales con agilidad técnica y comercial.
-      </p>
-    </div>
+  <TimelineSection
+    title={copy.timeline.title}
+    subTitle={copy.timeline.subTitle}
+    entries={timeline}
+  />
 
-    {/* Nivel Dirección + Staff directo */}
-    <div class="mt-8 grid gap-4 lg:grid-cols-12">
-      <article class="relative overflow-hidden rounded-2xl border border-fluid-line bg-white p-6 lg:col-span-7 dark:border-fluid-border-dark dark:bg-fluid-surface-dark">
-        <div class="fluid-topband absolute inset-x-0 top-0" aria-hidden="true"></div>
-        <span class="inline-flex rounded bg-fluid-ice px-2.5 py-0.5 font-mono text-[0.68rem] font-semibold tracking-wider text-fluid-accent uppercase dark:bg-fluid-elevated-dark dark:text-fluid-cyan-soft">
-          Dirección Ejecutiva
-        </span>
-        <h3 class="mt-2.5 text-xl font-bold text-fluid-navy sm:text-2xl dark:text-white">
-          {orgChart.title}
-        </h3>
-        {
-          orgChart.description && (
-            <p class="mt-2 text-sm leading-relaxed text-fluid-muted dark:text-slate-300">
-              {orgChart.description}
+  <section class="w-full band-gap pb-3 lg:pb-3">
+    <h2 class="section-title">{copy.orgChart.title}</h2>
+    <p class="mt-3 text-lg text-fluid-muted">{copy.orgChart.subTitle}</p>
+
+    <div class="mt-8 grid gap-4 lg:grid-cols-2">
+      <article
+        class={`${cardClass} grid gap-6 lg:col-span-2 lg:grid-cols-2 lg:gap-11`}
+      >
+        <div>
+          <h3 class={cardTitleClass}>{orgChart.title}</h3>
+          <p class="mt-2 leading-relaxed text-fluid-muted">
+            {orgChart.description}
+          </p>
+        </div>
+        {directStaff.map(staff => (
+          <div class="border-t border-fluid-line pt-5 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-11">
+            <h3 class="text-lg leading-tight font-bold tracking-tight text-fluid-navy">
+              {staff.name ?? staff.title}
+            </h3>
+            <p class="mt-2 leading-relaxed text-fluid-muted">
+              {staff.description}
             </p>
-          )
-        }
+          </div>
+        ))}
       </article>
 
-      {
-        directStaff.map((staff) => (
-          <article class="flex flex-col justify-center rounded-2xl border border-fluid-line bg-white p-6 lg:col-span-5 dark:border-fluid-border-dark dark:bg-fluid-surface-dark">
-            <span class="font-mono text-[0.68rem] font-semibold tracking-wider text-fluid-accent uppercase dark:text-fluid-cyan-soft">
-              {staff.title}
-            </span>
-            {staff.name && (
-              <h3 class="mt-1.5 text-xl font-bold text-fluid-navy dark:text-white">
-                {staff.name}
-              </h3>
-            )}
-            {staff.description && (
-              <p class="mt-2 text-sm leading-relaxed text-fluid-muted dark:text-slate-300">
-                {staff.description}
-              </p>
-            )}
-          </article>
-        ))
-      }
-    </div>
-
-    {/* Gerencias y células operativas / zonas comerciales */}
-    <div class="mt-4 grid gap-4 lg:grid-cols-2">
-      {
-        divisions.map((division, idx) => (
-          <div class="flex flex-col rounded-2xl border border-fluid-line bg-white p-6 dark:border-fluid-border-dark dark:bg-fluid-surface-dark">
-            <div class="border-b border-fluid-line pb-4 dark:border-fluid-border-dark">
-              <div class="flex items-center justify-between gap-2">
-                <span class="font-mono text-[0.68rem] font-semibold tracking-wider text-fluid-accent uppercase dark:text-fluid-cyan-soft">
-                  {division.title}
-                </span>
-                <span class="font-mono text-xs font-semibold text-fluid-muted tabular-nums dark:text-slate-400">
-                  DIVISIÓN 0{idx + 1}
-                </span>
+      {divisions.map(division => {
+        const units = division.children ?? [];
+        const shared = sharedDescription(units);
+        return (
+          <article class={cardClass}>
+            <h3 class={cardTitleClass}>{division.name ?? division.title}</h3>
+            <p class="mt-2 leading-relaxed text-fluid-muted">
+              {division.description}
+            </p>
+            {shared ? (
+              <div class="mt-5 border-t border-fluid-line pt-4">
+                <h4 class="font-bold text-fluid-navy">
+                  {copy.orgChart.salesByZone}
+                </h4>
+                <p class="mt-0.5 text-fluid-muted">{shared}</p>
+                <ul class="mt-4 flex flex-wrap gap-2">
+                  {units.map(unit => (
+                    <li class="rounded-full border border-fluid-line px-3.5 py-1.5 text-[0.94rem]">
+                      {zoneName(unit.title)}
+                    </li>
+                  ))}
+                </ul>
               </div>
-              {division.name && (
-                <h3 class="mt-1.5 text-xl font-bold text-fluid-navy dark:text-white">
-                  {division.name}
-                </h3>
-              )}
-              {division.description && (
-                <p class="mt-2 text-sm leading-relaxed text-fluid-muted dark:text-slate-300">
-                  {division.description}
-                </p>
-              )}
-            </div>
-
-            {division.children && division.children.length > 0 && (
-              <ul class="mt-4 grid gap-2.5 sm:grid-cols-2">
-                {division.children.map((unit) => (
-                  <li class="rounded-xl border border-fluid-line bg-fluid-ice/75 p-3.5 dark:border-fluid-border-dark dark:bg-fluid-elevated-dark/85">
-                    <p class="font-display text-sm font-bold text-fluid-navy dark:text-white">
-                      {unit.title}
+            ) : (
+              <ul class="mt-5 divide-y divide-fluid-line border-t border-fluid-line">
+                {units.map(unit => (
+                  <li class="py-3.5 last:pb-0">
+                    <h4 class="font-bold text-fluid-navy">{unit.title}</h4>
+                    <p class="mt-0.5 leading-snug text-fluid-muted">
+                      {unit.description}
                     </p>
-                    {unit.description && (
-                      <p class="mt-1 text-xs leading-relaxed text-fluid-muted dark:text-slate-300">
-                        {unit.description}
-                      </p>
-                    )}
                   </li>
                 ))}
               </ul>
             )}
-          </div>
-        ))
-      }
+          </article>
+        );
+      })}
     </div>
   </section>
 
-  {/* Red logística federal unificada con el mapa vectorial interactivo */}
-  <div class="pb-8 lg:pb-12">
+  <div class="pb-6 lg:pb-9">
     <ArgentinaCoverageSection
-      eyebrow="Infraestructura operativa"
       title={logistics.title}
-      body={logistics.description}
-      ctaLabel="Contactar equipo comercial"
+      body={copy.coverage.body}
+      ctaLabel={copy.coverage.cta}
       ctaHref={localePath(locale, routes.contact)}
     />
   </div>
 </MainLayout>
-
-<script>
-  import { gsap } from 'gsap';
-
-  const root = document.querySelector<HTMLElement>('[data-timeline-tabs]');
-  if (root) {
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[data-timeline-tab]')];
-    const panels = [...root.querySelectorAll<HTMLElement>('[data-timeline-panel]')];
-    const counter = root.querySelector<HTMLElement>('[data-timeline-counter]');
-
-    const ACTIVE_CLS = [
-      'border-fluid-navy',
-      'bg-fluid-navy',
-      'text-white',
-      'dark:border-fluid-cyan-soft',
-      'dark:bg-fluid-cyan-soft',
-      'dark:text-fluid-navy-deep',
-    ];
-    const IDLE_CLS = [
-      'border-fluid-line',
-      'bg-white',
-      'text-fluid-navy',
-      'hover:border-fluid-accent',
-      'dark:border-fluid-border-dark',
-      'dark:bg-fluid-surface-dark',
-      'dark:text-slate-200',
-      'dark:hover:border-fluid-cyan',
-    ];
-
-    const activate = (year: string, focusTab = false) => {
-      let activeIdx = 0;
-      tabs.forEach((tab, idx) => {
-        const isTarget = tab.dataset.year === year;
-        if (isTarget) activeIdx = idx;
-        tab.setAttribute('aria-selected', isTarget ? 'true' : 'false');
-        tab.tabIndex = isTarget ? 0 : -1;
-        if (isTarget) {
-          tab.classList.remove(...IDLE_CLS);
-          tab.classList.add(...ACTIVE_CLS);
-          if (focusTab) tab.focus();
-        } else {
-          tab.classList.remove(...ACTIVE_CLS);
-          tab.classList.add(...IDLE_CLS);
-        }
-      });
-
-      if (counter) {
-        counter.textContent = `ETAPA 0${activeIdx + 1} / 0${tabs.length}`;
-      }
-
-      panels.forEach((panel) => {
-        const active = panel.dataset.year === year;
-        panel.classList.toggle('hidden', !active);
-        panel.classList.toggle('block', active);
-        panel.hidden = !active;
-
-        if (active && !reduceMotion) {
-          gsap.fromTo(
-            panel,
-            { autoAlpha: 0.3, y: 4 },
-            {
-              autoAlpha: 1,
-              y: 0,
-              duration: 0.2,
-              ease: 'power2.out',
-              overwrite: 'auto',
-              clearProps: 'transform',
-            }
-          );
-        }
-      });
-    };
-
-    tabs.forEach((tab, idx) => {
-      tab.tabIndex = idx === 0 ? 0 : -1;
-      tab.addEventListener('click', () => activate(tab.dataset.year || ''));
-      tab.addEventListener('keydown', (e) => {
-        if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
-          e.preventDefault();
-          const delta = e.key === 'ArrowRight' ? 1 : -1;
-          const next = tabs[(idx + delta + tabs.length) % tabs.length];
-          if (next?.dataset.year) activate(next.dataset.year, true);
-        }
-      });
-    });
-  }
-</script>

@@ -1,0 +1,33 @@
+---
+/** Ruta de navegación para encabezados azules. El último ítem es la página actual. */
+interface Props {
+  items: { label: string; href?: string }[];
+  class?: string;
+}
+
+const { items, class: className } = Astro.props;
+---
+
+<nav aria-label="Ruta de navegación" class={className}>
+  <ol class="flex flex-wrap items-center gap-x-2 text-sm text-white/80">
+    {items.map((item, index) => (
+      <li class="flex items-center gap-x-2">
+        {index > 0 && (
+          <span aria-hidden="true" class="text-white/50">
+            /
+          </span>
+        )}
+        {item.href ? (
+          <a
+            href={item.href}
+            class="inline-flex min-h-8 items-center rounded-sm ring-fluid-cyan outline-hidden hover:text-white hover:underline focus-visible:ring-2"
+          >
+            {item.label}
+          </a>
+        ) : (
+          <span aria-current="page">{item.label}</span>
+        )}
+      </li>
+    ))}
+  </ol>
+</nav>

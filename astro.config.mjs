@@ -1,7 +1,6 @@
 import { defineConfig } from 'astro/config';
 import tailwindcss from '@tailwindcss/vite';
 import sitemap from '@astrojs/sitemap';
-import mdx from '@astrojs/mdx';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -14,7 +13,7 @@ export default defineConfig({
     domains: ['images.unsplash.com'],
   },
   prefetch: true,
-  integrations: [sitemap(), mdx()],
+  integrations: [sitemap()],
   experimental: {
     clientPrerender: true,
   },

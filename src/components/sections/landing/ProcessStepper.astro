@@ -1,0 +1,209 @@
+---
+import Icon from '@components/ui/icons/Icon.astro';
+import type { IconName } from '@components/ui/icons/icons';
+
+interface Step {
+  icon: IconName;
+  label: string;
+  title: string;
+  body: string;
+}
+
+interface Props {
+  title: string;
+  subTitle: string;
+  steps: readonly Step[];
+  pauseLabel: string;
+  playLabel: string;
+}
+
+const { title, subTitle, steps, pauseLabel, playLabel } = Astro.props;
+// La línea va del centro del primer paso al centro del último.
+const inset = `${50 / steps.length}%`;
+---
+
+<section class="w-full band-gap" data-stepper>
+  <div class="mb-9 max-w-3xl">
+    <h2 class="section-title">{title}</h2>
+    <p class="text-fluid-muted mt-3 text-lg">{subTitle}</p>
+  </div>
+
+  <div class="relative">
+    <div
+      class="bg-fluid-line absolute top-[1.3125rem] h-[3px] overflow-hidden rounded-full"
+      style={`left:${inset};right:${inset}`}
+      aria-hidden="true"
+    >
+      <span
+        class="bg-fluid-accent block h-full w-full origin-left scale-x-0 transition-transform duration-600 ease-(--ease-in-out) motion-reduce:transition-none"
+        data-stepper-flow
+      ></span>
+    </div>
+
+    <ol
+      class="relative grid"
+      style={`grid-template-columns:repeat(${steps.length},minmax(0,1fr))`}
+    >
+      {steps.map((step, index) => (
+        <li class="flex justify-center">
+          <button
+            type="button"
+            class="group text-fluid-muted aria-[current=step]:text-fluid-navy focus-visible:ring-fluid-accent flex flex-col items-center gap-2.5 rounded-xl px-1 text-xs font-semibold outline-hidden focus-visible:ring-2 sm:text-base"
+            data-stepper-step
+            data-done={index === 0 ? '' : undefined}
+            aria-current={index === 0 ? 'step' : undefined}
+            aria-controls={`process-panel-${index}`}
+          >
+            <span class="border-fluid-line group-hover:border-fluid-accent group-data-done:border-fluid-navy group-data-done:bg-fluid-navy group-aria-[current=step]:ring-fluid-steel inline-flex h-11 w-11 items-center justify-center rounded-full border bg-white transition-[background-color,border-color,color,scale,box-shadow] duration-300 ease-(--ease-out) group-aria-[current=step]:scale-110 group-aria-[current=step]:ring-6 group-data-done:text-white motion-reduce:transition-none">
+              <Icon name={step.icon} class="h-5 w-5" />
+            </span>
+            {step.label}
+          </button>
+        </li>
+      ))}
+    </ol>
+  </div>
+
+  <div class="border-fluid-line mt-6 rounded-2xl border bg-white p-4.5 sm:p-8">
+    {/* Todos los paneles ocupan la misma celda: la altura no salta. */}
+    <div class="grid">
+      {steps.map((step, index) => (
+        <div
+          id={`process-panel-${index}`}
+          class="col-start-1 row-start-1 transition-[opacity,translate,visibility] duration-300 ease-(--ease-out) data-hidden:invisible data-hidden:translate-y-2 data-hidden:opacity-0 motion-reduce:transition-none"
+          data-stepper-panel
+          data-hidden={index === 0 ? undefined : ''}
+        >
+          <h3 class="family-title">{step.title}</h3>
+          <p class="text-fluid-muted mt-2 max-w-2xl text-base leading-relaxed sm:text-lg">
+            {step.body}
+          </p>
+        </div>
+      ))}
+    </div>
+    <div class="mt-5 flex items-center gap-4">
+      <div
+        class="bg-fluid-steel h-[3px] flex-1 overflow-hidden rounded-full"
+        aria-hidden="true"
+      >
+        <span
+          class="bg-fluid-terracotta block h-full w-full origin-left scale-x-0"
+          data-stepper-timer
+        ></span>
+      </div>
+      <button
+        type="button"
+        class="text-fluid-muted hover:text-fluid-navy text-sm font-semibold motion-reduce:hidden"
+        data-stepper-toggle
+        data-pause={pauseLabel}
+        data-play={playLabel}
+      >
+        {pauseLabel}
+      </button>
+    </div>
+  </div>
+</section>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-stepper]');
+
+  if (root) {
+    const buttons = [
+      ...root.querySelectorAll<HTMLButtonElement>('[data-stepper-step]'),
+    ];
+    const panels = [
+      ...root.querySelectorAll<HTMLElement>('[data-stepper-panel]'),
+    ];
+    const flow = root.querySelector<HTMLElement>('[data-stepper-flow]');
+    const bar = root.querySelector<HTMLElement>('[data-stepper-timer]');
+    const toggle = root.querySelector<HTMLButtonElement>(
+      '[data-stepper-toggle]'
+    );
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    let current = 0;
+    let playing = !reduced.matches;
+    let visible = false;
+    let hovered = false;
+    let timer: Animation | undefined;
+
+    const show = (index: number) => {
+      current = index;
+      buttons.forEach((button, i) => {
+        button.toggleAttribute('data-done', i <= index);
+        if (i === index) button.setAttribute('aria-current', 'step');
+        else button.removeAttribute('aria-current');
+      });
+      panels.forEach((panel, i) =>
+        panel.toggleAttribute('data-hidden', i !== index)
+      );
+      if (flow) flow.style.scale = `${index / (buttons.length - 1)} 1`;
+    };
+
+    // El avance solo corre si la sección se ve y nadie la está leyendo.
+    const sync = () => {
+      const run = playing && visible && !hovered;
+      if (toggle) {
+        toggle.textContent =
+          (playing ? toggle.dataset.pause : toggle.dataset.play) ?? '';
+      }
+      if (!run) {
+        timer?.pause();
+        return;
+      }
+      if (timer) {
+        timer.play();
+        return;
+      }
+      timer = bar?.animate([{ scale: '0 1' }, { scale: '1 1' }], {
+        duration: 3600,
+      });
+      if (timer) {
+        timer.onfinish = () => {
+          timer = undefined;
+          show((current + 1) % buttons.length);
+          sync();
+        };
+      }
+    };
+
+    const stop = () => {
+      playing = false;
+      timer?.cancel();
+      timer = undefined;
+    };
+
+    // `scale-x-0` de Tailwind usa la propiedad `scale`; se pisa desde acá.
+    show(0);
+
+    buttons.forEach((button, index) =>
+      button.addEventListener('click', () => {
+        stop();
+        show(index);
+        sync();
+      })
+    );
+    toggle?.addEventListener('click', () => {
+      if (playing) stop();
+      else playing = true;
+      sync();
+    });
+    root.addEventListener('pointerenter', event => {
+      if (event.pointerType !== 'mouse') return;
+      hovered = true;
+      sync();
+    });
+    root.addEventListener('pointerleave', () => {
+      hovered = false;
+      sync();
+    });
+
+    new IntersectionObserver(
+      ([entry]) => {
+        visible = Boolean(entry?.isIntersecting);
+        sync();
+      },
+      { threshold: 0.5 }
+    ).observe(root);
+  }
+</script>

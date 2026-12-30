@@ -1,16 +1,16 @@
-import { normalizeSearchText } from "../../lib/utils";
+import { normalizeSearchText } from '../../lib/utils';
 import {
   categoryPath,
   productPath,
   routes,
   subcategoryPath,
-} from "../../lib/routes";
-import type { Category, Product, Subcategory } from "./types";
-import { valvulas } from "./valvulas";
-import { actuadores } from "./actuadores";
-import { piping } from "./piping";
-import { instrumentacion } from "./instrumentacion";
-import { areasClasificadas } from "./areas-clasificadas";
+} from '../../lib/routes';
+import type { Category, Product, Subcategory } from './types';
+import { valvulas } from './valvulas';
+import { actuadores } from './actuadores';
+import { piping } from './piping';
+import { instrumentacion } from './instrumentacion';
+import { areasClasificadas } from './areas-clasificadas';
 
 export type {
   Category,
@@ -18,7 +18,7 @@ export type {
   Product,
   ProductSpec,
   ProductDoc,
-} from "./types";
+} from './types';
 
 /** Las 5 categorías principales del catálogo industrial de FLUID. */
 export const categories: Category[] = [
@@ -29,7 +29,7 @@ export const categories: Category[] = [
   areasClasificadas,
 ];
 
-export const NAVIGABLE_CATEGORY_IDS = new Set(categories.map((c) => c.id));
+export const NAVIGABLE_CATEGORY_IDS = new Set(categories.map(c => c.id));
 
 export function isCategoryNavigable(categoryId: string): boolean {
   return NAVIGABLE_CATEGORY_IDS.has(categoryId);
@@ -37,29 +37,27 @@ export function isCategoryNavigable(categoryId: string): boolean {
 
 export function getCategoryBySlug(slug: string): Category | undefined {
   if (!slug) return undefined;
-  return categories.find((cat) => cat.slug.trim() === slug.trim());
+  return categories.find(cat => cat.slug.trim() === slug.trim());
 }
 
 export function getAllProducts(): Product[] {
-  return categories.flatMap((c) =>
-    c.subcategories.flatMap((s) => s.products),
-  );
+  return categories.flatMap(c => c.subcategories.flatMap(s => s.products));
 }
 
 export function getProductById(id: string): Product | undefined {
-  return getAllProducts().find((p) => p.id === id);
+  return getAllProducts().find(p => p.id === id);
 }
 
 export function getProductBySlugs(
   categorySlug: string,
   subcategorySlug: string,
-  productSlug: string,
+  productSlug: string
 ): Product | undefined {
   const category = getCategoryBySlug(categorySlug);
   const subcategory = category?.subcategories.find(
-    (s) => s.slug === subcategorySlug,
+    s => s.slug === subcategorySlug
   );
-  return subcategory?.products.find((p) => p.slug === productSlug);
+  return subcategory?.products.find(p => p.slug === productSlug);
 }
 
 export function getCategoryHref(category: Category): string {
@@ -68,57 +66,44 @@ export function getCategoryHref(category: Category): string {
 
 export function getSubcategoryHref(
   category: Category,
-  subcategory: Subcategory,
+  subcategory: Subcategory
 ): string {
   return subcategoryPath(category.slug, subcategory.slug);
 }
 
 /** Public product URL: /productos/<categoria>/<subcategoria>/<producto>. */
 export function getProductHref(product: Product): string {
-  const category = categories.find((c) => c.id === product.categoryId);
+  const category = categories.find(c => c.id === product.categoryId);
   const subcategory = category?.subcategories.find(
-    (s) => s.id === product.subcategoryId,
+    s => s.id === product.subcategoryId
   );
   if (!category || !subcategory) return routes.products;
   return productPath(category.slug, subcategory.slug, product.slug);
 }
 
 export function getSubcategoryName(product: Product): string {
-  const category = categories.find((c) => c.id === product.categoryId);
+  const category = categories.find(c => c.id === product.categoryId);
   const subcategory = category?.subcategories.find(
-    (s) => s.id === product.subcategoryId,
+    s => s.id === product.subcategoryId
   );
-  return subcategory?.name ?? "";
-}
-
-/** Cover image for a family card (common photo or first product). */
-export function getSubcategoryCover(subcategory: Subcategory): string {
-  const covers: Record<string, string> = {
-    mariposa: "/common/valvula-mariposa.jpg",
-    esfericas: "/common/valvula-esferica.jpg",
-    retencion: "/common/valvula-de-retencion.jpg",
-    "guillotina-y-compuertas": "/common/valvula-guillotina.jpg",
-    esclusas: "/common/valvula-esclusa.jpg",
-    aire: "/common/valvula-de-aire.webp",
-  };
-  return covers[subcategory.slug] ?? subcategory.products[0]?.image ?? "";
+  return subcategory?.name ?? '';
 }
 
 export function searchProducts(query: string): Product[] {
   const q = normalizeSearchText(query.trim());
   if (!q) return [];
-  return getAllProducts().filter((p) => {
+  return getAllProducts().filter(p => {
     const haystack = normalizeSearchText(
       [
         p.name,
-        p.description ?? "",
-        p.longDescription ?? "",
-        p.brand ?? "",
+        p.description ?? '',
+        p.longDescription ?? '',
+        p.brand ?? '',
         ...(p.variants ?? []),
         ...(p.highlights ?? []),
         ...(p.features ?? []),
-        ...(p.specs?.map((s) => `${s.label} ${s.value}`) ?? []),
-      ].join(" "),
+        ...(p.specs?.map(s => `${s.label} ${s.value}`) ?? []),
+      ].join(' ')
     );
     return haystack.includes(q);
   });

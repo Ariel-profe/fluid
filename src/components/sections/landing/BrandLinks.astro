@@ -1,0 +1,58 @@
+---
+/** Marcas con acceso directo a su línea del catálogo. */
+import { routes } from '@utils/routes';
+
+interface Props {
+  label: string;
+}
+
+const { label } = Astro.props;
+
+const representedBrands = [
+  {
+    type: 'logo' as const,
+    name: 'Bray Controls',
+    src: '/brands/bray.png',
+    href: `${routes.products}/valvulas`,
+  },
+  {
+    type: 'logo' as const,
+    name: 'Weisz Instrumentación',
+    src: '/brands/weisz.png',
+    href: `${routes.products}/caudal-presion-temperatura`,
+  },
+  {
+    type: 'text' as const,
+    name: 'Valvtronic',
+    href: `${routes.products}/actuadores-y-accesorios`,
+  },
+  {
+    type: 'text' as const,
+    name: 'Warom',
+    href: `${routes.products}/areas-clasificadas`,
+  },
+];
+---
+
+<div class="mt-8 flex flex-wrap items-center gap-x-7 gap-y-3 sm:gap-x-10">
+  <p class="w-full text-[0.95rem] text-fluid-muted sm:w-auto">{label}</p>
+  {representedBrands.map(brand => (
+    <a
+      href={brand.href}
+      data-astro-prefetch
+      class="inline-flex min-h-10 items-center rounded-md text-lg font-bold tracking-tight text-fluid-navy ring-fluid-accent outline-hidden transition-opacity duration-150 hover:opacity-70 focus-visible:ring-2"
+      title={`Explorar línea ${brand.name}`}
+    >
+      {brand.type === 'logo' ? (
+        <img
+          src={brand.src}
+          alt={brand.name}
+          class="h-5.5 w-auto object-contain mix-blend-multiply"
+          loading="lazy"
+        />
+      ) : (
+        brand.name
+      )}
+    </a>
+  ))}
+</div>

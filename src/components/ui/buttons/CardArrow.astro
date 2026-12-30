@@ -47,7 +47,8 @@ const iconSizes = {
   .card-arrow {
     color: var(--color-fluid-navy);
     background: color-mix(in oklab, var(--color-fluid-steel) 80%, white);
-    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--color-fluid-navy) 10%, transparent);
+    box-shadow: inset 0 0 0 1px
+      color-mix(in oklab, var(--color-fluid-navy) 10%, transparent);
     transition:
       transform 300ms ease,
       background-color 300ms ease,
@@ -74,19 +75,6 @@ const iconSizes = {
 
   :global(.group:active) .card-arrow {
     transform: scale(0.97);
-  }
-
-  :global(.dark) .card-arrow {
-    color: var(--color-fluid-cyan-soft);
-    background: color-mix(in oklab, var(--color-fluid-cyan) 12%, transparent);
-    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--color-fluid-cyan) 22%, transparent);
-  }
-
-  :global(.dark .group:hover) .card-arrow,
-  :global(.dark .group:focus-visible) .card-arrow {
-    color: var(--color-fluid-navy);
-    background: var(--color-fluid-cyan);
-    box-shadow: inset 0 0 0 1px transparent;
   }
 
   @media (prefers-reduced-motion: reduce) {

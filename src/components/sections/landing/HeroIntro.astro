@@ -1,0 +1,250 @@
+---
+/**
+ * Entrada de la portada (manual, pág. 2): el logo y la firma aparecen sobre el
+ * agua y viajan a su lugar en el navbar y en la portada. Se ve una vez por
+ * sesión, se acelera con cualquier gesto y no corre con movimiento reducido.
+ */
+import BrandLogo from '@components/BrandLogo.astro';
+import BrandTagline from '@components/BrandTagline.astro';
+---
+
+<div class="intro" data-hero-intro aria-hidden="true">
+  <div class="intro-water" data-intro-water>
+    <picture>
+      <source
+        media="(max-width: 767px)"
+        srcset="/brand/entrada-agua-movil.webp"
+      />
+      <img src="/brand/entrada-agua.webp" alt="" />
+    </picture>
+  </div>
+  <div class="intro-stage">
+    <div class="intro-piece intro-logo" data-intro-logo>
+      <BrandLogo class="block h-auto w-full" />
+    </div>
+    <div class="intro-piece" data-intro-signature>
+      <BrandTagline tone="light" class="intro-signature" />
+    </div>
+  </div>
+</div>
+
+<script is:inline>
+  // Antes del primer pintado, para que la portada no parpadee.
+  (() => {
+    const root = document.documentElement;
+    try {
+      if (
+        sessionStorage.getItem('fluid-intro') ||
+        location.hash ||
+        matchMedia('(prefers-reduced-motion: reduce)').matches
+      )
+        return;
+      sessionStorage.setItem('fluid-intro', '1');
+    } catch {
+      return;
+    }
+    root.dataset.intro = 'on';
+    // Si algo falla, la página nunca queda tapada.
+    setTimeout(() => delete root.dataset.intro, 6000);
+  })();
+</script>
+
+<style is:global>
+  .intro {
+    display: none;
+  }
+
+  html[data-intro] {
+    overflow: hidden;
+  }
+
+  html[data-intro] .intro {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: block;
+    color: #fff;
+  }
+
+  .intro-water {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    background-color: #04213f;
+  }
+
+  .intro-water img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .intro-stage {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2.25rem;
+  }
+
+  /* Ocultas hasta que GSAP las muestre */
+  .intro-piece {
+    visibility: hidden;
+    transform-origin: 0 0;
+  }
+
+  .intro-logo {
+    width: 13.5rem;
+  }
+
+  .intro .brand-logo {
+    color: #fff;
+  }
+
+  .intro-signature {
+    font-size: 1.75rem;
+  }
+
+  @media (width >= 48rem) {
+    .intro-stage {
+      flex-direction: row;
+      justify-content: space-between;
+      padding-inline: 14vw;
+    }
+
+    .intro-logo {
+      width: clamp(18rem, 27vw, 32rem);
+    }
+
+    .intro-signature {
+      font-size: clamp(2.25rem, 3.5vw, 4.25rem);
+    }
+  }
+
+  [data-navbar] {
+    transition: opacity 500ms ease;
+  }
+
+  html[data-intro='on'] [data-navbar] {
+    opacity: 0;
+  }
+
+  html[data-intro] [data-navbar] .brand-logo,
+  html[data-intro] .hero-signature {
+    visibility: hidden;
+  }
+
+  html[data-intro='on'] .hero-enter,
+  html[data-intro='on'] .hero-water {
+    animation-play-state: paused;
+  }
+</style>
+
+<script>
+  import { gsap } from 'gsap';
+
+  type FluidWindow = Window & {
+    __fluidLenis?: { stop(): void; start(): void } | null;
+  };
+
+  const root = document.documentElement;
+  const intro = document.querySelector<HTMLElement>('[data-hero-intro]');
+
+  const play = () => {
+    const get = (selector: string) =>
+      document.querySelector<HTMLElement>(selector);
+    const water = get('[data-intro-water]');
+    const logo = get('[data-intro-logo]');
+    const signature = get('[data-intro-signature]');
+    const logoTarget = get('[data-navbar] .brand-logo');
+    const signatureTarget = get('.hero-signature');
+    const lenis = (window as FluidWindow).__fluidLenis;
+
+    let timeline: gsap.core.Timeline | undefined;
+    const faster = () => timeline?.timeScale(4);
+    const gestures = ['pointerdown', 'keydown', 'wheel', 'touchmove'] as const;
+
+    const finish = () => {
+      timeline?.kill();
+      delete root.dataset.intro;
+      intro?.remove();
+      lenis?.start();
+      gestures.forEach(name => window.removeEventListener(name, faster));
+      window.removeEventListener('resize', finish);
+    };
+
+    if (
+      !water ||
+      !logo ||
+      !signature ||
+      !logoTarget ||
+      !signatureTarget ||
+      window.scrollY > 10
+    ) {
+      finish();
+      return;
+    }
+
+    lenis?.stop();
+    signatureTarget.style.animation = 'none';
+    gestures.forEach(name =>
+      window.addEventListener(name, faster, { passive: true })
+    );
+    window.addEventListener('resize', finish);
+
+    const travel = (piece: HTMLElement, target: HTMLElement) => {
+      const from = piece.getBoundingClientRect();
+      const to = target.getBoundingClientRect();
+      return {
+        x: to.left - from.left,
+        y: to.top - from.top,
+        scale: to.width / from.width,
+        duration: 1.05,
+        ease: 'power3.inOut',
+      };
+    };
+    const hidden = 'inset(-5% 100% -5% 0%)';
+    const shown = 'inset(-5% -5% -5% 0%)';
+
+    timeline = gsap
+      .timeline({ onComplete: finish })
+      .fromTo(
+        water.querySelector('img'),
+        { scale: 1.1 },
+        { scale: 1, duration: 2.6, ease: 'power2.out' },
+        0
+      )
+      .fromTo(
+        logo,
+        { autoAlpha: 1, clipPath: hidden },
+        { clipPath: shown, duration: 0.85, ease: 'power3.inOut' },
+        0.1
+      )
+      .fromTo(
+        signature,
+        { autoAlpha: 1, clipPath: hidden },
+        { clipPath: shown, duration: 0.8, ease: 'power3.inOut' },
+        0.4
+      )
+      .to(logo, travel(logo, logoTarget), 1.75)
+      .to(signature, travel(signature, signatureTarget), 1.82)
+      .to(
+        logo.querySelectorAll('path'),
+        { fill: '#fff', duration: 0.5, ease: 'none' },
+        2.1
+      )
+      .to(water, { autoAlpha: 0, duration: 0.75, ease: 'power2.inOut' }, 1.95)
+      .call(() => (root.dataset.intro = 'out'), undefined, 2.3)
+      .to({}, { duration: 0.05 }, 2.87);
+  };
+
+  if (intro && root.dataset.intro) {
+    const fonts = document.fonts.ready;
+    const limit = new Promise(resolve => setTimeout(resolve, 900));
+    Promise.race([fonts, limit]).then(() => requestAnimationFrame(play));
+  } else {
+    intro?.remove();
+  }
+</script>

@@ -1,9 +1,9 @@
 ---
 import MainLayout from '@/layouts/MainLayout.astro';
+import PageHero from '@components/sections/PageHero.astro';
 import PrimaryCTA from '@components/ui/buttons/PrimaryCTA.astro';
 import SecondaryCTA from '@components/ui/buttons/SecondaryCTA.astro';
-import ArgentinaCoverageSection from '@components/sections/landing/ArgentinaCoverageSection.astro';
-import ImageCarousel from '@components/sections/landing/ImageCarousel.astro';
+import ProcessStepper from '@components/sections/landing/ProcessStepper.astro';
 import { services } from '../../data/company';
 import { getCopy } from '@/copy';
 import { localePath, type MarketingLocale } from '@utils/locale';
@@ -16,151 +16,90 @@ interface Props {
 const { locale } = Astro.props;
 const copy = getCopy(locale).services;
 
-const serviceMeta = [
-  { img: '/action-group/5.jpg', code: 'INGENIERÍA EN CAMPO' },
-  { img: '/common/4.jpg', code: 'GESTIÓN DE COMPRAS' },
-  { img: '/action-group/3.jpg', code: 'DISPONIBILIDAD INMEDIATA' },
-  { img: '/action-group/7.jpg', code: 'ALCANCE FEDERAL' },
-  { img: '/common/2.jpg', code: 'ENSAMBLES & URGENCIAS' },
-];
-
-const slides = [
-  { src: '/action-group/1.jpg', alt: 'Servicio comercial Fluid', caption: 'Asesoramiento técnico-comercial en planta' },
-  { src: '/action-group/4.jpg', alt: 'Stock industrial', caption: 'Stock estratégico y despacho coordinado' },
-  { src: '/action-group/6.jpg', alt: 'Cobertura nacional', caption: 'Cobertura comercial y técnica federal' },
-  { src: '/action-group/8.jpg', alt: 'Proyectos especiales', caption: 'Proyectos integrales y soluciones especiales' },
-];
+const photos: Record<string, { src: string; position?: string }> = {
+  asesoramiento: { src: '/action-group/5.jpg' },
+  abastecimiento: { src: '/common/4.jpg', position: '50% 67%' },
+  stock: { src: '/action-group/7.jpg' },
+  cobertura: { src: '/action-group/8.jpg' },
+  proyectos: { src: '/common/2.jpg' },
+};
 ---
 
-<MainLayout title={copy.title} description={copy.metaDescription} ogTitle={copy.ogTitle}>
-  <section class="w-full pt-8 pb-10 lg:pt-10 lg:pb-14">
-    <div
-      class="relative grid items-center gap-7 overflow-hidden rounded-2xl border border-fluid-line bg-white p-6 shadow-[0_18px_46px_-32px_rgba(0,61,96,0.18)] sm:p-10 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)] dark:border-fluid-border-dark dark:bg-fluid-surface-dark"
-    >
-      <div class="fluid-topband absolute inset-x-0 top-0" aria-hidden="true"></div>
-      <div>
-        <p class="font-mono text-xs font-semibold tracking-[0.14em] text-fluid-accent uppercase dark:text-fluid-cyan-soft">
-          Servicios industriales
-        </p>
-        <h1 class="mt-2.5 max-w-3xl text-3xl font-bold tracking-tight text-fluid-navy sm:text-5xl dark:text-white">
-          {copy.intro.title}
-        </h1>
-        <p class="mt-4 max-w-2xl text-base leading-relaxed text-fluid-muted sm:text-lg dark:text-slate-300">
-          {copy.intro.subTitle}
-        </p>
-        <div class="mt-7 flex flex-wrap items-center gap-3">
-          <PrimaryCTA
-            title={copy.intro.cta}
-            url={localePath(locale, routes.contact)}
-            variant="navy"
-            icon="chatBubble"
-            noArrow
-          />
-          <SecondaryCTA
-            title="Explorar catálogo"
-            url={localePath(locale, routes.products)}
-            tone="adaptive"
-          />
-        </div>
-      </div>
-      <div class="overflow-hidden rounded-xl border border-fluid-line bg-fluid-ice dark:border-fluid-border-dark dark:bg-fluid-navy-deep">
-        <img
-          src="/hero1.webp"
-          alt="Servicios e ingeniería Fluid"
-          width="1400"
-          height="875"
-          class="aspect-[16/10] h-full w-full object-cover"
-          loading="eager"
-        />
-      </div>
+<MainLayout
+  title={copy.title}
+  description={copy.metaDescription}
+  ogTitle={copy.ogTitle}
+>
+  <PageHero
+    slot="hero"
+    title={copy.intro.title}
+    description={copy.intro.subTitle}
+  >
+    <div class="mt-7 flex w-full flex-col gap-3 sm:flex-row">
+      <PrimaryCTA
+        title={copy.intro.cta}
+        url={localePath(locale, routes.contact)}
+        variant="light"
+        size="lg"
+        noArrow
+      />
+      <SecondaryCTA
+        title={copy.intro.catalog}
+        url={localePath(locale, routes.products)}
+        tone="glass"
+        size="lg"
+      />
     </div>
-  </section>
+  </PageHero>
 
-  {/* Tarjetas de servicios con índice técnico 01-05 en grilla arquitectónica balanceada de 12 columnas */}
-  <section class="grid w-full gap-4 pb-10 md:grid-cols-6 lg:grid-cols-6" aria-label="Capacidades de servicio">
-    {
-      services.map((service, index) => {
-        const meta = serviceMeta[index] ?? { img: '/common/1.jpg', code: 'OPERACIÓN FLUID' };
-        const spanClass =
-          index < 2
-            ? 'md:col-span-3 lg:col-span-3'
-            : index === 4
-              ? 'md:col-span-6 lg:col-span-2'
-              : 'md:col-span-3 lg:col-span-2';
-        return (
-          <article
-            class:list={[
-              'group flex flex-col overflow-hidden rounded-2xl border border-fluid-line bg-white transition-[border-color,box-shadow,transform] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] hover:-translate-y-0.5 hover:border-fluid-accent hover:shadow-[0_14px_34px_-22px_rgba(0,61,96,0.28)] dark:border-fluid-border-dark dark:bg-fluid-surface-dark dark:hover:border-fluid-cyan',
-              spanClass,
-            ]}
-          >
-            <div class="relative aspect-[16/10] overflow-hidden border-b border-fluid-line bg-fluid-ice dark:border-fluid-border-dark dark:bg-fluid-navy-deep">
-              <img
-                src={meta.img}
-                alt={service.title}
-                class="h-full w-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:scale-[1.03]"
-                loading="lazy"
-                decoding="async"
-                width="1600"
-                height="1000"
-              />
-            </div>
-
-            <div class="flex flex-1 flex-col p-5 sm:p-6">
-              <div class="flex items-center justify-between gap-2">
-                <span class="font-mono text-[0.68rem] font-semibold tracking-wider text-fluid-accent uppercase dark:text-fluid-cyan-soft">
-                  {meta.code}
-                </span>
-                <span class="rounded bg-fluid-ice px-2 py-0.5 font-mono text-xs font-semibold text-fluid-navy tabular-nums dark:bg-fluid-elevated-dark dark:text-fluid-cyan-soft">
-                  0{index + 1}
-                </span>
-              </div>
-
-              <h2 class="mt-3 text-xl font-bold text-fluid-navy dark:text-white">
-                {service.title}
-              </h2>
-              <p class="mt-2.5 text-sm leading-relaxed text-fluid-muted dark:text-slate-300">
-                {service.description}
-              </p>
-            </div>
-          </article>
-        );
-      })
-    }
-  </section>
-
-  <ImageCarousel
-    eyebrow="Operación en campo"
-    title="Cómo trabajamos"
-    subTitle="Del relevamiento técnico a la entrega en planta, con cobertura nacional."
-    slides={slides}
-  />
-
-  <ArgentinaCoverageSection
-    eyebrow="Cobertura"
-    title={copy.stats.title}
-    body={copy.stats.subTitle}
-    ctaLabel="Contactar equipo comercial"
-    ctaHref={localePath(locale, routes.contact)}
-  />
-
-  <section class="w-full py-8 lg:pb-20">
-    <div class="grid gap-4 sm:grid-cols-3">
-      {
-        copy.stats.stats.map((item, idx) => (
-          <div class="relative overflow-hidden rounded-2xl border border-fluid-line bg-white p-5 sm:p-6 dark:border-fluid-border-dark dark:bg-fluid-surface-dark">
-            <span class="font-mono text-[0.68rem] font-semibold tracking-wider text-fluid-accent uppercase tabular-nums dark:text-fluid-cyan-soft">
-              NODO 0{idx + 1}
-            </span>
-            <p class="mt-2 font-display text-2xl font-bold text-fluid-navy sm:text-3xl dark:text-white">
-              {item.stat}
-            </p>
-            <p class="mt-1.5 text-sm text-fluid-muted dark:text-slate-300">
-              {item.description}
+  <section
+    class="grid w-full gap-3 pt-11 sm:grid-cols-6 sm:gap-4 lg:pt-18"
+    aria-label={copy.title}
+  >
+    {services.map((service, index) => {
+      const photo = photos[service.id];
+      return (
+        <article
+          class:list={[
+            'overflow-hidden rounded-2xl border border-fluid-line bg-white',
+            index === 4 ? 'sm:col-span-6' : 'sm:col-span-3',
+            index > 1 && 'lg:col-span-2',
+          ]}
+        >
+          {photo && (
+            <img
+              src={photo.src}
+              alt=""
+              width="1600"
+              height="1000"
+              class:list={[
+                'aspect-[16/10] w-full object-cover',
+                index < 2 && 'lg:aspect-video',
+                index === 4 && 'sm:aspect-[16/7] lg:aspect-[16/10]',
+              ]}
+              style={photo.position && `object-position: ${photo.position}`}
+              loading="lazy"
+              decoding="async"
+            />
+          )}
+          <div class="p-4.5 sm:px-6 sm:pt-5.5 sm:pb-6.5">
+            <h2 class="text-[1.4rem] leading-tight font-bold tracking-tight text-pretty text-fluid-navy">
+              {service.title}
+            </h2>
+            <p class="mt-2 leading-relaxed text-pretty text-fluid-muted">
+              {service.description}
             </p>
           </div>
-        ))
-      }
-    </div>
+        </article>
+      );
+    })}
   </section>
+
+  <ProcessStepper
+    title={copy.processTitle}
+    subTitle={copy.processSubTitle}
+    steps={copy.process}
+    pauseLabel={copy.pause}
+    playLabel={copy.play}
+  />
 </MainLayout>

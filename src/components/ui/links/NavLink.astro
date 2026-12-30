@@ -24,10 +24,10 @@ const isActive =
   data-nav-link
   aria-current={isActive ? 'page' : undefined}
   class:list={[
-    'nav-link relative inline-flex min-h-10 items-center justify-center rounded-lg px-2.5 py-2 text-[0.9rem] xl:px-3.5 xl:text-[0.92rem] whitespace-nowrap outline-hidden transition-[color,background-color] duration-200 focus-visible:ring-2 focus-visible:ring-fluid-accent dark:focus-visible:ring-fluid-cyan-soft',
+    'nav-link relative inline-flex min-h-10 items-center justify-center rounded-full px-2.5 py-2 text-[0.9rem] xl:px-3.5 xl:text-[0.92rem] whitespace-nowrap outline-hidden transition-colors duration-200 focus-visible:ring-2 focus-visible:ring-fluid-accent',
     isActive
-      ? 'bg-fluid-ice/90 font-semibold text-fluid-navy dark:bg-fluid-elevated-dark/80 dark:text-white'
-      : 'font-medium text-fluid-muted hover:bg-fluid-ice/80 hover:text-fluid-navy dark:text-slate-300 dark:hover:bg-fluid-elevated-dark/65 dark:hover:text-white',
+      ? 'font-semibold text-fluid-navy'
+      : 'font-medium text-fluid-muted hover:text-fluid-navy',
   ]}
 >
   {name}

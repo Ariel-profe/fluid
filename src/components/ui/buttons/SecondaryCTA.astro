@@ -7,30 +7,40 @@ interface Props {
   url?: string;
   icon?: IconName;
   tone?: 'adaptive' | 'glass';
+  size?: 'lg' | 'md';
+  newTab?: boolean;
 }
 
-const { title, url, icon, tone = 'adaptive' } = Astro.props;
+const {
+  title,
+  url,
+  icon,
+  tone = 'adaptive',
+  size = 'md',
+  newTab = false,
+} = Astro.props;
 
 const toneClasses =
   tone === 'glass'
-    ? 'border-white/30 bg-white/12 text-white hover:bg-white/22'
-    : 'border-fluid-line bg-white text-fluid-navy hover:border-fluid-accent hover:text-fluid-accent dark:border-fluid-border-dark dark:bg-fluid-surface-dark dark:text-slate-100 dark:hover:border-fluid-cyan dark:hover:text-fluid-cyan-soft';
+    ? 'border-white/55 bg-fluid-navy/40 text-white hover:bg-white/16'
+    : 'border-fluid-line bg-white text-fluid-navy hover:border-fluid-accent hover:text-fluid-accent';
 ---
 
 <a
   class:list={[
-    'group inline-flex items-center justify-center gap-x-2 rounded-lg border px-5 py-3 text-center text-sm font-semibold shadow-2xs ring-fluid-accent outline-hidden transition-[transform,background-color,border-color,color,box-shadow] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] focus-visible:ring-3 dark:ring-fluid-cyan-soft',
+    'group inline-flex items-center justify-center gap-x-2 rounded-full border text-center font-semibold shadow-2xs ring-fluid-accent outline-hidden transition-[transform,background-color,border-color,color,box-shadow] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98] focus-visible:ring-3',
+    size === 'lg' ? 'px-7 py-3.5 text-base' : 'px-5 py-3 text-sm',
     toneClasses,
   ]}
   href={url}
+  target={newTab ? '_blank' : undefined}
+  rel={newTab ? 'noopener noreferrer' : undefined}
 >
-  {
-    icon ? (
-      <Icon
-        name={icon}
-        class="h-4 w-4 shrink-0 text-fluid-accent transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:scale-105 dark:text-fluid-cyan-soft"
-      />
-    ) : null
-  }
+  {icon ? (
+    <Icon
+      name={icon}
+      class={`h-4 w-4 shrink-0 transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:scale-105 ${tone === 'glass' ? 'text-fluid-cyan-soft' : 'text-fluid-accent'}`}
+    />
+  ) : null}
   {title}
 </a>

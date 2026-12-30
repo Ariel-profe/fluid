@@ -1,0 +1,238 @@
+---
+/**
+ * Línea de tiempo horizontal. En escritorio la sección queda fija y el scroll
+ * la recorre de lado; en pantallas táctiles se desliza con el dedo.
+ */
+import BrandPattern from '@components/BrandPattern.astro';
+
+interface Entry {
+  year: string;
+  title: string;
+  items: readonly string[];
+}
+
+interface Props {
+  title: string;
+  subTitle: string;
+  entries: readonly Entry[];
+}
+
+const { title, subTitle, entries } = Astro.props;
+---
+
+<section class="full-bleed bg-fluid-navy text-white" data-timeline>
+  <div class="timeline-pin band-gap relative overflow-hidden" data-timeline-pin>
+    <BrandPattern
+      corner="top"
+      class="hidden w-[min(26vw,25rem)] opacity-70 lg:block"
+    />
+
+    <div class="page-container relative">
+      <h2 class="section-title text-white">{title}</h2>
+      <p class="mt-3 text-lg text-white/80">{subTitle}</p>
+    </div>
+
+    <div
+      class="timeline-scroller relative mt-7 lg:mt-9"
+      role="region"
+      aria-label={title}
+      tabindex="0"
+      data-timeline-scroller
+    >
+      <div class="timeline-track w-max" data-timeline-track>
+        <div class="relative">
+          <div
+            class="timeline-line absolute left-2 h-[3px] overflow-hidden rounded-full bg-white/20"
+            aria-hidden="true"
+          >
+            <span
+              class="block h-full w-full origin-left bg-fluid-cyan"
+              data-timeline-fill
+            ></span>
+          </div>
+
+          <ol class="flex gap-3 sm:gap-5">
+            {entries.map(entry => (
+              <li
+                class="timeline-entry group flex shrink-0 snap-start flex-col"
+                data-timeline-entry
+              >
+                <p class="h-11 text-[2.5rem] leading-none font-bold tracking-[-0.045em] transition-opacity duration-400 group-data-pending:opacity-45 lg:h-13 lg:text-5xl">
+                  {entry.year}
+                </p>
+                <span
+                  class="relative h-4 w-4 rounded-full border-[3px] border-fluid-cyan bg-fluid-cyan ring-4 ring-fluid-navy transition-[background-color,border-color,scale] duration-300 ease-(--ease-out) group-data-current:scale-125 group-data-current:border-fluid-terracotta group-data-current:bg-white group-data-pending:border-[#567184] group-data-pending:bg-fluid-navy"
+                  aria-hidden="true"
+                />
+                <article class="mt-5 flex-1 rounded-2xl bg-white p-4.5 text-fluid-ink transition-[opacity,translate] duration-400 ease-(--ease-out) group-data-pending:translate-y-2.5 group-data-pending:opacity-45 motion-reduce:transition-none sm:p-5.5">
+                  <h3 class="text-[1.3rem] leading-tight font-bold tracking-tight text-fluid-navy">
+                    {entry.title}
+                  </h3>
+                  <ul class="mt-3.5 grid gap-2">
+                    {entry.items.map(item => (
+                      <li class="bullet text-[0.97rem] leading-snug">{item}</li>
+                    ))}
+                  </ul>
+                </article>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .timeline-pin {
+    --card: min(80vw, 21rem);
+    --edge: calc(max(0px, (100vw - var(--breakpoint-2xl)) / 2) + 0.875rem);
+  }
+
+  .timeline-scroller {
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: var(--edge);
+    scrollbar-width: none;
+    outline: none;
+  }
+
+  .timeline-scroller:focus-visible {
+    outline: 2px solid var(--color-fluid-cyan);
+    outline-offset: 4px;
+  }
+
+  .timeline-track {
+    padding-inline: var(--edge);
+  }
+
+  .timeline-entry {
+    width: var(--card);
+  }
+
+  .timeline-line {
+    top: calc(2.75rem + 6.5px);
+    right: calc(var(--card) - 0.5rem);
+  }
+
+  @media (width >= 40rem) {
+    .timeline-pin {
+      --card: 23rem;
+      --edge: calc(max(0px, (100vw - var(--breakpoint-2xl)) / 2) + 1.5rem);
+    }
+  }
+
+  @media (width >= 64rem) {
+    .timeline-pin {
+      --card: 25rem;
+      --edge: calc(max(0px, (100vw - var(--breakpoint-2xl)) / 2) + 2rem);
+    }
+
+    .timeline-line {
+      top: calc(3.25rem + 6.5px);
+    }
+  }
+
+  /* Fija y del alto de la pantalla: el navbar no tapa el título */
+  .timeline-pin:global(.is-pinned) {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 100svh;
+    padding-block: 6.5rem 2.5rem;
+  }
+
+  .is-pinned .timeline-scroller {
+    overflow: visible;
+  }
+</style>
+
+<script>
+  import { gsap } from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+  gsap.registerPlugin(ScrollTrigger);
+
+  const section = document.querySelector<HTMLElement>('[data-timeline]');
+  const pin = section?.querySelector<HTMLElement>('[data-timeline-pin]');
+  const scroller = section?.querySelector<HTMLElement>(
+    '[data-timeline-scroller]'
+  );
+  const track = section?.querySelector<HTMLElement>('[data-timeline-track]');
+  const fill = section?.querySelector<HTMLElement>('[data-timeline-fill]');
+
+  // Sin JavaScript o con movimiento reducido, todo se ve completo.
+  if (pin && scroller && track && fill) {
+    const entries = Array.from(
+      track.querySelectorAll<HTMLElement>('[data-timeline-entry]')
+    );
+
+    const setProgress = (progress: number) => {
+      const current = Math.floor(progress * (entries.length - 1) + 0.02);
+      gsap.set(fill, { scaleX: progress });
+      entries.forEach((entry, index) => {
+        entry.toggleAttribute('data-pending', index > current);
+        entry.toggleAttribute('data-current', index === current);
+      });
+    };
+
+    const reset = () => {
+      gsap.set(fill, { clearProps: 'transform' });
+      entries.forEach(entry => {
+        entry.removeAttribute('data-pending');
+        entry.removeAttribute('data-current');
+      });
+    };
+
+    const media = gsap.matchMedia();
+    const motion = '(prefers-reduced-motion: no-preference)';
+    const roomy = '(min-width: 1024px) and (min-height: 640px)';
+
+    media.add(`${motion} and ${roomy}`, () => {
+      const distance = () => track.offsetWidth - window.innerWidth;
+      pin.classList.add('is-pinned');
+      scroller.scrollLeft = 0;
+      scroller.removeAttribute('tabindex');
+
+      gsap.to(track, {
+        x: () => -distance(),
+        ease: 'none',
+        scrollTrigger: {
+          trigger: pin,
+          start: 'top top',
+          end: () => `+=${distance() * 1.15}`,
+          pin: true,
+          scrub: true,
+          invalidateOnRefresh: true,
+          refreshPriority: 1,
+          onUpdate: self => setProgress(self.progress),
+        },
+      });
+      setProgress(0);
+      ScrollTrigger.sort();
+      ScrollTrigger.refresh();
+
+      return () => {
+        pin.classList.remove('is-pinned');
+        scroller.setAttribute('tabindex', '0');
+        reset();
+      };
+    });
+
+    media.add(
+      `${motion} and (max-width: 1023.98px), ${motion} and (max-height: 639.98px)`,
+      () => {
+        const update = () => {
+          const max = scroller.scrollWidth - scroller.clientWidth;
+          setProgress(max > 0 ? Math.min(1, scroller.scrollLeft / max) : 1);
+        };
+        update();
+        scroller.addEventListener('scroll', update, { passive: true });
+        return () => {
+          scroller.removeEventListener('scroll', update);
+          reset();
+        };
+      }
+    );
+  }
+</script>

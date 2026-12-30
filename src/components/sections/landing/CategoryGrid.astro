@@ -1,77 +1,31 @@
 ---
+/** Las líneas del catálogo en tarjetas blancas, para la página de productos. */
 import ProductCard from '@components/ui/cards/ProductCard.astro';
-import {
-  categories,
-  getCategoryHref,
-  isCategoryNavigable,
-} from '../../../../data/products';
+import { sentenceCase } from '@lib/utils';
+import { categories, getCategoryHref } from '../../../../data/products';
 
 interface Props {
-  title: string;
-  subTitle: string;
+  /** Título para lectores de pantalla. */
+  label: string;
 }
 
-const { title, subTitle } = Astro.props;
-
-const totalModels = categories.reduce(
-  (acc, c) => acc + c.subcategories.reduce((s, sub) => s + sub.products.length, 0),
-  0
-);
-const totalSubfamilies = categories.reduce(
-  (acc, c) => acc + c.subcategories.length,
-  0
-);
+const { label } = Astro.props;
 ---
 
-<section class="w-full py-10 lg:py-14">
-  {
-    (title || subTitle) && (
-      <div class="mb-8 flex flex-col gap-3 sm:mb-10 sm:flex-row sm:items-end sm:justify-between">
-        <div class="max-w-3xl">
-          <p class="font-mono text-xs font-semibold tracking-[0.14em] text-fluid-accent uppercase dark:text-fluid-cyan-soft">
-            Líneas de provisión
-          </p>
-          {title && (
-            <h2 class="mt-2 text-3xl font-bold tracking-tight text-fluid-navy sm:text-4xl dark:text-white">
-              {title}
-            </h2>
-          )}
-          {subTitle && (
-            <p class="mt-2.5 text-base text-fluid-muted sm:text-lg dark:text-slate-300">
-              {subTitle}
-            </p>
-          )}
-        </div>
-        <p class="shrink-0 font-mono text-xs font-medium text-fluid-muted tabular-nums dark:text-slate-400">
-          {categories.length} líneas · {totalSubfamilies} categorías · {totalModels} productos
-        </p>
-      </div>
-    )
-  }
-
-  <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
-    {
-      categories.map((category, idx) => {
-        const navigable = isCategoryNavigable(category.id);
-        const modelCount = category.subcategories.reduce(
-          (sum, sub) => sum + sub.products.length,
-          0
-        );
-        return (
-          <ProductCard
-            name={category.name}
-            description={category.description}
-            image={category.image ?? '/categories/valvulas.webp'}
-            href={navigable ? getCategoryHref(category) : undefined}
-            badge={`0${idx + 1}`}
-            badgeTone="available"
-            highlights={[
-              `${modelCount} productos`,
-              `${category.subcategories.length} categorías`,
-            ]}
-          />
-        );
-      })
-    }
+<section class="w-full pt-10 lg:pt-14">
+  <h2 class="sr-only">{label}</h2>
+  <div class="catalog-grid is-lines">
+    {categories.map(category => (
+      <ProductCard
+        name={sentenceCase(category.name)}
+        description={category.description}
+        image={category.image ?? '/categories/valvulas.webp'}
+        href={getCategoryHref(category)}
+        highlights={[
+          `${category.subcategories.reduce((sum, sub) => sum + sub.products.length, 0)} productos`,
+        ]}
+      />
+    ))}
   </div>
+  <slot />
 </section>

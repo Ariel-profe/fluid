@@ -63,8 +63,8 @@ export function initImageCarousel(root: HTMLElement): void {
     dots.forEach((dot, i) => {
       const active = i === index;
       dot.className = active
-        ? 'h-2 w-2 rounded-full transition-[background-color,transform] duration-150 scale-110 bg-fluid-accent dark:bg-fluid-cyan-soft'
-        : 'h-2 w-2 rounded-full transition-[background-color,transform] duration-150 bg-fluid-line hover:bg-fluid-accent/50 dark:bg-fluid-border-dark dark:hover:bg-fluid-cyan/60';
+        ? 'h-2 w-2 rounded-full transition-[background-color,transform] duration-150 scale-110 bg-fluid-terracotta'
+        : 'h-2 w-2 rounded-full transition-[background-color,transform] duration-150 bg-fluid-line hover:bg-fluid-accent/50';
     });
   };
 
@@ -87,7 +87,7 @@ export function initImageCarousel(root: HTMLElement): void {
     show(index + 1);
     start();
   });
-  dots.forEach((dot) => {
+  dots.forEach(dot => {
     dot.addEventListener('click', () => {
       show(Number(dot.dataset.index || 0));
       start();

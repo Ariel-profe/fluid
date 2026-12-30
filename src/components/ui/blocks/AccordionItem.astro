@@ -10,42 +10,35 @@ interface Props {
   first?: boolean;
 }
 
-const { id, collapseId, question, answer, index = 1, first = false } = Astro.props;
+const { id, collapseId, question, answer, first = false } = Astro.props;
 
-const code = `${String(index).padStart(2, '0')}`;
 const ACCORDION_CONTENT_CLASS =
   'hs-accordion-content w-full overflow-hidden transition-[height] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)]';
 ---
 
 <div
   class:list={[
-    'hs-accordion rounded-xl border border-fluid-line bg-white px-5 py-4 transition-colors duration-150 hs-accordion-active:border-fluid-accent dark:border-fluid-border-dark dark:bg-fluid-surface-dark dark:hs-accordion-active:border-fluid-cyan',
+    'hs-accordion rounded-xl border border-fluid-line bg-white px-5 py-4 transition-colors duration-150 hs-accordion-active:border-fluid-accent',
     first && 'active',
   ]}
   id={id}
 >
   <button
     type="button"
-    class="hs-accordion-toggle group inline-flex w-full items-center justify-between gap-x-4 text-start font-display text-base font-bold text-balance text-fluid-navy ring-fluid-accent outline-hidden transition-colors hover:text-fluid-accent focus-visible:ring-2 sm:text-lg dark:text-white dark:ring-fluid-cyan-soft dark:hover:text-fluid-cyan-soft"
+    class="hs-accordion-toggle group inline-flex w-full items-center justify-between gap-x-4 text-start font-display text-base font-bold text-balance text-fluid-navy ring-fluid-accent outline-hidden transition-colors hover:text-fluid-accent focus-visible:ring-2 sm:text-lg"
     aria-expanded={first}
     aria-controls={collapseId}
   >
     <span class="flex items-baseline gap-3">
-      <span class="shrink-0 font-mono text-xs font-semibold text-fluid-accent tabular-nums dark:text-fluid-cyan-soft">
-        {code}
-      </span>
       <span>{question}</span>
     </span>
 
-    <span class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-fluid-line bg-fluid-ice text-fluid-navy transition-colors group-hover:border-fluid-accent group-hover:text-fluid-accent dark:border-fluid-border-dark dark:bg-fluid-elevated-dark dark:text-slate-200">
+    <span class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-fluid-line bg-fluid-ice text-fluid-navy transition-colors group-hover:border-fluid-accent group-hover:text-fluid-accent hs-accordion-active:border-fluid-terracotta/35 hs-accordion-active:text-fluid-terracotta">
       <Icon
         name="chevronDown"
         class="block h-4 w-4 hs-accordion-active:hidden"
       />
-      <Icon
-        name="chevronUp"
-        class="hidden h-4 w-4 hs-accordion-active:block"
-      />
+      <Icon name="chevronUp" class="hidden h-4 w-4 hs-accordion-active:block" />
     </span>
   </button>
 
@@ -53,9 +46,11 @@ const ACCORDION_CONTENT_CLASS =
     id={collapseId}
     role="region"
     aria-labelledby={id}
-    class={first ? ACCORDION_CONTENT_CLASS : `hidden ${ACCORDION_CONTENT_CLASS}`}
+    class={
+      first ? ACCORDION_CONTENT_CLASS : `hidden ${ACCORDION_CONTENT_CLASS}`
+    }
   >
-    <p class="mt-3 border-t border-fluid-line/70 pt-3 text-sm leading-relaxed text-pretty text-fluid-muted sm:text-[0.95rem] dark:border-fluid-border-dark dark:text-slate-300">
+    <p class="mt-3 border-t border-fluid-line/70 pt-3 text-sm leading-relaxed text-pretty text-fluid-muted sm:text-[0.95rem]">
       {answer}
     </p>
   </div>

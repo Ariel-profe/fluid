@@ -50,8 +50,8 @@ export const GET: APIRoute = async () => {
     display: 'minimal-ui',
     id: '/',
     start_url: '/',
-    theme_color: '#0b2a4a',
-    background_color: '#071c33',
+    theme_color: '#0f334b',
+    background_color: '#0f334b',
   };
 
   return new Response(JSON.stringify(manifest));

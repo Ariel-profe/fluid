@@ -1,4 +1,4 @@
-import ogImageSrc from '@images/social.png';
+import ogImageSrc from '@images/social.jpg';
 
 export const SITE = {
   title: 'Fluid',

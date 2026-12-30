@@ -5,11 +5,12 @@ import type { IconName } from '@components/ui/icons/icons';
 interface Props {
   title?: string;
   url?: string;
-  /** Fluid brand CTAs, coherent in both pure Light and pure Dark modes. */
-  variant?: 'navy' | 'cyan' | 'glass' | 'orange' | 'blue';
-  size?: 'md' | 'sm';
+  /** `navy` sobre claro, `light` sobre azul; `terracotta` solo en el navbar. */
+  variant?: 'navy' | 'light' | 'terracotta';
+  size?: 'lg' | 'md' | 'sm';
   icon?: IconName;
   noArrow?: boolean;
+  class?: string;
   [attribute: string]: unknown;
 }
 
@@ -20,31 +21,35 @@ const {
   size = 'md',
   icon,
   noArrow,
+  class: className,
   ...rest
 } = Astro.props;
 
 const variants = {
-  navy: 'text-white bg-fluid-navy hover:bg-fluid-accent active:bg-fluid-navy dark:bg-fluid-cyan-soft dark:text-fluid-navy-deep dark:hover:bg-white',
-  cyan: 'text-white bg-fluid-navy hover:bg-fluid-accent active:bg-fluid-navy dark:bg-fluid-cyan dark:text-fluid-navy-deep dark:hover:bg-fluid-cyan-soft',
-  glass: 'text-fluid-navy bg-white hover:bg-fluid-steel shadow-md',
-  orange: 'text-neutral-50 bg-orange-400 hover:bg-orange-500 active:bg-orange-500',
-  blue: 'text-white bg-fluid-navy hover:bg-fluid-accent',
+  navy: 'text-white bg-fluid-navy hover:bg-fluid-accent active:bg-fluid-navy',
+  terracotta:
+    'text-white bg-fluid-terracotta hover:bg-fluid-terracotta-dark active:bg-fluid-terracotta-dark',
+  light: 'text-fluid-navy bg-white hover:bg-fluid-cyan-soft',
 };
 
 const sizes = {
-  md: 'rounded-lg px-5 py-3 text-sm 2xl:text-base',
-  sm: 'rounded-lg px-3.5 py-2 text-sm',
+  lg: 'px-7 py-3.5 text-base',
+  md: 'px-5 py-3 text-sm 2xl:text-base',
+  sm: 'px-5 py-2 text-sm',
 };
 
 const classes = [
-  'group inline-flex items-center justify-center gap-x-2 font-semibold ring-fluid-accent outline-hidden',
+  'group inline-flex items-center justify-center gap-x-2 rounded-full font-semibold ring-fluid-accent outline-hidden',
   'transition-[transform,background-color,border-color,color,box-shadow] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]',
   'focus-visible:ring-3 border border-transparent',
   'hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98]',
   sizes[size],
   variants[variant],
-  'disabled:pointer-events-none disabled:opacity-50 dark:ring-fluid-cyan-soft',
-].join(' ');
+  'disabled:pointer-events-none disabled:opacity-50',
+  className,
+]
+  .filter(Boolean)
+  .join(' ');
 
 const Element = url ? 'a' : 'button';
 ---
@@ -52,12 +57,10 @@ const Element = url ? 'a' : 'button';
 <Element class={classes} href={url} {...rest}>
   {icon ? <Icon name={icon} class="h-4 w-4 shrink-0" /> : null}
   {title}
-  {
-    noArrow ? null : (
-      <Icon
-        name="arrowRight"
-        class="h-4 w-4 shrink-0 transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:translate-x-1"
-      />
-    )
-  }
+  {noArrow ? null : (
+    <Icon
+      name="arrowRight"
+      class="h-4 w-4 shrink-0 transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:translate-x-1"
+    />
+  )}
 </Element>

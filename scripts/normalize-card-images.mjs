@@ -21,8 +21,10 @@ const files = [
   ...walk('public/categories'),
   ...fs
     .readdirSync('public/common')
-    .filter((f) => /^(valvula|aplicaciones)/i.test(f) && /\.(jpe?g|png|webp)$/i.test(f))
-    .map((f) => path.join('public/common', f)),
+    .filter(
+      f => /^(valvula|aplicaciones)/i.test(f) && /\.(jpe?g|png|webp)$/i.test(f)
+    )
+    .map(f => path.join('public/common', f)),
 ];
 
 const report = [];
@@ -41,7 +43,12 @@ for (const file of files) {
   }
 
   const fitted = await sharp(trimmed.data, { failOn: 'none' })
-    .resize({ width: maxSide, height: maxSide, fit: 'inside', withoutEnlargement: false })
+    .resize({
+      width: maxSide,
+      height: maxSide,
+      fit: 'inside',
+      withoutEnlargement: false,
+    })
     .toBuffer({ resolveWithObject: true });
 
   const left = Math.floor((SIZE - fitted.info.width) / 2);

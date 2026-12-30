@@ -20,7 +20,6 @@ export const es = {
     toggleNavigation: 'Abrir o cerrar menú',
     darkTheme: 'Activar tema oscuro',
     lightTheme: 'Activar tema claro',
-    toggleTheme: 'Cambiar tema',
     searchPlaceholder: 'Buscar productos…',
     searchNoResults: 'No encontramos productos para esa búsqueda.',
     searchHint: 'Escribí al menos 2 caracteres',
@@ -42,6 +41,7 @@ export const es = {
       sectionTitles: {
         explore: 'Explorar',
         company: 'Empresa',
+        contact: 'Contacto',
       },
       links: {
         products: 'Productos',
@@ -49,14 +49,31 @@ export const es = {
         services: 'Servicios',
         clients: 'Clientes',
         contact: 'Contacto',
+        quote: 'Pedir cotización',
       },
       hiringBadge: '',
       stayUpToDate: 'Cotizaciones',
       stayUpToDateContent:
         'Escribinos a cotizaciones@fluidsoluciones.com y te respondemos con una propuesta a medida.',
+      quote: {
+        question: '¿Tenés una especificación?',
+        answer: 'La cotizamos.',
+        whatsapp: 'Escribinos por WhatsApp',
+        copyLabel: 'Copiar correo de cotizaciones',
+        copied: 'Correo copiado',
+        copyError: 'No se pudo copiar el correo',
+      },
+      locations: {
+        title: 'Cómo ubicarnos',
+        operations: 'Centro de operaciones',
+        cordoba: 'Provincia de Córdoba',
+        cordobaDetail: 'Depósito y origen de la compañía',
+        phone: 'Teléfono',
+        map: 'Ver en el mapa',
+      },
       craftedBy: 'Desarrollado por',
       newsletterDemoMessage:
-        'Gracias. (Demo visual — el formulario aún no está conectado a un servicio de correo.)',
+        'El formulario todavía no envía mensajes. Escribinos por correo o WhatsApp.',
     },
     megaMenu: {
       services: {
@@ -147,9 +164,24 @@ export const es = {
     comingSoon: 'Próximamente',
     viewCatalog: 'Ver catálogo',
     specs: 'Especificaciones generales',
-    features: 'Características destacadas',
-    variants: 'Variantes y configuraciones',
-    docs: 'Documentación descargable',
+    features: 'Características',
+    variants: 'Variantes',
+    docs: 'Documentos',
+    viewCatalogPdf: 'Ver catálogo PDF',
+    viewDocs: 'Ver documentos',
+    fact: 'Dato técnico',
+    about: 'Sobre este producto',
+    brands: 'Marcas:',
+    otherLines: 'Otras líneas del catálogo',
+    related: 'Otros modelos de esta familia',
+    viewAll: 'Ver todos',
+    advice: {
+      title: '¿Dudas con este producto?',
+      withSpecs:
+        'Consultanos por dimensionamiento, materiales especiales o disponibilidad.',
+      withoutSpecs:
+        'Consultanos por medidas, series, espesores y stock disponible.',
+    },
     requestQuote: 'Solicitar cotización',
     backToCategory: 'Volver a la categoría',
     backToProducts: 'Volver a productos',
@@ -163,73 +195,52 @@ export const es = {
     content:
       'Podés volver al inicio o explorar el catálogo de productos industriales.',
     goHome: 'Ir al inicio',
+    catalog: 'Explorar catálogo',
+    linesLabel: 'Líneas del catálogo',
     goBack: 'Volver',
   },
 
   home: {
     banner: '',
     hero: {
-      title: 'FLUID',
-      phrase: 'Control de fluidos para la industria',
-      subTitle:
-        'Válvulas, actuadores, piping e instrumentación con stock propio y cobertura en todo el país.',
+      phrase:
+        'Somos tu socio estratégico en la provisión de productos para control y conducción de fluidos.',
       primaryBtn: 'Explorar catálogo',
       secondaryBtn: 'Solicitar cotización',
-      imageAlt: 'Soluciones Fluid para control y conducción de fluidos',
-      trustItems: [
-        'Distribuidor oficial Bray',
-        'Stock en Pacheco y Córdoba',
-        'Cobertura nacional',
-        '+20 años de experiencia',
-      ],
     },
     whyFluid: {
       eyebrow: 'Soluciones Dinámicas',
       title: 'Por qué elegir FLUID',
-      subTitle:
-        'Aportamos valor a la cadena productiva con procesos de abastecimiento ágiles, respaldo de ingeniería y marcas líderes.',
+      subTitle: 'Lo que sumamos además del producto.',
       items: [
         {
-          icon: 'verified',
-          title: 'Distribuidor oficial Valvtronic-Bray',
-          body: 'Representación oficial en Argentina para válvulas manuales, automatizadas, actuadores y accesorios de control.',
+          image: '/home/asesor.webp',
+          title: 'Un asesor de principio a fin',
+          body: 'Te acompaña desde que aparece la necesidad hasta que se cierra el pedido.',
         },
         {
-          icon: 'tools',
-          title: 'Asesoramiento técnico en planta',
-          body: 'Relevamos la instalación junto a tu equipo, diagnosticamos el requerimiento y especificamos la solución adecuada.',
+          image: '/home/linea-completa.webp',
+          title: 'La línea completa en un proveedor',
+          body: 'Pedís la válvula junto con su actuador, los caños, las bridas y los instrumentos.',
         },
         {
-          icon: 'warehouse',
-          title: 'Amplio stock propio',
-          body: 'Disponibilidad estratégica en nuestros centros de General Pacheco (Buenos Aires) y Córdoba para entregas rápidas.',
-        },
-        {
-          icon: 'layers',
-          title: 'Todo en un solo proveedor',
-          body: 'Válvulas, actuadores, instrumentación, caños, bridas, accesorios y equipos Ex para integrar la línea completa.',
-        },
-        {
-          icon: 'award',
-          title: 'Marcas líderes comprobadas',
-          body: 'Trabajamos junto a fabricantes referentes del mercado nacional e internacional como Bray, Weisz y Warom.',
-        },
-        {
-          icon: 'map',
-          title: 'Presencia en todo el país',
-          body: 'Atención técnico-comercial y despacho coordinado hacia los principales polos industriales, mineros y agroindustriales.',
+          image: '/home/proyecto.webp',
+          title: 'Proyectos a medida',
+          body: 'Cuando el pedido no sale de un catálogo, armamos el conjunto que hace falta.',
         },
       ],
     },
     clients: {
       title: 'Empresas que confían en nosotros',
-      subTitle:
-        'Acompañamos a distintos sectores productivos con productos de calidad y un servicio ágil.',
+      subTitle: 'Algunas de las marcas con las que trabajamos día a día.',
+      link: 'Ver todos los clientes',
     },
     categories: {
+      brandsLabel: 'Marcas que trabajamos',
+      featuredNote:
+        'Mariposa, esféricas, cuchilla, retención, esclusas y automatizadas.',
       title: 'Catálogo industrial',
-      subTitle:
-        'Una cartera amplia para control, conducción e instrumentación. Explorá y encontrá el producto que necesitas.',
+      subTitle: 'Elegí una línea y buscá el producto por categoría.',
     },
     value: {
       title: 'Un aliado estratégico para la industria',
@@ -251,16 +262,15 @@ export const es = {
       ],
     },
     logistics: {
-      title: 'Red logística en expansión',
+      title: 'Dónde estamos',
       subTitle:
-        'Infraestructura diseñada para responder con rapidez a las demandas del mercado industrial.',
+        'Empezamos en Córdoba y con los años llegamos a Buenos Aires, donde en 2025 abrimos nuestro primer depósito propio.',
       cta: 'Conocer la empresa',
     },
     faqTitle: 'Preguntas frecuentes',
     heroAlt: {
       title: '¿Necesitás una cotización?',
-      subTitle:
-        'Escribinos a cotizaciones@fluidsoluciones.com o contactanos por WhatsApp. Armamos propuestas en tiempo y forma.',
+      subTitle: 'Escribinos por correo o WhatsApp.',
       btn: 'Ir a contacto',
     },
   },
@@ -272,7 +282,26 @@ export const es = {
     ogTitle: 'Nosotros | Fluid',
     heading: 'Quiénes somos',
     intro:
-      'Desde Córdoba, con expansión sostenida al resto del país, construimos una estructura moderna, dinámica y eficiente para acompañar a la industria argentina.',
+      'Somos un equipo con más de veinte años en el mercado industrial. Arrancamos en Córdoba y crecimos hacia el resto del país.',
+    origin: 'Origen en',
+    sectors: 'Trabajamos con industria general, agro y minería.',
+    teamAlt: 'Equipo de Fluid Soluciones Dinámicas',
+    mission: 'Misión',
+    vision: 'Visión',
+    values: 'Valores',
+    timeline: {
+      title: 'Evolución y crecimiento',
+      subTitle: 'Cómo fuimos creciendo desde 2018.',
+    },
+    orgChart: {
+      title: 'Organigrama operativo',
+      subTitle: 'Quién hace qué en Fluid.',
+      salesByZone: 'Vendedores por zona',
+    },
+    coverage: {
+      body: 'Los dos depósitos que tenemos hoy y los dos puntos que queremos abrir.',
+      cta: 'Contactar equipo comercial',
+    },
   },
 
   services: {
@@ -281,17 +310,57 @@ export const es = {
       'Asesoramiento técnico-comercial, abastecimiento industrial, stock estratégico y cobertura nacional.',
     ogTitle: 'Servicios | Fluid',
     intro: {
-      title: 'Soluciones que acompañan cada proceso',
+      title: 'Cómo te ayudamos',
       subTitle:
-        'Brindamos soluciones integrales para la industria: productos de alta calidad, respaldo técnico especializado y mejora continua en cada proceso.',
+        'Además de venderte el material, te asesoramos, lo conseguimos, lo entregamos y armamos conjuntos cuando hace falta.',
       cta: 'Solicitar cotización',
+      catalog: 'Explorar catálogo',
     },
+    processTitle: 'Cómo trabajamos',
+    processSubTitle: 'Así sigue un pedido desde que nos escribís.',
+    pause: 'Pausar',
+    play: 'Reproducir',
+    process: [
+      {
+        icon: 'chatBubble' as const,
+        label: 'Consulta',
+        title: 'Nos contás qué necesitás',
+        body: 'Por correo, teléfono o WhatsApp.',
+      },
+      {
+        icon: 'tools' as const,
+        label: 'Asesoría',
+        title: 'Definimos el material',
+        body: 'Un asesor lo revisa con vos y propone cómo resolverlo.',
+      },
+      {
+        icon: 'clipboard' as const,
+        label: 'Cotización',
+        title: 'Recibís la cotización',
+        body: 'Con precios y plazos de entrega.',
+      },
+      {
+        icon: 'check' as const,
+        label: 'Pedido',
+        title: 'Preparamos el pedido',
+        body: 'Con tu orden de compra, lo sacamos del depósito o se lo compramos al proveedor.',
+      },
+      {
+        icon: 'mapPin' as const,
+        label: 'Entrega',
+        title: 'Te lo entregamos',
+        body: 'En las condiciones que acordamos.',
+      },
+    ],
     articles: {
       guidance: {
         title: 'Asesoramiento técnico-comercial',
         subTitle:
           'Acompañamos la selección de productos y soluciones industriales con una gestión consultiva y de largo plazo.',
-        imageAlts: ['Asesoramiento técnico industrial', 'Equipo comercial Fluid'],
+        imageAlts: [
+          'Asesoramiento técnico industrial',
+          'Equipo comercial Fluid',
+        ],
       },
       craftsmanship: {
         title: 'Abastecimiento y stock',
@@ -334,6 +403,20 @@ export const es = {
     },
   },
 
+  clientsPage: {
+    title: 'Clientes y socios',
+    metaDescription:
+      'Empresas e industrias que confían en Fluid Soluciones Dinámicas para sus operaciones de control y conducción de fluidos.',
+    ogTitle: 'Clientes | Fluid',
+    subTitle: 'Marcas con las que trabajamos día a día',
+    listLabel: 'Empresas clientes',
+    countLabel: 'empresas que confían',
+    invite: {
+      title: '¿Sumamos la tuya?',
+      body: 'Contanos qué necesitás y te pasamos una cotización.',
+      cta: 'Pedir cotización',
+    },
+  },
   contact: {
     title: 'Contacto',
     metaDescription:
@@ -341,9 +424,27 @@ export const es = {
     ogTitle: 'Contacto | Fluid',
     heading: 'Hablemos de tu proyecto',
     subTitle:
-      'Cotizaciones, consultas técnicas y seguimiento comercial. Elegí el canal que te resulte más cómodo.',
+      'Para cotizar, consultar algo técnico o seguir un pedido, usá el medio que te quede más cómodo.',
+    channels: 'Canales directos',
+    depotAlt: 'Depósito de Fluid en General Pacheco',
+    guide: {
+      title: 'Qué conviene mandarnos',
+      subTitle:
+        'Con estos datos cotizamos más rápido. Si te falta alguno, escribinos igual.',
+      items: [
+        'Fluido, presión y temperatura de operación',
+        'Diámetro nominal y serie / norma de conexión',
+        'Accionamiento manual, neumático o eléctrico',
+        'Planta o localidad de destino para logística',
+      ],
+    },
+    email: 'Email',
+    emailPlaceholder: 'ingenieria@tuempresa.com',
+    detailsPlaceholder:
+      'Indicá modelos, medidas, cantidades o requerimiento de proceso…',
     formTitle: 'Envianos un mensaje',
-    formSubTitle: 'Demo visual — te responderemos cuando el formulario esté conectado.',
+    formSubTitle:
+      'Este formulario todavía no envía mensajes. Por ahora escribinos por correo o WhatsApp.',
     firstName: 'Nombre',
     lastName: 'Apellido',
     details: 'Detalle de la consulta',
@@ -382,8 +483,21 @@ export const es = {
     heading: 'Catálogo industrial',
     subTitle:
       'Explorá nuestras 5 líneas principales de control, conducción, instrumentación y áreas clasificadas con fichas técnicas y documentación.',
-    customerStories: '',
-    testimonials: { title: '', quotes: [] },
+    lines: 'Líneas del catálogo',
+    metrics: {
+      products: 'Productos y series',
+      families: 'Categorías',
+      docs: 'Fichas y manuales PDF',
+    },
+    directory: 'Acceso directo por familia técnica',
+    productCount: (count: number) =>
+      count === 1 ? '1 producto' : `${count} productos`,
+    project: {
+      title: '¿Proyecto integral o parada de planta?',
+      body: 'Enviá tu listado de materiales o condiciones de proceso y nuestro equipo técnico-comercial te asesora en el dimensionamiento y stock disponible.',
+      quote: 'Solicitar cotización',
+      services: 'Ver servicios',
+    },
     stats: {
       title: 'Calidad y confiabilidad',
       subTitle:
@@ -398,8 +512,8 @@ export const es = {
 
   data: {
     faqs: {
-      subTitle: 'Consultas frecuentes sobre productos, cobertura y cotizaciones.',
-      faqs: FAQ_ITEMS.map((item) => ({
+      subTitle: '',
+      faqs: FAQ_ITEMS.map(item => ({
         question: item.q,
         answer: item.a,
       })),

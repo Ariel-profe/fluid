@@ -1,15 +1,15 @@
 ---
 import MainLayout from '@/layouts/MainLayout.astro';
 import FluidHero from '@components/sections/landing/FluidHero.astro';
-import CategoryGrid from '@components/sections/landing/CategoryGrid.astro';
+import HeroIntro from '@components/sections/landing/HeroIntro.astro';
+import CategoryShowcase from '@components/sections/landing/CategoryShowcase.astro';
+import BrandLinks from '@components/sections/landing/BrandLinks.astro';
 import PartnersMarquee from '@components/sections/landing/PartnersMarquee.astro';
 import WhyFluidSection from '@components/sections/landing/WhyFluidSection.astro';
 import ArgentinaCoverageSection from '@components/sections/landing/ArgentinaCoverageSection.astro';
 import ImageCarousel from '@components/sections/landing/ImageCarousel.astro';
 import MediaSplit from '@components/sections/landing/MediaSplit.astro';
 import FAQ from '@components/sections/misc/FAQ.astro';
-import PrimaryCTA from '@components/ui/buttons/PrimaryCTA.astro';
-import { company, logistics } from '../../data/company';
 import { getCopy } from '@/copy';
 import { localePath, type MarketingLocale } from '@utils/locale';
 import { routes } from '@utils/routes';
@@ -23,38 +23,47 @@ const t = getCopy(locale);
 const copy = t.home;
 
 const gallerySlides = [
-  { src: '/action-group/1.jpg', alt: 'Equipo y operación Fluid', caption: 'Equipo comercial y técnico en campo' },
-  { src: '/action-group/2.jpg', alt: 'Operaciones Fluid', caption: 'Acompañamiento en plantas industriales' },
-  { src: '/action-group/3.jpg', alt: 'Logística Fluid', caption: 'Respuesta ágil desde nuestra red logística' },
-  { src: '/action-group/4.jpg', alt: 'Productos industriales', caption: 'Stock estratégico de válvulas y accesorios' },
-  { src: '/action-group/5.jpg', alt: 'Asesoramiento técnico', caption: 'Asesoramiento técnico-comercial especializado' },
-  { src: '/action-group/6.jpg', alt: 'Infraestructura Fluid', caption: 'Infraestructura operativa en expansión' },
-  { src: '/action-group/7.jpg', alt: 'Proyectos industriales', caption: 'Proyectos y soluciones especiales' },
-  { src: '/action-group/8.jpg', alt: 'Clientes industriales', caption: 'Alianza con sectores productivos del país' },
-  { src: '/action-group/9.jpg', alt: 'Fluid en operación', caption: 'Compromiso con la industria argentina' },
-];
+  ['1', 'Trabajo en planta'],
+  ['2', 'Nuestro depósito'],
+  ['3', 'En Argentina Oil & Gas 2025'],
+  ['4', 'El equipo, agosto de 2025'],
+  ['5', 'Visita a una fábrica'],
+  ['6', 'En la feria Arminera'],
+  ['7', 'El utilitario de reparto'],
+  ['8', 'De visita a un cliente'],
+].map(([file, caption]) => ({
+  src: `/action-group/${file}.jpg`,
+  alt: caption,
+  caption,
+}));
 ---
 
 <MainLayout>
-  <div class="pt-4 sm:pt-6">
-    <FluidHero
-      title={copy.hero.title}
-      phrase={copy.hero.phrase}
-      subTitle={copy.hero.subTitle}
-      trustItems={copy.hero.trustItems}
-      primaryBtn={copy.hero.primaryBtn}
-      primaryBtnURL={localePath(locale, routes.products)}
-      secondaryBtn={copy.hero.secondaryBtn}
-      secondaryBtnURL={localePath(locale, routes.contact)}
-    />
-  </div>
+  <HeroIntro slot="intro" />
+  <FluidHero
+    slot="hero"
+    phrase={copy.hero.phrase}
+    primaryBtn={copy.hero.primaryBtn}
+    primaryBtnURL={localePath(locale, routes.products)}
+    secondaryBtn={copy.hero.secondaryBtn}
+    secondaryBtnURL={localePath(locale, routes.contact)}
+  />
 
-  <CategoryGrid title={copy.categories.title} subTitle={copy.categories.subTitle} />
+  <CategoryShowcase
+    title={copy.categories.title}
+    subTitle={copy.categories.subTitle}
+    featuredNote={copy.categories.featuredNote}
+  >
+    <BrandLinks label={copy.categories.brandsLabel} />
+  </CategoryShowcase>
 
-  <PartnersMarquee title={copy.clients.title} subTitle={copy.clients.subTitle} />
+  <PartnersMarquee
+    title={copy.clients.title}
+    subTitle={copy.clients.subTitle}
+    linkLabel={copy.clients.link}
+  />
 
   <WhyFluidSection
-    eyebrow={copy.whyFluid.eyebrow}
     title={copy.whyFluid.title}
     subTitle={copy.whyFluid.subTitle}
     items={copy.whyFluid.items}
@@ -62,23 +71,21 @@ const gallerySlides = [
 
   <ImageCarousel
     title="Fluid en acción"
-    subTitle="Imágenes de nuestra operación, equipo y acompañamiento a la industria."
+    subTitle="Obras, ferias y depósito."
     slides={gallerySlides}
   />
 
   <ArgentinaCoverageSection
-    eyebrow="Red logística"
     title={copy.logistics.title}
-    body={`${copy.logistics.subTitle} ${logistics.description}`}
+    body={copy.logistics.subTitle}
     ctaLabel={copy.logistics.cta}
     ctaHref={localePath(locale, routes.about)}
   />
 
   <MediaSplit
     reverse
-    eyebrow="Equipo"
-    title="Personas detrás de cada solución"
-    body={`${company.summary} Trabajamos con orientación al cliente, mejora continua e innovación.`}
+    title="Quiénes somos"
+    body="Trabajamos con compromiso y transparencia, y buscamos relaciones largas con clientes y proveedores."
     imageSrc="/group.jpg"
     imageAlt="Equipo Fluid Soluciones Dinámicas"
     ctaLabel="Conocer la empresa"
@@ -86,35 +93,4 @@ const gallerySlides = [
   />
 
   <FAQ title={copy.faqTitle} faqs={t.data.faqs} />
-
-  <section class="w-full py-12 lg:pb-20">
-    <div
-      class="relative overflow-hidden rounded-2xl border border-fluid-line bg-white px-6 py-10 text-center shadow-2xs sm:px-10 sm:py-12 dark:border-fluid-border-dark dark:bg-fluid-surface-dark"
-    >
-      <div class="fluid-topband absolute inset-x-0 top-0" aria-hidden="true"></div>
-      <p
-        class="font-mono text-xs font-medium tracking-[0.14em] text-fluid-accent uppercase dark:text-fluid-cyan-soft"
-      >
-        Atención técnico-comercial
-      </p>
-      <h2 class="mt-2 text-2xl font-bold tracking-tight text-fluid-navy sm:text-3xl dark:text-white">
-        {copy.heroAlt.title}
-      </h2>
-      <p class="mx-auto mt-3 max-w-2xl text-sm text-fluid-muted sm:text-base dark:text-slate-300">
-        {copy.heroAlt.subTitle}
-      </p>
-      <p class="mt-2 font-mono text-xs text-fluid-muted/80 dark:text-slate-400">
-        {company.legalName}
-      </p>
-      <div class="mt-7 flex justify-center">
-        <PrimaryCTA
-          title={copy.heroAlt.btn}
-          url={localePath(locale, routes.contact)}
-          variant="navy"
-          icon="chatBubble"
-          noArrow
-        />
-      </div>
-    </div>
-  </section>
 </MainLayout>

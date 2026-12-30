@@ -1,5 +1,5 @@
 ---
-import ThemeIcon from '@components/ThemeIcon.astro';
+import BrandLogo from '@components/BrandLogo.astro';
 import NavLink from '@components/ui/links/NavLink.astro';
 import NavbarToggle from '@components/ui/buttons/NavbarToggle.astro';
 import ProductSearch from '@components/ui/ProductSearch.astro';
@@ -10,6 +10,12 @@ import { localePath } from '@utils/locale';
 import { routes } from '@utils/routes';
 import type { IconName } from '@components/ui/icons/icons';
 
+interface Props {
+  /** La página abre con una foto a sangre: el navbar flota transparente encima. */
+  overlay?: boolean;
+}
+
+const { overlay = false } = Astro.props;
 const { locale, copy: t } = Astro.locals;
 const ctaUrl = localePath(locale, routes.contact);
 
@@ -24,73 +30,61 @@ const mobileHints: Record<(typeof navLinks)[number]['id'], string> = {
   products: 'Catálogo industrial',
   about: 'Empresa y trayectoria',
   services: 'Asesoramiento y soporte',
-  clients: 'Marcas y partners',
+  clients: 'Marcas y socios',
 };
 
 const pathname = Astro.url.pathname.replace(/\/$/, '') || '/';
 ---
 
-<header class="fluid-navbar sticky inset-x-0 top-0 z-50 pt-[max(0.75rem,env(safe-area-inset-top))] sm:pt-[max(1rem,env(safe-area-inset-top))]" data-navbar>
-  <nav
-    class="fluid-navbar__shell relative z-[70] mx-auto w-full max-w-(--breakpoint-2xl) rounded-2xl border border-fluid-line/90 bg-white/92 px-3 py-2.5 shadow-[0_12px_36px_-26px_rgba(0,61,96,0.22)] backdrop-blur-xl sm:px-4 lg:grid lg:grid-cols-[auto_minmax(0,1fr)_auto] lg:items-center lg:gap-4 lg:px-5 xl:gap-6 xl:px-6 lg:py-2 dark:border-fluid-border-dark dark:bg-fluid-surface-dark/92 dark:shadow-[0_16px_48px_-28px_rgba(0,0,0,0.65)]"
-    aria-label="Global"
-  >
-    <div class="flex items-center justify-between gap-3 lg:justify-self-start">
-      <a
-        class="group flex shrink-0 items-center gap-2.5 rounded-xl ring-fluid-cyan outline-hidden focus-visible:ring-2"
-        href={localePath(locale)}
-        aria-label="FLUID"
-      >
-        <img
-          src="/logo.webp"
-          class="h-9 w-9 object-contain sm:h-10 sm:w-10"
-          width="40"
-          height="40"
-          alt=""
-          decoding="async"
-        />
-        <span class="flex flex-col leading-none">
-          <span
-            class="text-sm font-semibold tracking-[0.14em] text-fluid-navy uppercase sm:text-[0.95rem] dark:text-white"
-          >
-            {t.nav.brand}
-          </span>
-          <span class="mt-0.5 hidden text-[0.65rem] tracking-wide text-fluid-navy sm:inline lg:hidden xl:inline dark:text-fluid-cyan-soft">
-            Soluciones dinámicas
-          </span>
-        </span>
-      </a>
+<header
+  class:list={[
+    'fluid-navbar inset-x-0 top-0 z-50 pt-[max(0.75rem,env(safe-area-inset-top))] sm:pt-[max(1rem,env(safe-area-inset-top))]',
+    overlay ? 'is-clear fixed' : 'sticky',
+  ]}
+  data-navbar
+  data-overlay={overlay ? '1' : undefined}
+>
+  <div class="mx-auto w-full max-w-(--breakpoint-2xl) px-3.5 sm:px-6 lg:px-8">
+    <nav
+      class="fluid-navbar__shell relative z-[70] w-full rounded-2xl border border-fluid-line/90 bg-white/92 px-3 py-2.5 shadow-[0_12px_36px_-26px_rgba(15,51,75,0.22)] backdrop-blur-xl sm:px-4 lg:grid lg:grid-cols-[auto_minmax(0,1fr)_auto] xl:grid-cols-[1fr_auto_1fr] lg:items-center lg:gap-4 lg:px-5 xl:gap-6 xl:px-6 lg:py-2"
+      aria-label="Global"
+    >
+      <div class="flex items-center justify-between gap-3 lg:justify-self-start">
+        <a
+          class="group flex shrink-0 items-center gap-2.5 rounded-xl ring-fluid-cyan outline-hidden focus-visible:ring-2"
+          href={localePath(locale)}
+          aria-label="FLUID"
+        >
+          <BrandLogo class="h-9 w-auto sm:h-10" />
+        </a>
 
-      <div class="flex items-center gap-2 lg:hidden">
-        <ThemeIcon />
-        <NavbarToggle />
+        <div class="flex items-center gap-2 lg:hidden">
+          <NavbarToggle />
+        </div>
       </div>
-    </div>
 
-    <div class="hidden min-w-0 items-center justify-center gap-0.5 lg:flex xl:gap-1.5">
-      {
-        navLinks.map((link) => (
+      <div class="hidden min-w-0 items-center justify-center gap-0.5 lg:flex xl:gap-1.5">
+        {navLinks.map(link => (
           <NavLink
             url={localePath(locale, link.path)}
             name={t.nav.labels[link.id]}
           />
-        ))
-      }
-    </div>
+        ))}
+      </div>
 
-    <div class="hidden shrink-0 items-center justify-end gap-2 lg:flex xl:gap-3">
-      <ProductSearch variant="nav" />
-      <ThemeIcon />
-      <PrimaryCTA
-        title={t.nav.cta}
-        url={ctaUrl}
-        variant="cyan"
-        size="sm"
-        icon="chatBubble"
-        noArrow
-      />
-    </div>
-  </nav>
+      <div class="hidden shrink-0 items-center justify-end gap-2 lg:flex xl:gap-3">
+        <ProductSearch variant="nav" />
+        <PrimaryCTA
+          title={t.nav.cta}
+          url={ctaUrl}
+          variant="terracotta"
+          size="sm"
+          icon="chatBubble"
+          noArrow
+        />
+      </div>
+    </nav>
+  </div>
 
   <div
     id="fluid-mobile-menu"
@@ -99,7 +93,7 @@ const pathname = Astro.url.pathname.replace(/\/$/, '') || '/';
     aria-hidden="true"
   >
     <div
-      class="absolute inset-0 flex h-[100dvh] max-h-[100dvh] min-h-0 flex-col bg-fluid-ice supports-[height:100svh]:h-[100svh] supports-[height:100svh]:max-h-[100svh] dark:bg-fluid-navy-deep"
+      class="absolute inset-0 flex h-[100dvh] max-h-[100dvh] min-h-0 flex-col bg-fluid-ice supports-[height:100svh]:h-[100svh] supports-[height:100svh]:max-h-[100svh]"
       data-mobile-panel
       role="dialog"
       aria-modal="true"
@@ -108,63 +102,58 @@ const pathname = Astro.url.pathname.replace(/\/$/, '') || '/';
       <div
         class="h-[calc(4.25rem+env(safe-area-inset-top))] shrink-0 sm:h-[calc(4.75rem+env(safe-area-inset-top))]"
         aria-hidden="true"
-      >
-      </div>
+      ></div>
 
       <div class="flex min-h-0 flex-1 flex-col px-5 pt-1">
         <nav
           class="flex min-h-0 flex-1 flex-col justify-center gap-1 overflow-y-auto overscroll-contain"
           aria-label="Secciones"
         >
-          {
-            navLinks.map((link) => {
-              const href = localePath(locale, link.path);
-              const target = href.replace(/\/$/, '') || '/';
-              const isActive =
-                pathname === target || pathname.startsWith(`${target}/`);
-              return (
-                <a
-                  href={href}
-                  data-astro-prefetch
-                  data-mobile-item
-                  aria-current={isActive ? 'page' : undefined}
+          {navLinks.map(link => {
+            const href = localePath(locale, link.path);
+            const target = href.replace(/\/$/, '') || '/';
+            const isActive =
+              pathname === target || pathname.startsWith(`${target}/`);
+            return (
+              <a
+                href={href}
+                data-astro-prefetch
+                data-mobile-item
+                aria-current={isActive ? 'page' : undefined}
+                class:list={[
+                  'group flex min-h-14 items-center gap-4 rounded-xl px-2 py-3.5 transition-colors duration-300',
+                  isActive ? 'bg-fluid-navy/6' : 'hover:bg-fluid-navy/5',
+                ]}
+              >
+                <span
                   class:list={[
-                    'group flex min-h-14 items-center gap-4 rounded-xl px-2 py-3.5 transition-colors duration-300',
+                    'flex h-11 w-11 shrink-0 items-center justify-center rounded-lg transition-colors duration-300',
                     isActive
-                      ? 'bg-fluid-navy/6 dark:bg-fluid-cyan/10'
-                      : 'hover:bg-fluid-navy/5 dark:hover:bg-fluid-cyan/10',
+                      ? 'bg-fluid-navy/10 text-fluid-navy'
+                      : 'bg-fluid-navy/6 text-fluid-navy group-hover:bg-fluid-navy/10',
                   ]}
                 >
-                  <span
-                    class:list={[
-                      'flex h-11 w-11 shrink-0 items-center justify-center rounded-lg transition-colors duration-300',
-                      isActive
-                        ? 'bg-fluid-navy/10 text-fluid-navy dark:bg-fluid-cyan/20 dark:text-fluid-cyan-soft'
-                        : 'bg-fluid-navy/6 text-fluid-navy group-hover:bg-fluid-navy/10 dark:bg-fluid-cyan/15 dark:text-fluid-cyan-soft',
-                    ]}
-                  >
-                    <Icon name={navIcons[link.id]} class="h-5 w-5" />
+                  <Icon name={navIcons[link.id]} class="h-5 w-5" />
+                </span>
+                <span class="flex min-w-0 flex-col gap-0.5">
+                  <span class="text-lg font-semibold tracking-tight text-fluid-ink">
+                    {t.nav.labels[link.id]}
                   </span>
-                  <span class="flex min-w-0 flex-col gap-0.5">
-                    <span class="text-lg font-semibold tracking-tight text-fluid-ink dark:text-white">
-                      {t.nav.labels[link.id]}
-                    </span>
-                    <span class="text-sm text-neutral-500 dark:text-white/45">
-                      {mobileHints[link.id]}
-                    </span>
+                  <span class="text-sm text-neutral-500">
+                    {mobileHints[link.id]}
                   </span>
-                  <Icon
-                    name="arrowRight"
-                    class="ml-auto h-4 w-4 shrink-0 text-neutral-300 transition-colors duration-300 group-hover:text-fluid-navy dark:text-white/25 dark:group-hover:text-fluid-cyan"
-                  />
-                </a>
-              );
-            })
-          }
+                </span>
+                <Icon
+                  name="arrowRight"
+                  class="ml-auto h-4 w-4 shrink-0 text-neutral-300 transition-colors duration-300 group-hover:text-fluid-navy"
+                />
+              </a>
+            );
+          })}
         </nav>
 
         <div
-          class="mt-4 shrink-0 border-t border-neutral-200/80 pt-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] dark:border-white/10"
+          class="mt-4 shrink-0 border-t border-neutral-200/80 pt-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]"
           data-mobile-item
         >
           <ProductSearch
@@ -176,7 +165,7 @@ const pathname = Astro.url.pathname.replace(/\/$/, '') || '/';
             <PrimaryCTA
               title={t.nav.cta}
               url={ctaUrl}
-              variant="cyan"
+              variant="terracotta"
               icon="chatBubble"
               noArrow
             />
@@ -188,16 +177,68 @@ const pathname = Astro.url.pathname.replace(/\/$/, '') || '/';
 </header>
 
 <style>
-  .fluid-navbar.is-scrolled .fluid-navbar__shell {
-    border-color: var(--color-fluid-line);
-    background-color: rgba(255, 255, 255, 0.96);
-    box-shadow: 0 14px 36px -24px rgba(0, 61, 96, 0.24);
+  .fluid-navbar__shell {
+    transition:
+      background-color 300ms ease,
+      border-color 300ms ease,
+      box-shadow 300ms ease,
+      padding 300ms cubic-bezier(0.23, 1, 0.32, 1);
   }
 
-  :global(.dark) .fluid-navbar.is-scrolled .fluid-navbar__shell {
-    border-color: var(--color-fluid-border-dark);
-    background-color: rgba(17, 19, 23, 0.96);
-    box-shadow: 0 18px 46px -24px rgba(0, 0, 0, 0.72);
+  /* Sobre la foto de portada: transparente y en blanco (página 6 del manual) */
+  .fluid-navbar.is-clear .fluid-navbar__shell {
+    padding-inline: 0;
+    border-color: transparent;
+    background-color: transparent;
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+
+  .is-clear :global(.brand-logo),
+  .is-clear :global(.nav-link),
+  .is-clear :global(.navbar-toggle) {
+    color: #fff;
+  }
+
+  .is-clear :global(.brand-logo path) {
+    fill: #fff;
+  }
+
+  .is-clear :global(.nav-link)::after {
+    background-color: var(--color-fluid-cyan-soft);
+  }
+
+  /* Foco visible también sobre el azul */
+  .is-clear :global(a),
+  .is-clear :global(button) {
+    --tw-ring-color: var(--color-fluid-cyan-soft);
+  }
+
+  .is-clear :global(.navbar-toggle),
+  .is-clear :global([data-search-variant='nav'] input) {
+    border-color: rgba(255, 255, 255, 0.4);
+    background-color: rgba(10, 33, 50, 0.34);
+  }
+
+  .is-clear :global([data-search-variant='nav'] input) {
+    color: #fff;
+  }
+
+  .is-clear :global([data-search-variant='nav'] input:focus) {
+    border-color: var(--color-fluid-cyan-soft);
+    background-color: rgba(10, 33, 50, 0.6);
+    box-shadow: 0 0 0 2px rgba(174, 224, 236, 0.45);
+  }
+
+  .is-clear :global([data-search-variant='nav'] input::placeholder),
+  .is-clear :global([data-search-variant='nav'] [data-search-icon]) {
+    color: rgba(255, 255, 255, 0.88);
+  }
+
+  .fluid-navbar.is-scrolled .fluid-navbar__shell {
+    border-color: var(--color-fluid-line);
+    background-color: #fff;
+    box-shadow: 0 14px 36px -24px rgba(15, 51, 75, 0.24);
   }
 
   :global(.nav-link)::after {
@@ -210,12 +251,8 @@ const pathname = Astro.url.pathname.replace(/\/$/, '') || '/';
     border-radius: 999px;
     transform: scaleX(0);
     transform-origin: center;
-    background-color: var(--color-fluid-accent);
+    background-color: var(--color-fluid-terracotta);
     transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  :global(.dark .nav-link)::after {
-    background-color: var(--color-fluid-cyan-soft);
   }
 
   :global(.nav-link:hover)::after,
@@ -225,6 +262,7 @@ const pathname = Astro.url.pathname.replace(/\/$/, '') || '/';
   }
 
   @media (prefers-reduced-motion: reduce) {
+    .fluid-navbar__shell,
     :global(.nav-link)::after {
       transition: none;
     }
@@ -238,17 +276,28 @@ const pathname = Astro.url.pathname.replace(/\/$/, '') || '/';
   if (header && header.dataset.menuReady !== '1') {
     header.dataset.menuReady = '1';
 
-    const toggle = header.querySelector<HTMLButtonElement>('[data-navbar-toggle]');
+    const toggle = header.querySelector<HTMLButtonElement>(
+      '[data-navbar-toggle]'
+    );
     const menu = header.querySelector<HTMLElement>('[data-mobile-menu]');
     const panel = header.querySelector<HTMLElement>('[data-mobile-panel]');
-    const items = panel ? panel.querySelectorAll<HTMLElement>('[data-mobile-item]') : [];
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const items = panel
+      ? panel.querySelectorAll<HTMLElement>('[data-mobile-item]')
+      : [];
+    const reduceMotion = window.matchMedia(
+      '(prefers-reduced-motion: reduce)'
+    ).matches;
     let tween: gsap.core.Timeline | null = null;
 
     const isOpen = () => header.dataset.menuOpen === '1';
 
     const syncScroll = () => {
-      header.classList.toggle('is-scrolled', window.scrollY > 10);
+      const scrolled = window.scrollY > 10;
+      header.classList.toggle('is-scrolled', scrolled);
+      header.classList.toggle(
+        'is-clear',
+        header.dataset.overlay === '1' && !scrolled && !isOpen()
+      );
     };
     syncScroll();
     window.addEventListener('scroll', syncScroll, { passive: true });
@@ -268,6 +317,7 @@ const pathname = Astro.url.pathname.replace(/\/$/, '') || '/';
     const openMenu = () => {
       if (!menu || !panel || isOpen()) return;
       setExpanded(true);
+      syncScroll();
       menu.classList.remove('pointer-events-none');
       document.documentElement.style.overflow = 'hidden';
       tween?.kill();
@@ -294,6 +344,7 @@ const pathname = Astro.url.pathname.replace(/\/$/, '') || '/';
       if (reduceMotion) {
         gsap.set([menu, panel, items], { autoAlpha: 0, y: 24 });
         menu.classList.add('pointer-events-none');
+        syncScroll();
         return;
       }
 
@@ -304,58 +355,28 @@ const pathname = Astro.url.pathname.replace(/\/$/, '') || '/';
             menu.classList.add('pointer-events-none');
             gsap.set(menu, { autoAlpha: 0 });
             gsap.set(items, { y: 12, autoAlpha: 0 });
+            syncScroll();
           },
         })
         .to(items, { y: 8, autoAlpha: 0, duration: 0.16, stagger: 0.02 }, 0)
         .to(panel, { y: 18, autoAlpha: 0, duration: 0.24 }, 0.04);
     };
 
-    toggle?.addEventListener('click', (event) => {
+    toggle?.addEventListener('click', event => {
       event.preventDefault();
       if (isOpen()) closeMenu();
       else openMenu();
     });
 
-    menu?.querySelectorAll('a').forEach((link) => {
+    menu?.querySelectorAll('a').forEach(link => {
       link.addEventListener('click', () => closeMenu());
     });
-    window.addEventListener('keydown', (event) => {
+    window.addEventListener('keydown', event => {
       if (event.key === 'Escape' && isOpen()) closeMenu();
     });
     window.addEventListener('resize', () => {
-      if (window.matchMedia('(min-width: 1024px)').matches && isOpen()) closeMenu();
+      if (window.matchMedia('(min-width: 1024px)').matches && isOpen())
+        closeMenu();
     });
   }
-</script>
-
-<script is:inline>
-  const HSThemeAppearance = {
-    init() {
-      const saved = localStorage.getItem('hs_theme');
-      if (!saved) return;
-      this.setAppearance(saved, false, false);
-    },
-    _resetStylesOnLoad() {
-      const $resetStyles = document.createElement('style');
-      $resetStyles.innerText = `*{transition: unset !important;}`;
-      $resetStyles.setAttribute('data-hs-appearance-onload-styles', '');
-      document.head.appendChild($resetStyles);
-      return $resetStyles;
-    },
-    setAppearance(theme, saveInStore = true, dispatchEvent = true) {
-      const $resetStylesEl = this._resetStylesOnLoad();
-      if (saveInStore) localStorage.setItem('hs_theme', theme);
-      if (theme === 'dark') document.documentElement.classList.add('dark');
-      else document.documentElement.classList.remove('dark');
-      setTimeout(() => $resetStylesEl.remove());
-      if (dispatchEvent) {
-        window.dispatchEvent(new CustomEvent('on-hs-appearance-change', { detail: theme }));
-      }
-    },
-    getAppearance() {
-      return localStorage.getItem('hs_theme') || 'default';
-    },
-  };
-  HSThemeAppearance.init();
-  window.HSThemeAppearance = HSThemeAppearance;
 </script>
