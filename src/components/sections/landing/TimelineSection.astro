@@ -1,7 +1,8 @@
 ---
 /**
- * Línea de tiempo horizontal. En escritorio la sección queda fija y el scroll
- * la recorre de lado; en pantallas táctiles se desliza con el dedo.
+ * Línea de tiempo horizontal. La sección queda fija y el scroll vertical la
+ * recorre de lado, también en celular. En pantallas muy bajas (celular
+ * apaisado) no se fija y se desliza con el dedo.
  */
 import BrandPattern from '@components/BrandPattern.astro';
 
@@ -146,6 +147,46 @@ const { title, subTitle, entries } = Astro.props;
     overflow: visible;
   }
 
+  /* Celular: menos aire para que la tarjeta más larga entre entera */
+  @media (width < 40rem) {
+    .timeline-pin:global(.is-pinned) {
+      justify-content: flex-start;
+      padding-block: 6rem 1rem;
+    }
+
+    .is-pinned .timeline-scroller {
+      margin-top: 1.25rem;
+    }
+
+    .is-pinned article {
+      margin-top: 0.875rem;
+    }
+  }
+
+  /* Celulares bajos: letra y márgenes más chicos */
+  @media (width < 40rem) and (height < 45rem) {
+    .timeline-pin {
+      --card: min(84vw, 21rem);
+    }
+
+    .timeline-pin:global(.is-pinned) {
+      padding-block: 5.5rem 0.5rem;
+    }
+
+    .is-pinned article {
+      padding: 0.875rem 1rem;
+    }
+
+    .is-pinned article ul {
+      margin-top: 0.625rem;
+      gap: 0.25rem;
+    }
+
+    .is-pinned article li {
+      font-size: 0.85rem;
+    }
+  }
+
   /* Notebooks de poca altura: todo entra fijo, sin cortarse abajo */
   @media (height < 45rem) {
     .timeline-pin:global(.is-pinned) {
@@ -168,6 +209,8 @@ const { title, subTitle, entries } = Astro.props;
   import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
   gsap.registerPlugin(ScrollTrigger);
+  // La barra del navegador del celular no recalcula la sección a mitad de camino
+  ScrollTrigger.config({ ignoreMobileResize: true });
 
   const section = document.querySelector<HTMLElement>('[data-timeline]');
   const pin = section?.querySelector<HTMLElement>('[data-timeline-pin]');
@@ -202,7 +245,7 @@ const { title, subTitle, entries } = Astro.props;
 
     const media = gsap.matchMedia();
     const motion = '(prefers-reduced-motion: no-preference)';
-    const roomy = '(min-width: 1024px) and (min-height: 640px)';
+    const roomy = '(min-height: 600px)';
 
     media.add(`${motion} and ${roomy}`, () => {
       const distance = () => track.offsetWidth - window.innerWidth;
@@ -218,6 +261,7 @@ const { title, subTitle, entries } = Astro.props;
           start: 'top top',
           end: () => `+=${distance() * 1.15}`,
           pin: true,
+          anticipatePin: 1,
           scrub: true,
           invalidateOnRefresh: true,
           refreshPriority: 1,
@@ -235,20 +279,17 @@ const { title, subTitle, entries } = Astro.props;
       };
     });
 
-    media.add(
-      `${motion} and (max-width: 1023.98px), ${motion} and (max-height: 639.98px)`,
-      () => {
-        const update = () => {
-          const max = scroller.scrollWidth - scroller.clientWidth;
-          setProgress(max > 0 ? Math.min(1, scroller.scrollLeft / max) : 1);
-        };
-        update();
-        scroller.addEventListener('scroll', update, { passive: true });
-        return () => {
-          scroller.removeEventListener('scroll', update);
-          reset();
-        };
-      }
-    );
+    media.add(`${motion} and (max-height: 599.98px)`, () => {
+      const update = () => {
+        const max = scroller.scrollWidth - scroller.clientWidth;
+        setProgress(max > 0 ? Math.min(1, scroller.scrollLeft / max) : 1);
+      };
+      update();
+      scroller.addEventListener('scroll', update, { passive: true });
+      return () => {
+        scroller.removeEventListener('scroll', update);
+        reset();
+      };
+    });
   }
 </script>

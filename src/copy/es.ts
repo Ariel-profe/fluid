@@ -491,7 +491,7 @@ export const es = {
       families: 'Familias',
       docs: 'Fichas y manuales PDF',
     },
-    directory: 'Acceso directo por familia',
+    otherFamilies: 'Otras familias de',
     productCount: (count: number) =>
       count === 1 ? '1 modelo' : `${count} modelos`,
     project: {

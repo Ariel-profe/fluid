@@ -56,7 +56,11 @@ export function initImageCarousel(root: HTMLElement): void {
       caption.textContent = source.textContent?.trim() || '';
     }
     if (counter) {
-      counter.textContent = `Foto ${index + 1} de ${slides.length}`;
+      counter.textContent = `${index + 1}/${slides.length}`;
+      counter.setAttribute(
+        'aria-label',
+        `Foto ${index + 1} de ${slides.length}`
+      );
     }
 
     dots.forEach((dot, i) => {

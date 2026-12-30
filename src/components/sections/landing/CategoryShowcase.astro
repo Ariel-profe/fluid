@@ -4,7 +4,7 @@
  * recortado (manual, pág. 5). La primera línea ocupa el lugar principal.
  */
 import BrandPattern from '@components/BrandPattern.astro';
-import Icon from '@components/ui/icons/Icon.astro';
+import CardArrow from '@components/ui/buttons/CardArrow.astro';
 import { sentenceCase } from '@lib/utils';
 import { categories, getCategoryHref } from '../../../../data/products';
 
@@ -61,12 +61,7 @@ const lines = categories.map(category => ({
               </p>
             )}
           </div>
-          <span
-            class="line-arrow inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/40 sm:h-10 sm:w-10"
-            aria-hidden="true"
-          >
-            <Icon name="arrowRight" class="h-4 w-4" />
-          </span>
+          <CardArrow tone="dark" />
         </div>
       </a>
     ))}
@@ -123,12 +118,6 @@ const lines = categories.map(category => ({
     transition: transform 0.45s cubic-bezier(0.23, 1, 0.32, 1);
   }
 
-  .line-arrow {
-    transition:
-      background-color 0.2s ease,
-      color 0.2s ease;
-  }
-
   .line:first-child {
     grid-column: span 2;
   }
@@ -178,12 +167,7 @@ const lines = categories.map(category => ({
 
   @media (hover: hover) and (pointer: fine) {
     .line:hover .line-image {
-      transform: translate(-50%, -50%) scale(1.04);
-    }
-
-    .line:hover .line-arrow {
-      color: var(--color-fluid-navy);
-      background-color: #fff;
+      transform: translate(-50%, -50%) scale(1.03);
     }
   }
 

@@ -59,6 +59,51 @@ function freezeScroll(run: () => void): void {
   });
 }
 
+const words = (value: string): string[] =>
+  normalize(value)
+    .split(/[^a-z0-9]+/)
+    .filter(Boolean);
+
+/**
+ * Cada palabra buscada tiene que ser el comienzo de una palabra del producto
+ * ("tri" encuentra "Triple" y "Trunnion" no, ni "industrial"). Primero van los
+ * que coinciden por nombre, después por marca o ficha y al final por
+ * descripción. Si nada empieza así, se busca el texto en cualquier parte
+ * (códigos como "F15" dentro de "RF15").
+ */
+function rankProducts(
+  products: SearchProduct[],
+  query: string
+): SearchProduct[] {
+  const terms = words(query);
+  if (!terms.length) return [];
+
+  const startsWords = (text: string) => {
+    const list = words(text);
+    return terms.every(term => list.some(word => word.startsWith(term)));
+  };
+  const fields = (product: SearchProduct) => [
+    product.name,
+    `${product.name} ${product.brand} ${product.specs}`,
+    `${product.name} ${product.brand} ${product.specs} ${product.description}`,
+  ];
+
+  const ranked = products
+    .map(product => ({
+      product,
+      rank: fields(product).findIndex(startsWords),
+    }))
+    .filter(entry => entry.rank >= 0)
+    .sort((a, b) => a.rank - b.rank)
+    .map(entry => entry.product);
+  if (ranked.length) return ranked;
+
+  return products.filter(product => {
+    const haystack = normalize(fields(product)[2]!);
+    return terms.every(term => haystack.includes(term));
+  });
+}
+
 export function initProductSearch(
   products: SearchProduct[],
   hint: string,
@@ -104,7 +149,7 @@ export function initProductSearch(
               ? `<span class="shrink-0 font-mono text-[0.62rem] font-semibold uppercase tracking-wider text-fluid-accent">${escapeHtml(extBrand)}</span>`
               : '';
             return `
-            <a href="${escapeHtml(item.href)}" class="block rounded-lg px-3 py-2 transition-colors duration-150 hover:bg-fluid-ice" role="option">
+            <a href="${escapeHtml(item.href)}" class="block rounded-lg px-3 py-2 transition-colors duration-150 hover:bg-fluid-ice aria-selected:bg-fluid-ice" role="option">
               <span class="flex items-baseline justify-between gap-2">
                 <span class="truncate font-display text-sm font-bold text-fluid-navy">${escapeHtml(item.name)}</span>
                 ${brandTag}
@@ -124,18 +169,30 @@ export function initProductSearch(
         render([], input.value);
         return;
       }
-      const matches = products.filter(product => {
-        const haystack = normalize(
-          [
-            product.name,
-            product.description,
-            product.brand,
-            product.specs,
-          ].join(' ')
-        );
-        return haystack.includes(q);
+      render(rankProducts(products, q), input.value);
+      // La primera sugerencia queda marcada: es la que abre Enter
+      select(0);
+    };
+
+    let selected = 0;
+    const options = () => [
+      ...results.querySelectorAll<HTMLAnchorElement>('[role="option"]'),
+    ];
+    const select = (next: number) => {
+      const list = options();
+      if (!list.length) return;
+      selected = (next + list.length) % list.length;
+      list.forEach((option, index) => {
+        option.setAttribute('aria-selected', String(index === selected));
       });
-      render(matches, input.value);
+      const option = list[selected]!;
+      const { offsetTop, offsetHeight } = option;
+      if (offsetTop < results.scrollTop) results.scrollTop = offsetTop;
+      else if (
+        offsetTop + offsetHeight >
+        results.scrollTop + results.clientHeight
+      )
+        results.scrollTop = offsetTop + offsetHeight - results.clientHeight;
     };
 
     input.addEventListener('input', search);
@@ -162,6 +219,15 @@ export function initProductSearch(
       }
     });
     input.addEventListener('keydown', event => {
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        event.preventDefault();
+        select(selected + (event.key === 'ArrowDown' ? 1 : -1));
+      }
+      if (event.key === 'Enter' && !event.isComposing) {
+        event.preventDefault();
+        if (results.hidden) search();
+        options()[selected]?.click();
+      }
       if (event.key === 'Escape') {
         results.classList.add('hidden');
         results.hidden = true;

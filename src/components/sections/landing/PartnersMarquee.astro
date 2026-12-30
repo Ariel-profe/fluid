@@ -11,7 +11,9 @@ interface Props {
 const { title, subTitle, linkLabel } = Astro.props;
 // La segunda copia cierra el ciclo; los lectores de pantalla leen solo la primera.
 const copies = [false, true];
-const duration = `${Math.round(PARTNERS.length * 3.5)}s`;
+const half = Math.ceil(PARTNERS.length / 2);
+const rows = [PARTNERS.slice(0, half), PARTNERS.slice(half)];
+const duration = `${Math.round(half * 3.5)}s`;
 ---
 
 <section id="clientes" class="full-bleed bg-white band-gap">
@@ -26,34 +28,38 @@ const duration = `${Math.round(PARTNERS.length * 3.5)}s`;
       </a>
     </div>
 
-    <div class="partners-window mt-7 overflow-hidden lg:mt-9">
-      <div
-        class="partners-track flex w-max"
-        style={`animation-duration: ${duration}`}
-      >
-        {copies.map(isCopy => (
-          <ul
-            class:list={['flex shrink-0', isCopy && 'partners-copy']}
-            aria-hidden={isCopy ? 'true' : undefined}
+    <div class="mt-7 grid gap-2 lg:mt-9 lg:gap-4">
+      {rows.map((row, rowIndex) => (
+        <div class="partners-window overflow-hidden">
+          <div
+            class="partners-track flex w-max"
+            style={`animation-duration: ${duration}; animation-direction: ${rowIndex ? 'reverse' : 'normal'}`}
           >
-            {PARTNERS.map(partner => (
-              <li
-                class="mr-10 flex h-16 w-32 items-center justify-center lg:mr-14 lg:h-20 lg:w-40"
-                title={partner.name}
+            {copies.map(isCopy => (
+              <ul
+                class:list={['flex shrink-0', isCopy && 'partners-copy']}
+                aria-hidden={isCopy ? 'true' : undefined}
               >
-                <img
-                  src={partner.logo}
-                  alt={isCopy ? '' : partner.name}
-                  class="max-h-full max-w-full object-contain"
-                  style={`height: calc(3.35rem * ${partner.logoScale ?? 1})`}
-                  loading="lazy"
-                  decoding="async"
-                />
-              </li>
+                {row.map(partner => (
+                  <li
+                    class="mr-7 flex h-12 w-24 items-center justify-center lg:mr-12 lg:h-14 lg:w-30"
+                    title={partner.name}
+                  >
+                    <img
+                      src={partner.logo}
+                      alt={isCopy ? '' : partner.name}
+                      class="max-h-full max-w-full object-contain"
+                      style={`height: calc(2.4rem * ${partner.logoScale ?? 1})`}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </li>
+                ))}
+              </ul>
             ))}
-          </ul>
-        ))}
-      </div>
+          </div>
+        </div>
+      ))}
     </div>
   </div>
 </section>

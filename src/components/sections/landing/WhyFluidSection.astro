@@ -1,7 +1,8 @@
 ---
 /**
  * Motivos sobre marfil con ondas terracota (manual, pág. 4). Cada motivo
- * cambia la foto al pasar el mouse, tocarlo o enfocarlo con el teclado.
+ * cambia la foto al pasar el mouse, tocarlo o enfocarlo con el teclado, y
+ * avanzan solos mientras la sección está a la vista.
  */
 import BrandPattern from '@components/BrandPattern.astro';
 
@@ -178,5 +179,41 @@ const { title, subTitle, items } = Astro.props;
     });
 
     new ResizeObserver(placeBar).observe(list);
+
+    // Sin movimiento reducido: pasa solo, y frena con el mouse o el teclado encima
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let timer: number | undefined;
+    let visible = false;
+    let hovering = false;
+
+    const schedule = () => {
+      window.clearTimeout(timer);
+      if (!visible || hovering || list.querySelector(':focus-visible')) return;
+      timer = window.setTimeout(() => {
+        select((current + 1) % items.length);
+        schedule();
+      }, 5500);
+    };
+
+    new IntersectionObserver(
+      ([entry]) => {
+        visible = entry.isIntersecting;
+        schedule();
+      },
+      { threshold: 0.35 }
+    ).observe(root);
+
+    list.addEventListener('pointerenter', event => {
+      hovering = event.pointerType === 'mouse';
+      schedule();
+    });
+    list.addEventListener('pointerleave', () => {
+      hovering = false;
+      schedule();
+    });
+    // Elegir a mano reinicia la cuenta
+    list.addEventListener('click', schedule);
+    list.addEventListener('focusin', schedule);
+    list.addEventListener('focusout', () => requestAnimationFrame(schedule));
   });
 </script>

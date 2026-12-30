@@ -31,9 +31,13 @@ const EXPECTATIONS = {
     'Por qué elegir FLUID',
     '/brand/hero-agua.avif',
   ],
-  '/productos/': ['Catálogo industrial', 'Acceso directo por familia'],
+  '/productos/': ['Catálogo industrial', 'Categorías del catálogo'],
   '/productos/valvulas/': ['Válvulas Industriales', 'data-category-hub'],
-  '/productos/valvulas/mariposa/': ['Mariposa', 'modelos disponibles'],
+  '/productos/valvulas/mariposa/': [
+    'Mariposa',
+    'modelos disponibles',
+    'Otras familias de',
+  ],
   '/productos/actuadores-y-accesorios/': [
     'Actuadores y Accesorios',
     'Serie 98',

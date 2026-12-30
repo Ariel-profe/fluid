@@ -5,6 +5,7 @@ import ProductCard from '@components/ui/cards/ProductCard.astro';
 import {
   getCategoryHref,
   getProductHref,
+  getSubcategoryHref,
   type Category,
   type Subcategory,
 } from '../../data/products';
@@ -26,6 +27,10 @@ const t = getCopy(locale);
 const image = subcategory.products
   .map(product => getCutout(product.image))
   .find(Boolean);
+const siblings = category.subcategories.filter(
+  sub => sub.id !== subcategory.id
+);
+const { otherFamilies, productCount } = t.productsIndex;
 ---
 
 <MainLayout
@@ -69,5 +74,32 @@ const image = subcategory.products
         />
       ))}
     </div>
+
+    {siblings.length > 0 && (
+      <nav
+        class="mt-12 border-t border-fluid-line pt-7 lg:mt-16"
+        aria-labelledby="other-families"
+      >
+        <h2 id="other-families" class="family-title">
+          {otherFamilies} {sentenceCase(category.name).toLowerCase()}
+        </h2>
+        <ul class="mt-4 flex flex-wrap gap-2">
+          {siblings.map(sub => (
+            <li>
+              <a
+                href={getSubcategoryHref(category, sub)}
+                data-astro-prefetch
+                class="flex min-h-11 items-center gap-2 rounded-full border border-fluid-line bg-white py-1.5 pr-1.5 pl-4 text-[0.95rem] font-semibold text-fluid-navy transition-colors duration-150 hover:border-fluid-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fluid-accent"
+              >
+                {sub.name}
+                <span class="badge-terracotta">
+                  {productCount(sub.products.length)}
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    )}
   </section>
 </MainLayout>

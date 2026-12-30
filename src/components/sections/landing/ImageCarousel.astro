@@ -1,4 +1,6 @@
 ---
+import Icon from '@components/ui/icons/Icon.astro';
+
 interface Slide {
   src: string;
   alt: string;
@@ -54,58 +56,59 @@ const initialCaption = slides[0]?.caption ?? slides[0]?.alt ?? '';
     </div>
 
     {/* Consola inferior limpia fuera de la imagen */}
-    <div class="flex flex-wrap items-center justify-between gap-3 border-t border-fluid-line bg-white px-4 py-3 sm:px-6 sm:py-3.5">
-      <div class="flex min-w-0 items-center gap-3">
-        <span
-          class="shrink-0 rounded bg-fluid-ice px-2 py-0.5 text-xs font-semibold text-fluid-navy tabular-nums"
-          data-carousel-counter
-        >
-          Foto 1 de {slides.length}
-        </span>
-        <p
-          class="truncate text-sm font-medium text-fluid-ink sm:text-base"
-          data-carousel-caption
-        >
-          {initialCaption}
-        </p>
+    <div class="flex items-center gap-3 border-t border-fluid-line bg-white px-4 py-3 sm:px-6 sm:py-3.5">
+      <p
+        class="min-w-0 flex-1 text-sm leading-snug font-medium text-balance text-fluid-ink sm:text-base"
+        data-carousel-caption
+      >
+        {initialCaption}
+      </p>
+
+      <div
+        class="hidden shrink-0 items-center gap-1.5 sm:flex"
+        data-carousel-dots
+      >
+        {slides.map((_, index) => (
+          <button
+            type="button"
+            class:list={[
+              'h-2 w-2 rounded-full transition-[background-color,transform] duration-150',
+              index === 0
+                ? 'scale-110 bg-fluid-terracotta'
+                : 'bg-fluid-line hover:bg-fluid-accent/50',
+            ]}
+            aria-label={`Ir a imagen ${index + 1}`}
+            data-carousel-dot
+            data-index={index}
+          />
+        ))}
       </div>
 
-      <div class="flex shrink-0 items-center gap-3">
-        <div class="hidden items-center gap-1.5 sm:flex" data-carousel-dots>
-          {slides.map((_, index) => (
-            <button
-              type="button"
-              class:list={[
-                'h-2 w-2 rounded-full transition-[background-color,transform] duration-150',
-                index === 0
-                  ? 'scale-110 bg-fluid-terracotta'
-                  : 'bg-fluid-line hover:bg-fluid-accent/50',
-              ]}
-              aria-label={`Ir a imagen ${index + 1}`}
-              data-carousel-dot
-              data-index={index}
-            />
-          ))}
-        </div>
+      <span
+        class="shrink-0 text-sm font-semibold text-fluid-muted tabular-nums"
+        aria-label={`Foto 1 de ${slides.length}`}
+        data-carousel-counter
+      >
+        1/{slides.length}
+      </span>
 
-        <div class="flex items-center gap-1.5">
-          <button
-            type="button"
-            class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-fluid-line bg-fluid-ice text-fluid-navy transition-[border-color,background-color,color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:border-fluid-accent hover:bg-white hover:text-fluid-accent active:scale-[0.95]"
-            data-carousel-prev
-            aria-label="Imagen anterior"
-          >
-            ←
-          </button>
-          <button
-            type="button"
-            class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-fluid-line bg-fluid-ice text-fluid-navy transition-[border-color,background-color,color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:border-fluid-accent hover:bg-white hover:text-fluid-accent active:scale-[0.95]"
-            data-carousel-next
-            aria-label="Imagen siguiente"
-          >
-            →
-          </button>
-        </div>
+      <div class="flex shrink-0 items-center gap-1.5">
+        <button
+          type="button"
+          class="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-fluid-line bg-fluid-ice text-fluid-navy transition-[border-color,background-color,color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:border-fluid-navy hover:bg-fluid-navy hover:text-white active:scale-[0.97]"
+          data-carousel-prev
+          aria-label="Imagen anterior"
+        >
+          <Icon name="arrowLeft" class="h-4 w-4" />
+        </button>
+        <button
+          type="button"
+          class="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-fluid-line bg-fluid-ice text-fluid-navy transition-[border-color,background-color,color,transform] duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] hover:border-fluid-navy hover:bg-fluid-navy hover:text-white active:scale-[0.97]"
+          data-carousel-next
+          aria-label="Imagen siguiente"
+        >
+          <Icon name="arrowRight" class="h-4 w-4" />
+        </button>
       </div>
 
       {slides.map((slide, index) => (

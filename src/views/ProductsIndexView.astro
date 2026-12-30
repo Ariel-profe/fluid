@@ -5,14 +5,8 @@ import PageHero from '@components/sections/PageHero.astro';
 import CategoryGrid from '@components/sections/landing/CategoryGrid.astro';
 import PrimaryCTA from '@components/ui/buttons/PrimaryCTA.astro';
 import SecondaryCTA from '@components/ui/buttons/SecondaryCTA.astro';
-import {
-  categories,
-  getAllProducts,
-  getCategoryHref,
-  getSubcategoryHref,
-} from '../../data/products';
+import { categories, getAllProducts } from '../../data/products';
 import { getCopy } from '@/copy';
-import { sentenceCase } from '@lib/utils';
 import { localePath, type MarketingLocale } from '@utils/locale';
 import { routes } from '@utils/routes';
 
@@ -76,44 +70,6 @@ const featuredBrands = [
       {t.home.categories.brandsLabel}: {featuredBrands.join(', ')}.
     </p>
   </CategoryGrid>
-
-  <section
-    class="w-full pt-12 lg:pt-17"
-    aria-labelledby="subfamilies-directory"
-  >
-    <h2 id="subfamilies-directory" class="section-title">
-      {copy.directory}
-    </h2>
-    <div class="mt-7 divide-y divide-fluid-line border-y border-fluid-line">
-      {categories.map(cat => (
-        <div class="grid gap-3 py-5 lg:grid-cols-[13.5rem_minmax(0,1fr)] lg:gap-6 lg:py-6">
-          <h3 class="text-lg leading-tight font-bold tracking-tight text-fluid-navy lg:pt-1.5">
-            <a href={getCategoryHref(cat)} class="hover:text-fluid-accent">
-              {sentenceCase(cat.name)}
-            </a>
-          </h3>
-          <ul class="grid gap-2 sm:grid-cols-2 sm:gap-2.5 xl:grid-cols-3">
-            {cat.subcategories.map(sub => (
-              <li>
-                <a
-                  href={getSubcategoryHref(cat, sub)}
-                  data-astro-prefetch
-                  class="flex h-full min-h-12 items-center justify-between gap-2 rounded-xl border border-fluid-line bg-white py-2 pr-2.5 pl-3.5 transition-colors duration-150 hover:border-fluid-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fluid-accent sm:pl-4"
-                >
-                  <span class="leading-snug font-semibold text-balance text-fluid-navy">
-                    {sub.name}
-                  </span>
-                  <span class="badge-terracotta">
-                    {copy.productCount(sub.products.length)}
-                  </span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
-      ))}
-    </div>
-  </section>
 
   <section class="w-full py-12 lg:py-17">
     <div class="grid gap-3 sm:gap-4 lg:grid-cols-2">

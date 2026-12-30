@@ -25,6 +25,33 @@ const contactLinks = [
 
 const [street, city, province] = CONTACT.address.split(', ');
 
+const productLinks = categories.map(category => ({
+  label: sentenceCase(category.name),
+  href: getCategoryHref(category),
+}));
+const mobileGroups = [
+  { title: footer.links.products, links: productLinks },
+  {
+    title: footer.sectionTitles.company,
+    links: [
+      ...companyLinks.map(link => ({
+        label: footer.links[link.id],
+        href: localePath(locale, link.path),
+      })),
+      contactLinks[0]!,
+    ],
+  },
+];
+const mobileSocial = [
+  { label: 'WhatsApp', href: socialLinks.whatsapp, icon: 'whatsapp' as const },
+  {
+    label: 'Instagram',
+    href: socialLinks.instagram,
+    icon: 'instagram' as const,
+  },
+  { label: 'Email', href: socialLinks.email, icon: 'envelopeOpen' as const },
+];
+
 const linkClass =
   'inline-flex min-h-8 items-center rounded-sm text-[0.95rem] text-white/80 ring-fluid-cyan outline-hidden transition-colors duration-150 hover:text-white focus-visible:ring-2';
 const headingClass = 'text-[0.95rem] font-semibold text-fluid-cyan-soft';
@@ -125,8 +152,55 @@ const rowClass = 'flex items-center justify-between gap-4 py-2.5';
       </div>
     </div>
 
-    <div class="grid grid-cols-2 gap-x-5 gap-y-8 py-8 sm:grid-cols-3 lg:flex lg:justify-between lg:gap-10 lg:py-10">
-      <div class="col-span-full">
+    {/* Celular: grupos plegables a todo el ancho y redes a un toque */}
+    <div class="sm:hidden">
+      {mobileGroups.map(group => (
+        <details
+          class="footer-group border-b border-fluid-cyan-soft/20"
+          name="footer"
+        >
+          <summary class="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 text-lg font-bold tracking-tight ring-fluid-cyan outline-hidden focus-visible:ring-2">
+            {group.title}
+            <Icon
+              name="chevronDown"
+              class="footer-chevron h-5 w-5 text-fluid-cyan-soft"
+            />
+          </summary>
+          <ul class="pb-3">
+            {group.links.map(link => (
+              <li>
+                <a
+                  href={link.href}
+                  class="flex min-h-11 items-center text-white/85"
+                >
+                  {link.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </details>
+      ))}
+      <ul class="flex justify-center gap-3 pt-6">
+        {mobileSocial.map(link => (
+          <li>
+            <a
+              href={link.href}
+              target={link.href.startsWith('http') ? '_blank' : undefined}
+              rel={
+                link.href.startsWith('http') ? 'noopener noreferrer' : undefined
+              }
+              class="inline-flex h-12 w-12 items-center justify-center rounded-full border border-white/40 ring-fluid-cyan outline-hidden transition-colors duration-150 hover:bg-white hover:text-fluid-navy focus-visible:ring-2"
+              aria-label={link.label}
+            >
+              <Icon name={link.icon} class="h-5 w-5" />
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <div class="grid grid-cols-1 gap-x-5 gap-y-8 py-8 sm:grid-cols-3 lg:flex lg:justify-between lg:gap-10 lg:py-10">
+      <div class="col-span-full flex flex-col items-center text-center sm:items-start sm:text-left">
         <a
           href={localePath(locale)}
           class="inline-block rounded-lg ring-fluid-cyan outline-hidden focus-visible:ring-2"
@@ -136,7 +210,7 @@ const rowClass = 'flex items-center justify-between gap-4 py-2.5';
         <BrandTagline tone="light" class="mt-5 text-2xl" />
       </div>
 
-      <nav aria-label={footer.links.products} class="row-span-2 sm:row-span-1">
+      <nav aria-label={footer.links.products} class="hidden sm:block">
         <p class={headingClass}>{footer.links.products}</p>
         <ul class="mt-2">
           {categories.map(category => (
@@ -149,7 +223,7 @@ const rowClass = 'flex items-center justify-between gap-4 py-2.5';
         </ul>
       </nav>
 
-      <nav aria-label={footer.sectionTitles.company}>
+      <nav aria-label={footer.sectionTitles.company} class="hidden sm:block">
         <p class={headingClass}>{footer.sectionTitles.company}</p>
         <ul class="mt-2">
           {companyLinks.map(link => (
@@ -162,7 +236,7 @@ const rowClass = 'flex items-center justify-between gap-4 py-2.5';
         </ul>
       </nav>
 
-      <nav aria-label={footer.sectionTitles.contact}>
+      <nav aria-label={footer.sectionTitles.contact} class="hidden sm:block">
         <p class={headingClass}>{footer.sectionTitles.contact}</p>
         <ul class="mt-2">
           {contactLinks.map(link => (
@@ -213,6 +287,18 @@ const rowClass = 'flex items-center justify-between gap-4 py-2.5';
     mask-image:
       url('/brand/pattern.svg'),
       linear-gradient(to top, #000 30%, transparent 66%);
+  }
+
+  .footer-group summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .footer-group :global(.footer-chevron) {
+    transition: transform 220ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+
+  .footer-group[open] :global(.footer-chevron) {
+    transform: rotate(180deg);
   }
 
   .copy-button :global(.copy-icon) {

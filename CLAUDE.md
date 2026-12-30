@@ -68,9 +68,11 @@ Alias: `@/` → `src/`, `@data/` → `src/data_files/` (**no** `data/`), `@compa
 - Estilos con utilidades Tailwind y tokens `fluid-*`. Un solo tema: no hay modo oscuro ni `dark:`.
 - En los textos visibles del catálogo: **categorías** (primer nivel), **familias** (segundo nivel) y
   **modelos** (productos). No llamar "línea" ni "subfamilia" a esos niveles.
+- Flechas: en tarjetas, `CardArrow` (`tone="dark"` sobre azul); en botones y controles, los iconos
+  `arrowRight` / `arrowLeft`. No usar caracteres `← →` ni dibujar otra flecha.
 - CTAs: `PrimaryCTA` / `SecondaryCTA`. Iconos: nombres tipados de `ui/icons/icons.ts`.
-- Sin números sueltos: toda cantidad lleva su palabra ("8 modelos", "Foto 1 de 8"), con singular y plural
-  (`productCount`).
+- Sin números sueltos: toda cantidad lleva su palabra ("8 modelos"), con singular y plural
+  (`productCount`). Única excepción, pedida por el cliente: el contador del carrusel de fotos ("2/8").
 - Textos: sin palabras sueltas ni cortes con "…". `text-wrap` ya viene en `global.css` (no repetirlo) y
   `lib/typography.ts` (middleware) une normas, medidas y códigos ("API 609", "GPM-700"). Las tarjetas muestran una
   frase completa de `lib/card-summary.ts`; si no queda bien, escribir `cardText` en el producto.
@@ -107,8 +109,8 @@ Alias: `@/` → `src/`, `@data/` → `src/data_files/` (**no** `data/`), `@compa
   zona libre; nunca detrás de textos o botones, y a lo sumo una vez por pantalla.
 - Utilidades propias en `global.css`: `section-title`, `full-bleed`, `page-container`, `text-link`, `family-title`,
   `filter-chip`, `bullet`, `section-gap` y `band-gap` (separación vertical entre bloques).
-- Línea de tiempo: horizontal (`TimelineSection.astro`), fija al bajar en escritorio y deslizable en
-  celular. La empresa pidió evitar las verticales altas.
+- Línea de tiempo: horizontal (`TimelineSection.astro`), la sección queda fija y el scroll la recorre,
+  en escritorio y en celular (se desliza con el dedo solo en pantallas de menos de 600 px de alto). La empresa pidió evitar las verticales altas.
 - Clientes: `ClientsWall.astro`; al cambiar la cantidad de logos, revisar que las filas queden completas.
 - Categorías sobre azul: `CategoryShowcase.astro`, con la foto sin fondo del campo `cutout`
   (`public/categories/recortes/`).

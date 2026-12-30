@@ -13,17 +13,21 @@ const representedBrands = [
     type: 'logo' as const,
     name: 'Bray Controls',
     src: '/brands/bray.png',
+    size: 'h-4.5 sm:h-5.5',
     href: `${routes.products}/valvulas`,
   },
   {
     type: 'logo' as const,
     name: 'Weisz Instrumentación',
     src: '/brands/weisz.png',
+    size: 'h-4.5 sm:h-5.5',
     href: `${routes.products}/caudal-presion-temperatura`,
   },
   {
-    type: 'text' as const,
+    type: 'logo' as const,
     name: 'Valvtronic',
+    src: '/brands/valvtronic.svg',
+    size: 'h-3 sm:h-4',
     href: `${routes.products}/actuadores-y-accesorios`,
   },
   {
@@ -34,25 +38,27 @@ const representedBrands = [
 ];
 ---
 
-<div class="mt-8 flex flex-wrap items-center gap-x-7 gap-y-3 sm:gap-x-10">
+<div class="mt-8 flex flex-wrap items-center gap-x-10 gap-y-3">
   <p class="w-full text-[0.95rem] text-fluid-muted sm:w-auto">{label}</p>
-  {representedBrands.map(brand => (
-    <a
-      href={brand.href}
-      data-astro-prefetch
-      class="inline-flex min-h-10 items-center rounded-md text-lg font-bold tracking-tight text-fluid-navy ring-fluid-accent outline-hidden transition-opacity duration-150 hover:opacity-70 focus-visible:ring-2"
-      title={`Explorar productos de ${brand.name}`}
-    >
-      {brand.type === 'logo' ? (
-        <img
-          src={brand.src}
-          alt={brand.name}
-          class="h-5.5 w-auto object-contain mix-blend-multiply"
-          loading="lazy"
-        />
-      ) : (
-        brand.name
-      )}
-    </a>
-  ))}
+  <div class="grid w-full grid-cols-2 justify-items-center gap-y-2 min-[23.4375rem]:flex min-[23.4375rem]:items-center min-[23.4375rem]:justify-between sm:w-auto sm:gap-x-10">
+    {representedBrands.map(brand => (
+      <a
+        href={brand.href}
+        data-astro-prefetch
+        class="inline-flex min-h-10 items-center rounded-md text-base font-bold tracking-tight text-fluid-navy sm:text-lg ring-fluid-accent outline-hidden transition-opacity duration-150 hover:opacity-70 focus-visible:ring-2"
+        title={`Explorar productos de ${brand.name}`}
+      >
+        {brand.type === 'logo' ? (
+          <img
+            src={brand.src}
+            alt={brand.name}
+            class={`w-auto object-contain mix-blend-multiply ${brand.size}`}
+            loading="lazy"
+          />
+        ) : (
+          brand.name
+        )}
+      </a>
+    ))}
+  </div>
 </div>
