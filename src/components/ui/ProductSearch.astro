@@ -40,16 +40,9 @@ const placeholder = hintPlaceholder ?? t.layout.searchPlaceholder;
   data-search-variant={variant}
   data-lenis-prevent
 >
-  {isPanel && label && (
-    <label for={uid} class="mb-2 block text-sm font-semibold text-fluid-navy">
-      {label}
-    </label>
-  )}
-  {!isPanel && (
-    <label class="sr-only" for={uid}>
-      {t.layout.searchPlaceholder}
-    </label>
-  )}
+  <label class="sr-only" for={uid}>
+    {label ?? t.layout.searchPlaceholder}
+  </label>
 
   <div class="relative">
     <span
@@ -68,9 +61,9 @@ const placeholder = hintPlaceholder ?? t.layout.searchPlaceholder;
       enterkeyhint="search"
       placeholder={placeholder}
       class:list={[
-        'w-full text-fluid-ink outline-none transition-[border-color,background-color,box-shadow] duration-150 placeholder:text-fluid-muted/70 focus:border-fluid-accent focus:bg-white focus:ring-2 focus:ring-fluid-accent/20',
+        'w-full text-ellipsis text-fluid-ink outline-none transition-[border-color,background-color,box-shadow] duration-150 placeholder:text-fluid-muted/70 focus:border-fluid-accent focus:bg-white focus:ring-2 focus:ring-fluid-accent/20',
         isPanel
-          ? 'min-h-12 rounded-xl border border-fluid-line bg-white py-3 pr-4 pl-12 text-base shadow-2xs'
+          ? 'min-h-12 rounded-full border border-fluid-line bg-white py-3 pr-4 pl-12 text-base shadow-2xs'
           : 'rounded-full border border-fluid-line bg-fluid-ice/80 py-2 pr-3 pl-9 text-sm',
       ]}
       data-product-search-input

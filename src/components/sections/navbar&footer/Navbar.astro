@@ -1,14 +1,17 @@
 ---
 import BrandLogo from '@components/BrandLogo.astro';
+import BrandPattern from '@components/BrandPattern.astro';
 import NavLink from '@components/ui/links/NavLink.astro';
 import NavbarToggle from '@components/ui/buttons/NavbarToggle.astro';
 import ProductSearch from '@components/ui/ProductSearch.astro';
 import PrimaryCTA from '@components/ui/buttons/PrimaryCTA.astro';
+import SecondaryCTA from '@components/ui/buttons/SecondaryCTA.astro';
 import Icon from '@components/ui/icons/Icon.astro';
-import { navLinks } from '@data/navigation';
+import { navLinks, socialLinks } from '@data/navigation';
+import { sentenceCase } from '@lib/utils';
 import { localePath } from '@utils/locale';
 import { routes } from '@utils/routes';
-import type { IconName } from '@components/ui/icons/icons';
+import { categories, getCategoryHref } from '../../../../data/products';
 
 interface Props {
   /** La página abre con una foto a sangre: el navbar flota transparente encima. */
@@ -19,21 +22,27 @@ const { overlay = false } = Astro.props;
 const { locale, copy: t } = Astro.locals;
 const ctaUrl = localePath(locale, routes.contact);
 
-const navIcons: Record<(typeof navLinks)[number]['id'], IconName> = {
-  products: 'dashboard',
-  about: 'community',
-  services: 'tools',
-  clients: 'earth',
-};
-
-const mobileHints: Record<(typeof navLinks)[number]['id'], string> = {
-  products: 'Catálogo industrial',
-  about: 'Empresa y trayectoria',
-  services: 'Asesoramiento y soporte',
-  clients: 'Marcas y socios',
-};
-
 const pathname = Astro.url.pathname.replace(/\/$/, '') || '/';
+const isCurrent = (href: string) => {
+  const target = href.replace(/\/$/, '') || '/';
+  return pathname === target || pathname.startsWith(`${target}/`);
+};
+const [productsLink, ...otherLinks] = navLinks;
+const productsUrl = localePath(locale, productsLink.path);
+const productLines = [
+  {
+    name: t.nav.allProducts,
+    href: productsUrl,
+    current: pathname === productsUrl.replace(/\/$/, ''),
+  },
+  ...categories.map(category => ({
+    name: sentenceCase(category.name),
+    href: getCategoryHref(category),
+    current: isCurrent(getCategoryHref(category)),
+  })),
+];
+const sectionClass =
+  'menu-section inline-flex w-fit items-center rounded-sm font-bold ring-fluid-cyan-soft outline-hidden focus-visible:ring-2';
 ---
 
 <header
@@ -93,81 +102,88 @@ const pathname = Astro.url.pathname.replace(/\/$/, '') || '/';
     aria-hidden="true"
   >
     <div
-      class="absolute inset-0 flex h-[100dvh] max-h-[100dvh] min-h-0 flex-col bg-fluid-ice supports-[height:100svh]:h-[100svh] supports-[height:100svh]:max-h-[100svh]"
+      class="menu-panel absolute inset-0 isolate flex h-[100dvh] flex-col overflow-hidden bg-fluid-navy text-white supports-[height:100svh]:h-[100svh]"
       data-mobile-panel
       role="dialog"
       aria-modal="true"
       aria-label="Menú de navegación"
     >
-      <div
-        class="h-[calc(4.25rem+env(safe-area-inset-top))] shrink-0 sm:h-[calc(4.75rem+env(safe-area-inset-top))]"
-        aria-hidden="true"
-      ></div>
-
-      <div class="flex min-h-0 flex-1 flex-col px-5 pt-1">
+      <div class="menu-body flex min-h-0 flex-1 flex-col">
         <nav
-          class="flex min-h-0 flex-1 flex-col justify-center gap-1 overflow-y-auto overscroll-contain"
+          class="menu-nav min-h-0 flex-1 overflow-y-auto overscroll-contain"
           aria-label="Secciones"
+          data-lenis-prevent
         >
-          {navLinks.map(link => {
-            const href = localePath(locale, link.path);
-            const target = href.replace(/\/$/, '') || '/';
-            const isActive =
-              pathname === target || pathname.startsWith(`${target}/`);
-            return (
-              <a
-                href={href}
-                data-astro-prefetch
-                data-mobile-item
-                aria-current={isActive ? 'page' : undefined}
-                class:list={[
-                  'group flex min-h-14 items-center gap-4 rounded-xl px-2 py-3.5 transition-colors duration-300',
-                  isActive ? 'bg-fluid-navy/6' : 'hover:bg-fluid-navy/5',
-                ]}
-              >
-                <span
-                  class:list={[
-                    'flex h-11 w-11 shrink-0 items-center justify-center rounded-lg transition-colors duration-300',
-                    isActive
-                      ? 'bg-fluid-navy/10 text-fluid-navy'
-                      : 'bg-fluid-navy/6 text-fluid-navy group-hover:bg-fluid-navy/10',
-                  ]}
-                >
-                  <Icon name={navIcons[link.id]} class="h-5 w-5" />
-                </span>
-                <span class="flex min-w-0 flex-col gap-0.5">
-                  <span class="text-lg font-semibold tracking-tight text-fluid-ink">
-                    {t.nav.labels[link.id]}
-                  </span>
-                  <span class="text-sm text-neutral-500">
-                    {mobileHints[link.id]}
-                  </span>
-                </span>
-                <Icon
-                  name="arrowRight"
-                  class="ml-auto h-4 w-4 shrink-0 text-neutral-300 transition-colors duration-300 group-hover:text-fluid-navy"
-                />
-              </a>
-            );
-          })}
+          <div data-mobile-item>
+            <button
+              type="button"
+              class={sectionClass}
+              data-menu-lines-toggle
+              data-current={isCurrent(productsUrl) ? '' : undefined}
+              aria-expanded="false"
+              aria-controls="menu-product-lines"
+            >
+              <span>{t.nav.labels[productsLink.id]}</span>
+              <Icon name="chevronDown" class="menu-chevron" />
+            </button>
+            <div id="menu-product-lines" class="menu-lines" data-menu-lines>
+              <ul>
+                {productLines.map(line => (
+                  <li>
+                    <a
+                      href={line.href}
+                      data-astro-prefetch
+                      aria-current={line.current ? 'page' : undefined}
+                      class="flex min-h-11 items-center rounded-sm text-white/85 ring-fluid-cyan-soft outline-hidden transition-colors duration-150 hover:text-white focus-visible:ring-2 aria-[current=page]:font-semibold aria-[current=page]:text-fluid-cyan-soft"
+                    >
+                      {line.name}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+          <ul>
+            {otherLinks.map(link => {
+              const href = localePath(locale, link.path);
+              return (
+                <li data-mobile-item>
+                  <a
+                    href={href}
+                    data-astro-prefetch
+                    aria-current={isCurrent(href) ? 'page' : undefined}
+                    class={sectionClass}
+                  >
+                    <span>{t.nav.labels[link.id]}</span>
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
         </nav>
 
-        <div
-          class="mt-4 shrink-0 border-t border-neutral-200/80 pt-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]"
-          data-mobile-item
-        >
+        <div class="menu-actions relative shrink-0" data-mobile-item>
+          <BrandPattern class="menu-pattern" />
           <ProductSearch
             variant="panel"
             label={t.nav.searchTitle}
             hintPlaceholder={t.nav.searchHint}
           />
-          <div class="mt-4">
+          <div class="menu-buttons mt-3 grid gap-3">
             <PrimaryCTA
               title={t.nav.cta}
               url={ctaUrl}
               variant="terracotta"
               icon="chatBubble"
+              class="min-h-12"
               noArrow
+            />
+            <SecondaryCTA
+              title="WhatsApp"
+              url={socialLinks.whatsapp}
+              icon="whatsapp"
+              tone="glass"
+              newTab
             />
           </div>
         </div>
@@ -261,8 +277,168 @@ const pathname = Astro.url.pathname.replace(/\/$/, '') || '/';
     transform: scaleX(1);
   }
 
+  /* Menú de celular y tablet: Azul Profundo con las ondas del pie */
+  .menu-body {
+    --menu-side: 0.875rem;
+
+    padding: calc(5.75rem + env(safe-area-inset-top))
+      max(var(--menu-side), env(safe-area-inset-right))
+      max(1.25rem, env(safe-area-inset-bottom))
+      max(var(--menu-side), env(safe-area-inset-left));
+  }
+
+  .menu-section {
+    gap: 0.35em;
+    min-height: 3.75rem;
+    font-size: 2.125rem;
+    line-height: 1.1;
+    letter-spacing: -0.035em;
+    cursor: pointer;
+  }
+
+  .menu-section[aria-current='page'] span,
+  .menu-section[data-current] span {
+    text-decoration: underline 3px var(--color-fluid-terracotta);
+    text-underline-offset: 0.3em;
+  }
+
+  .menu-section :global(.menu-chevron) {
+    width: 0.7em;
+    height: 0.7em;
+    stroke-width: 2.25;
+    color: var(--color-fluid-cyan-soft);
+    transition: transform 220ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+
+  .menu-section[aria-expanded='true'] :global(.menu-chevron) {
+    transform: rotate(180deg);
+  }
+
+  /* Desplegable de las líneas de productos */
+  .menu-lines {
+    display: grid;
+    grid-template-rows: 0fr;
+    visibility: hidden;
+    font-size: 1.125rem;
+    opacity: 0;
+    transition:
+      grid-template-rows 220ms cubic-bezier(0.23, 1, 0.32, 1),
+      opacity 160ms ease,
+      visibility 0s 220ms;
+  }
+
+  .menu-lines > ul {
+    min-height: 0;
+    padding-left: 1rem;
+    overflow: hidden;
+    border-left: 1px solid rgb(174 224 236 / 0.35);
+  }
+
+  .menu-section[aria-expanded='true'] + .menu-lines {
+    grid-template-rows: 1fr;
+    margin-block: 0.25rem 0.75rem;
+    visibility: visible;
+    opacity: 1;
+    transition-delay: 0s;
+  }
+
+  .menu-actions {
+    padding-top: 1.25rem;
+    border-top: 1px solid rgb(174 224 236 / 0.2);
+  }
+
+  .menu-buttons {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* Ondas en el hueco libre a la derecha, sobre la línea del buscador */
+  .menu-actions :global(.menu-pattern) {
+    right: calc(-1 * max(var(--menu-side), env(safe-area-inset-right)));
+    bottom: 100%;
+    z-index: -1;
+    width: min(50vw, 22rem);
+    transition: opacity 160ms ease;
+  }
+
+  /* Con las líneas abiertas, las ondas dejan libre la lista */
+  @media (height < 56rem) {
+    .menu-body:has([aria-expanded='true']) :global(.menu-pattern) {
+      opacity: 0;
+    }
+  }
+
+  @media (height < 40rem) {
+    .menu-actions :global(.menu-pattern) {
+      display: none;
+    }
+  }
+
+  @media (width >= 40rem) {
+    .menu-body {
+      --menu-side: 1.5rem;
+    }
+  }
+
+  @media (width >= 40rem) and (height >= 40rem) {
+    .menu-body {
+      padding-top: 7.5rem;
+    }
+
+    .menu-section {
+      min-height: 4.25rem;
+      font-size: 2.5rem;
+    }
+
+    .menu-lines {
+      font-size: 1.25rem;
+    }
+  }
+
+  /* Celular apaisado: secciones a la izquierda y acciones a la derecha */
+  @media (orientation: landscape) and (height < 35rem) {
+    .menu-body {
+      flex-direction: row;
+      gap: 1.75rem;
+      padding-top: 5.5rem;
+    }
+
+    .menu-nav {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .menu-section {
+      min-height: 3.25rem;
+      font-size: 1.75rem;
+    }
+
+    .menu-lines {
+      font-size: 1rem;
+    }
+
+    .menu-actions {
+      flex: 1;
+      min-width: 0;
+      padding-top: 0;
+      border-top: 0;
+    }
+
+    .menu-buttons {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    /* Arriba no hay lugar: los resultados abren hacia abajo */
+    .menu-actions :global([data-product-search-results]) {
+      top: calc(100% + 0.5rem);
+      bottom: auto;
+      max-height: calc(100svh - 10.5rem);
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .fluid-navbar__shell,
+    .menu-lines,
+    .menu-section :global(.menu-chevron),
     :global(.nav-link)::after {
       transition: none;
     }
@@ -289,14 +465,23 @@ const pathname = Astro.url.pathname.replace(/\/$/, '') || '/';
     ).matches;
     let tween: gsap.core.Timeline | null = null;
 
+    const linesToggle = header.querySelector<HTMLButtonElement>(
+      '[data-menu-lines-toggle]'
+    );
+    const setLines = (open: boolean) =>
+      linesToggle?.setAttribute('aria-expanded', String(open));
+    linesToggle?.addEventListener('click', () =>
+      setLines(linesToggle.getAttribute('aria-expanded') !== 'true')
+    );
+
     const isOpen = () => header.dataset.menuOpen === '1';
 
     const syncScroll = () => {
       const scrolled = window.scrollY > 10;
-      header.classList.toggle('is-scrolled', scrolled);
+      header.classList.toggle('is-scrolled', scrolled && !isOpen());
       header.classList.toggle(
         'is-clear',
-        header.dataset.overlay === '1' && !scrolled && !isOpen()
+        isOpen() || (header.dataset.overlay === '1' && !scrolled)
       );
     };
     syncScroll();
@@ -304,7 +489,7 @@ const pathname = Astro.url.pathname.replace(/\/$/, '') || '/';
 
     if (menu && panel) {
       gsap.set(menu, { autoAlpha: 0 });
-      gsap.set(panel, { y: 24, autoAlpha: 0 });
+      gsap.set(panel, { autoAlpha: 0 });
       gsap.set(items, { y: 12, autoAlpha: 0 });
     }
 
@@ -316,6 +501,7 @@ const pathname = Astro.url.pathname.replace(/\/$/, '') || '/';
 
     const openMenu = () => {
       if (!menu || !panel || isOpen()) return;
+      setLines(false);
       setExpanded(true);
       syncScroll();
       menu.classList.remove('pointer-events-none');
@@ -324,25 +510,27 @@ const pathname = Astro.url.pathname.replace(/\/$/, '') || '/';
 
       if (reduceMotion) {
         gsap.set(menu, { autoAlpha: 1 });
-        gsap.set([panel, items], { autoAlpha: 1, y: 0 });
+        gsap.set(panel, { autoAlpha: 1 });
+        gsap.set(items, { autoAlpha: 1, y: 0 });
         return;
       }
 
       tween = gsap
         .timeline({ defaults: { ease: 'power2.out' } })
         .set(menu, { autoAlpha: 1 })
-        .to(panel, { y: 0, autoAlpha: 1, duration: 0.38 }, 0)
+        .to(panel, { autoAlpha: 1, duration: 0.25 }, 0)
         .to(items, { y: 0, autoAlpha: 1, duration: 0.3, stagger: 0.06 }, 0.1);
     };
 
     const closeMenu = () => {
       if (!menu || !panel || !isOpen()) return;
       setExpanded(false);
+      syncScroll();
       document.documentElement.style.overflow = '';
       tween?.kill();
 
       if (reduceMotion) {
-        gsap.set([menu, panel, items], { autoAlpha: 0, y: 24 });
+        gsap.set([menu, panel, items], { autoAlpha: 0 });
         menu.classList.add('pointer-events-none');
         syncScroll();
         return;
@@ -359,7 +547,7 @@ const pathname = Astro.url.pathname.replace(/\/$/, '') || '/';
           },
         })
         .to(items, { y: 8, autoAlpha: 0, duration: 0.16, stagger: 0.02 }, 0)
-        .to(panel, { y: 18, autoAlpha: 0, duration: 0.24 }, 0.04);
+        .to(panel, { autoAlpha: 0, duration: 0.2 }, 0.04);
     };
 
     toggle?.addEventListener('click', event => {

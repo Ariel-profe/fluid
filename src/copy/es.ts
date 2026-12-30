@@ -28,6 +28,7 @@ export const es = {
   nav: {
     brand: 'FLUID',
     cta: 'Ventas',
+    allProducts: 'Todos los productos',
     searchTitle: 'Buscá un producto',
     searchHint: 'Válvulas, actuadores, cañerías…',
     labels: {
@@ -187,6 +188,7 @@ export const es = {
     backToProducts: 'Volver a productos',
     allFamilies: 'Todas las familias',
     filterPlaceholder: 'Filtrar por modelo, serie o norma…',
+    familyFilter: 'Familia',
   },
 
   notFound: {
