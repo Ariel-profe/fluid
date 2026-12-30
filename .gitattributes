@@ -1,0 +1,2 @@
+# Prettier requires LF (.prettierrc), also on Windows checkouts.
+* text=auto eol=lf

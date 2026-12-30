@@ -7,6 +7,9 @@ dist/
 # dependencies
 node_modules/
 
+# local links to .agents/skills (restore with: npx skills install -a claude-code -a cursor)
+.claude/skills/
+
 # logs
 npm-debug.log*
 yarn-debug.log*

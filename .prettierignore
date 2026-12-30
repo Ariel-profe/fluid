@@ -9,6 +9,14 @@ dist/
 .astro/
 .vercel/
 
+# third-party agent skills (managed by the `skills` CLI)
+.agents/
+.claude/
+
+# local tool output and static design mockup
+.playwright-cli/
+modelo.html
+
 # env / OS
 .env
 .env.*
