@@ -3,6 +3,7 @@ import MainLayout from '@/layouts/MainLayout.astro';
 import CatalogHeader from '@components/sections/catalog/CatalogHeader.astro';
 import ProductCard from '@components/ui/cards/ProductCard.astro';
 import Icon from '@components/ui/icons/Icon.astro';
+import Select from '@components/ui/Select.astro';
 import {
   categories,
   getCategoryHref,
@@ -22,6 +23,7 @@ interface Props {
 
 const { locale, category } = Astro.props;
 const t = getCopy(locale);
+const { productCount } = t.productsIndex;
 
 const totalProducts = category.subcategories.reduce(
   (sum, sub) => sum + sub.products.length,
@@ -55,9 +57,24 @@ const chipLabel = (label: string) => label.replace(/^Válvulas (de )?/, '');
   />
 
   <div data-category-hub>
-    <div class="flex flex-col-reverse gap-4 pt-7 lg:flex-row lg:items-start lg:justify-between lg:gap-8">
+    <div class="flex flex-col-reverse gap-3 pt-7 sm:gap-4 lg:flex-row lg:items-start lg:justify-between lg:gap-8">
+      {/* En celular, un selector muestra todas las familias juntas */}
+      <Select
+        id="familia"
+        class="sm:hidden"
+        label={t.products.familyFilter}
+        options={[
+          { value: 'all', label: 'Todas', detail: productCount(totalProducts) },
+          ...category.subcategories.map(sub => ({
+            value: sub.slug,
+            label: chipLabel(sub.name),
+            detail: productCount(sub.products.length),
+          })),
+        ]}
+      />
+
       <div
-        class="-mx-3.5 flex gap-2 overflow-x-auto px-3.5 py-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0"
+        class="hidden flex-wrap gap-2 py-1 sm:flex"
         role="group"
         aria-label="Filtrar por familia"
       >
@@ -67,7 +84,7 @@ const chipLabel = (label: string) => label.replace(/^Válvulas (de )?/, '');
           aria-pressed="true"
           class="filter-chip shrink-0"
         >
-          Todas ({totalProducts})
+          Todas <span class="chip-count">{productCount(totalProducts)}</span>
         </button>
         {category.subcategories.map(sub => (
           <button
@@ -76,7 +93,8 @@ const chipLabel = (label: string) => label.replace(/^Válvulas (de )?/, '');
             aria-pressed="false"
             class="filter-chip shrink-0"
           >
-            {chipLabel(sub.name)} ({sub.products.length})
+            {chipLabel(sub.name)}{' '}
+            <span class="chip-count">{productCount(sub.products.length)}</span>
           </button>
         ))}
       </div>
@@ -186,7 +204,17 @@ const chipLabel = (label: string) => label.replace(/^Válvulas (de )?/, '');
   </div>
 </MainLayout>
 
+<style>
+  .chip-count {
+    margin-left: 0.25rem;
+    font-weight: 400;
+    opacity: 0.75;
+  }
+</style>
+
 <script>
+  import { initSelect } from '@scripts/select';
+
   const hub = document.querySelector<HTMLElement>('[data-category-hub]');
   if (hub) {
     const chips = Array.from(
@@ -197,6 +225,7 @@ const chipLabel = (label: string) => label.replace(/^Válvulas (de )?/, '');
     );
     const searchInput =
       hub.querySelector<HTMLInputElement>('[data-hub-search]');
+    const selectRoot = hub.querySelector<HTMLElement>('[data-select]');
     const emptyBox = hub.querySelector<HTMLElement>('[data-hub-empty]');
 
     let activeChip = 'all';
@@ -239,15 +268,21 @@ const chipLabel = (label: string) => label.replace(/^Válvulas (de )?/, '');
         const on = chip.dataset.hubChip === selected;
         chip.setAttribute('aria-pressed', on ? 'true' : 'false');
       });
+      select?.set(selected);
+    };
+
+    const pickFamily = (selected: string) => {
+      activeChip = selected;
+      markChip(selected);
+      applyFilters();
     };
 
     chips.forEach(chip => {
-      chip.addEventListener('click', () => {
-        activeChip = chip.dataset.hubChip ?? 'all';
-        markChip(activeChip);
-        applyFilters();
-      });
+      chip.addEventListener('click', () =>
+        pickFamily(chip.dataset.hubChip ?? 'all')
+      );
     });
+    const select = selectRoot && initSelect(selectRoot, pickFamily);
 
     searchInput?.addEventListener('input', applyFilters);
   }

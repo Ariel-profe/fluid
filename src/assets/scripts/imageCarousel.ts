@@ -19,7 +19,6 @@ export function initImageCarousel(root: HTMLElement): void {
 
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const intervalMs = Number(root.dataset.interval || 4800);
-  const totalFormatted = String(slides.length).padStart(2, '0');
   let index = 0;
   let timer: number | undefined;
 
@@ -57,7 +56,7 @@ export function initImageCarousel(root: HTMLElement): void {
       caption.textContent = source.textContent?.trim() || '';
     }
     if (counter) {
-      counter.textContent = `${String(index + 1).padStart(2, '0')} / ${totalFormatted}`;
+      counter.textContent = `Foto ${index + 1} de ${slides.length}`;
     }
 
     dots.forEach((dot, i) => {

@@ -1,0 +1,134 @@
+---
+/**
+ * Select de shadcn/ui llevado a Astro, sin React. El comportamiento (teclado,
+ * foco y cierre) está en `@scripts/select`; se activa con `initSelect`.
+ */
+import Icon from '@components/ui/icons/Icon.astro';
+
+interface Props {
+  id: string;
+  label: string;
+  /** La primera opción arranca elegida. */
+  options: { value: string; label: string; detail?: string }[];
+  class?: string;
+}
+
+const { id, label, options, class: className } = Astro.props;
+---
+
+<div class:list={['select relative', className]} data-select>
+  <button
+    type="button"
+    role="combobox"
+    aria-haspopup="listbox"
+    aria-expanded="false"
+    aria-controls={`${id}-list`}
+    aria-labelledby={`${id}-label ${id}-value ${id}-detail`}
+    class="flex h-15 w-full cursor-pointer items-center gap-3 rounded-full border border-fluid-line bg-white px-5 text-left text-base outline-none transition-[border-color,box-shadow] duration-150 focus-visible:border-fluid-accent focus-visible:ring-2 focus-visible:ring-fluid-accent/25 aria-expanded:border-fluid-accent"
+    data-select-trigger
+  >
+    <span class="min-w-0 flex-1 leading-tight">
+      <span id={`${id}-label`} class="block text-sm text-fluid-muted">
+        {label}
+      </span>
+      <span class="flex items-baseline gap-2">
+        <span
+          id={`${id}-value`}
+          class="truncate font-semibold text-fluid-navy"
+          data-select-value
+        >
+          {options[0]?.label}
+        </span>
+        <span
+          id={`${id}-detail`}
+          class="shrink-0 text-sm text-fluid-muted"
+          data-select-detail
+        >
+          {options[0]?.detail}
+        </span>
+      </span>
+    </span>
+    <Icon name="chevronDown" class="select-chevron h-4 w-4 shrink-0" />
+  </button>
+
+  <ul
+    id={`${id}-list`}
+    role="listbox"
+    aria-labelledby={`${id}-label`}
+    class="select-list absolute inset-x-0 top-full z-30 mt-2 max-h-[min(27rem,60svh)] overflow-y-auto overscroll-contain rounded-2xl border border-fluid-line bg-white p-1.5 shadow-[0_18px_44px_-20px_rgba(15,51,75,0.35)]"
+    data-select-list
+    data-lenis-prevent
+  >
+    {options.map((option, index) => (
+      <li
+        id={`${id}-option-${index}`}
+        role="option"
+        aria-selected={index === 0 ? 'true' : 'false'}
+        data-value={option.value}
+        data-label={option.label}
+        data-detail={option.detail}
+        class="select-option flex min-h-11 cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-base leading-snug text-fluid-ink"
+      >
+        <span class="min-w-0 flex-1">{option.label}</span>
+        {option.detail && (
+          <span class="shrink-0 text-sm font-normal text-fluid-muted">
+            {option.detail}
+          </span>
+        )}
+        <Icon
+          name="check"
+          class="select-check h-4 w-4 shrink-0 text-fluid-accent"
+        />
+      </li>
+    ))}
+  </ul>
+</div>
+
+<style>
+  .select-list {
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+    transform-origin: top;
+    transition:
+      opacity 150ms cubic-bezier(0.23, 1, 0.32, 1),
+      transform 150ms cubic-bezier(0.23, 1, 0.32, 1),
+      visibility 0s 150ms;
+  }
+
+  [aria-expanded='true'] + .select-list {
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+    transition-delay: 0s;
+  }
+
+  .select :global(.select-chevron) {
+    color: var(--color-fluid-navy);
+    transition: transform 150ms cubic-bezier(0.23, 1, 0.32, 1);
+  }
+
+  [aria-expanded='true'] :global(.select-chevron) {
+    transform: rotate(180deg);
+  }
+
+  .select-option[data-active] {
+    background-color: var(--color-fluid-ice);
+  }
+
+  .select-option[aria-selected='true'] {
+    font-weight: 600;
+    color: var(--color-fluid-navy);
+  }
+
+  .select-option:not([aria-selected='true']) :global(.select-check) {
+    visibility: hidden;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .select-list,
+    .select :global(.select-chevron) {
+      transition: none;
+    }
+  }
+</style>

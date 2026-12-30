@@ -67,6 +67,10 @@ Alias: `@/` → `src/`, `@data/` → `src/data_files/` (**no** `data/`), `@compa
   y `localePath(locale, …)`. Sin paths escritos a mano.
 - Estilos con utilidades Tailwind y tokens `fluid-*`. Un solo tema: no hay modo oscuro ni `dark:`.
 - CTAs: `PrimaryCTA` / `SecondaryCTA`. Iconos: nombres tipados de `ui/icons/icons.ts`.
+- Sin números sueltos: toda cantidad lleva su palabra ("8 productos", "Foto 1 de 8"), con singular y plural
+  (`productCount`).
+- Componentes de interfaz: tomar como referencia los de shadcn/ui, llevados a Astro sin React y con los tokens
+  `fluid-*` (ej.: `Select.astro` + `@scripts/select`). No usar controles nativos sin estilo, como `<select>`.
 - Animación: un solo stack (`siteMotion.ts`, GSAP + Lenis); respetar
   `prefers-reduced-motion`.
 - Prettier: comillas simples, punto y coma, 2 espacios, 80 columnas, LF.
@@ -79,6 +83,8 @@ Alias: `@/` → `src/`, `@data/` → `src/data_files/` (**no** `data/`), `@compa
   navbar flota transparente y pasa a panel blanco al bajar. Ocupa siempre el alto de la pantalla.
 - Entrada con el logo: `HeroIntro.astro` (slot `intro`), solo en el inicio, unos 3 s y una vez por sesión
   (`sessionStorage['fluid-intro']`); no corre con movimiento reducido.
+- Menú de celular y tablet (`Navbar.astro`): Azul Profundo con las ondas del pie en la zona libre; secciones en
+  grande, las líneas de productos en un desplegable y, abajo, buscador, Ventas y WhatsApp. Sin íconos ni bajadas.
 - Páginas internas: `PageHero.astro` (agua oscura de la página 2), también en el slot `hero`.
 - Portadas internas (`PageHero`, `CatalogHeader`, `ProductPanel`): el título arranca siempre en el mismo
   punto con `hero-top`, `hero-title` y `hero-crumbs`. No alinearlo según el contenido.
