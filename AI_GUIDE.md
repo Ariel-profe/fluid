@@ -10,35 +10,35 @@ Datos de negocio en `data/` y `lib/`. Copy en `src/copy/es.ts`. Rutas públicas 
 
 ## Path aliases
 
-| Alias | Resuelve a |
-| --- | --- |
-| `@/*` | `src/*` |
-| `@components/*` | `src/components/*` |
-| `@content/*` | `src/content/*` |
-| `@data/*` | `src/data_files/*` |
-| `@images/*` | `src/images/*` |
-| `@scripts/*` | `src/assets/scripts/*` |
-| `@styles/*` | `src/assets/styles/*` |
-| `@utils/*` | `src/utils/*` |
-| `@views/*` | `src/views/*` |
-| `@company` | `data/` (Vite) |
-| `@lib` | `lib/` (Vite) |
+| Alias           | Resuelve a             |
+| --------------- | ---------------------- |
+| `@/*`           | `src/*`                |
+| `@components/*` | `src/components/*`     |
+| `@content/*`    | `src/content/*`        |
+| `@data/*`       | `src/data_files/*`     |
+| `@images/*`     | `src/images/*`         |
+| `@scripts/*`    | `src/assets/scripts/*` |
+| `@styles/*`     | `src/assets/styles/*`  |
+| `@utils/*`      | `src/utils/*`          |
+| `@views/*`      | `src/views/*`          |
+| `@company`      | `data/` (Vite)         |
+| `@lib`          | `lib/` (Vite)          |
 
 Definidos en `tsconfig.json` / `astro.config.mjs`.
 
 ## Carpetas clave
 
-| Propósito | Path | Notas |
-| --- | --- | --- |
-| UI y secciones | `src/components/` | `sections/` (landing, navbar&footer, …), `ui/` (botones, cards, forms, icons) |
-| Layout | `src/layouts/MainLayout.astro` | Navbar + slot + footer; `<head>` vía metadata |
-| Vistas | `src/views/` | Una por página (`HomeView`, `ServicesView`, `ContactView`, …) |
-| Pages | `src/pages/` | Routing; redirects EN→ES; shells de vistas |
-| Copy | `src/copy/es.ts` | Única tabla; vía `Astro.locals.copy` o `getCopy(locale)` |
-| Dominio Fluid | `data/`, `lib/` | Company, partners, products, contact, FAQ, routes |
-| Config sitio | `src/data_files/` | `constants.ts` (SITE, OG), `navigation.ts` |
-| Estilos / scripts | `src/assets/` | `global.css` (tokens brand + radius), Lenis, demo forms |
-| Estáticos | `public/` | logo, partners, fotos |
+| Propósito         | Path                           | Notas                                                                         |
+| ----------------- | ------------------------------ | ----------------------------------------------------------------------------- |
+| UI y secciones    | `src/components/`              | `sections/` (landing, navbar&footer, …), `ui/` (botones, cards, forms, icons) |
+| Layout            | `src/layouts/MainLayout.astro` | Navbar + slot + footer; `<head>` vía metadata                                 |
+| Vistas            | `src/views/`                   | Una por página (`HomeView`, `ServicesView`, `ContactView`, …)                 |
+| Pages             | `src/pages/`                   | Routing; redirects EN→ES; shells de vistas                                    |
+| Copy              | `src/copy/es.ts`               | Única tabla; vía `Astro.locals.copy` o `getCopy(locale)`                      |
+| Dominio Fluid     | `data/`, `lib/`                | Company, partners, products, contact, FAQ, routes                             |
+| Config sitio      | `src/data_files/`              | `constants.ts` (SITE, OG), `navigation.ts`                                    |
+| Estilos / scripts | `src/assets/`                  | `global.css` (tokens brand + radius), Lenis, demo forms                       |
+| Estáticos         | `public/`                      | logo, partners, fotos                                                         |
 
 ## Convenciones
 

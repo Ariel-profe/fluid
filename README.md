@@ -10,7 +10,7 @@ Sitio web institucional y comercial de **Fluid Soluciones Dinámicas S.A.**: cat
 ## Requisitos
 
 - Node.js 22+
-- npm (o pnpm/yarn compatible)
+- npm (el repo versiona `package-lock.json`)
 
 ## Comandos
 
@@ -24,15 +24,15 @@ npm run test:smoke
 
 ## Rutas públicas
 
-| Ruta | Descripción |
-| --- | --- |
-| `/` | Home |
-| `/productos` | Catálogo (categorías → subcategorías → producto) |
-| `/servicios` | Servicios |
-| `/clientes` | Grilla de partners / clientes |
-| `/nosotros` | Empresa, timeline, organigrama, logística |
-| `/contacto` | Canales y formulario de cotización |
-| `/partners`, `/about`, `/products`, … | Redirects 301 a las rutas en español |
+| Ruta                                  | Descripción                                      |
+| ------------------------------------- | ------------------------------------------------ |
+| `/`                                   | Home                                             |
+| `/productos`                          | Catálogo (categorías → subcategorías → producto) |
+| `/servicios`                          | Servicios                                        |
+| `/clientes`                           | Grilla de partners / clientes                    |
+| `/nosotros`                           | Empresa, timeline, organigrama, logística        |
+| `/contacto`                           | Canales y formulario de cotización               |
+| `/partners`, `/about`, `/products`, … | Redirects 301 a las rutas en español             |
 
 ## Estructura del proyecto
 
@@ -53,17 +53,17 @@ public/               # Logos, partners, fotos, estáticos
 
 ## Dónde editar qué
 
-| Cambio | Archivo / carpeta |
-| --- | --- |
-| Textos de UI | `src/copy/es.ts` |
-| Nav / footer | `src/data_files/navigation.ts` + labels en copy |
-| Datos empresa | `data/company.ts`, `data/company-manual.md` |
-| Partners | `data/partners.ts` + `public/partners/` |
-| Catálogo | `data/products*` + assets en `public/` |
-| Contacto | `data/contact-details.ts` |
-| SEO / marca | `src/data_files/constants.ts` |
-| Estilos / tokens | `src/assets/styles/global.css` (`@theme`) |
-| Favicon | `src/images/icon.png`, `icon.svg`, `icon-maskable.png` |
+| Cambio           | Archivo / carpeta                                      |
+| ---------------- | ------------------------------------------------------ |
+| Textos de UI     | `src/copy/es.ts`                                       |
+| Nav / footer     | `src/data_files/navigation.ts` + labels en copy        |
+| Datos empresa    | `data/company.ts`, `data/company-manual.md`            |
+| Partners         | `data/partners.ts` + `public/partners/`                |
+| Catálogo         | `data/products*` + assets en `public/`                 |
+| Contacto         | `data/contact-details.ts`                              |
+| SEO / marca      | `src/data_files/constants.ts`                          |
+| Estilos / tokens | `src/assets/styles/global.css` (`@theme`)              |
+| Favicon          | `src/images/icon.png`, `icon.svg`, `icon-maskable.png` |
 
 ## Documentación adicional
 
